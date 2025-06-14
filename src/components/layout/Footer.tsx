@@ -1,4 +1,3 @@
-
 import { GraduationCap, Instagram, Linkedin, Youtube, Twitter } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -19,7 +18,7 @@ const Footer = () => {
               <h4 className="font-semibold mb-3">Plataforma</h4>
               <ul className="space-y-2">
                 <li><Link to="/beneficios" className="text-muted-foreground hover:text-primary">Benefícios</Link></li>
-                <li><a href="/#how-it-works" className="text-muted-foreground hover:text-primary">Como Funciona</a></li>
+                <li><Link to="/como-funciona" className="text-muted-foreground hover:text-primary">Como Funciona</Link></li>
                 <li><a href="/#testimonials" className="text-muted-foreground hover:text-primary">Depoimentos</a></li>
                 <li><a href="/#pricing" className="text-muted-foreground hover:text-primary">Planos</a></li>
               </ul>

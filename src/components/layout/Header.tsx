@@ -13,12 +13,14 @@ const Header = () => {
         </Link>
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
           <Link to="/beneficios" className="transition-colors hover:text-primary">Benefícios</Link>
-          <a href="/#how-it-works" className="transition-colors hover:text-primary">Como Funciona</a>
+          <Link to="/como-funciona" className="transition-colors hover:text-primary">Como Funciona</Link>
           <a href="/#pricing" className="transition-colors hover:text-primary">Planos</a>
           <a href="/#faq" className="transition-colors hover:text-primary">FAQ</a>
         </nav>
         <div className="flex items-center gap-4">
-          <Button variant="outline" className="hidden md:inline-flex">Ver como funciona</Button>
+          <Button asChild variant="outline" className="hidden md:inline-flex">
+            <Link to="/como-funciona">Ver como funciona</Link>
+          </Button>
           <Button className="hidden md:inline-flex bg-primary hover:bg-primary/90">Fazer meu teste gratuito</Button>
           <Button variant="ghost" size="icon" className="md:hidden">
             <Menu className="h-6 w-6" />
