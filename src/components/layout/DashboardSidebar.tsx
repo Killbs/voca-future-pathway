@@ -87,7 +87,9 @@ const DashboardSidebar = () => {
       <SidebarHeader>
         <Link to="/" className="flex items-center gap-2">
           <GraduationCap className="h-6 w-6 text-primary" />
-          <span className="text-lg font-bold">Voca Future Pathway</span>
+          <span className="text-lg font-bold bg-gradient-to-r from-purple-400 to-blue-500 bg-clip-text text-transparent">
+            Seu Futuro
+          </span>
         </Link>
       </SidebarHeader>
       <SidebarContent className="p-2">
