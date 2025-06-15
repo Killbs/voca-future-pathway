@@ -1,6 +1,7 @@
 
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const HowItWorksCTA = () => {
   return (
@@ -11,9 +12,11 @@ const HowItWorksCTA = () => {
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto mb-8">
             O primeiro passo para a carreira dos seus sonhos está a um clique de distância. Seu futuro está esperando.
           </p>
-          <Button size="lg" className="bg-primary hover:bg-primary/90 text-lg py-6 px-8">
-            Começar Meu Teste Gratuito
-            <ArrowRight className="ml-2 h-5 w-5" />
+          <Button asChild size="lg" className="bg-primary hover:bg-primary/90 text-lg py-6 px-8">
+            <Link to="/teste">
+              Começar Meu Teste Gratuito
+              <ArrowRight className="ml-2 h-5 w-5" />
+            </Link>
           </Button>
         </div>
       </div>

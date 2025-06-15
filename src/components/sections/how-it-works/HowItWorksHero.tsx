@@ -15,7 +15,9 @@ const HowItWorksHero = () => {
           Nosso processo é desenhado para ser simples, rápido e revelador. Veja como damos clareza ao seu futuro profissional em apenas 4 passos.
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center animate-[fade-in-up_0.9s]">
-          <Button size="lg" className="bg-primary hover:bg-primary/90 text-lg py-6 px-8">Começar meu teste</Button>
+          <Button asChild size="lg" className="bg-primary hover:bg-primary/90 text-lg py-6 px-8">
+            <Link to="/teste">Começar meu teste</Link>
+          </Button>
         </div>
       </div>
     </section>

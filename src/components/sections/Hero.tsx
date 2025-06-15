@@ -17,7 +17,9 @@ const Hero = () => {
           Descubra qual carreira combina com você e tenha acesso a um ecossistema que te acompanha do teste ao sucesso profissional.
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center animate-[fade-in-up_0.9s]">
-          <Button size="lg" className="bg-primary hover:bg-primary/90 text-lg py-6 px-8">Fazer meu teste gratuito</Button>
+          <Button asChild size="lg" className="bg-primary hover:bg-primary/90 text-lg py-6 px-8">
+            <Link to="/teste">Fazer meu teste gratuito</Link>
+          </Button>
           <Button asChild size="lg" variant="outline" className="text-lg py-6 px-8">
             <Link to="/como-funciona">Ver como funciona</Link>
           </Button>
