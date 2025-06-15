@@ -22,6 +22,7 @@ import OpportunitiesPage from "./pages/dashboard/OpportunitiesPage";
 import ReportsPage from "./pages/dashboard/ReportsPage";
 import SettingsPage from "./pages/dashboard/SettingsPage";
 import CareerSimulatorPage from "./pages/CareerSimulatorPage";
+import SimulatorPage from "./pages/dashboard/SimulatorPage";
 
 const queryClient = new QueryClient();
 
@@ -49,6 +50,7 @@ const App = () => (
             <Route path="/dashboard/vagas" element={<ProtectedRoute><OpportunitiesPage /></ProtectedRoute>} />
             <Route path="/dashboard/relatorios" element={<ProtectedRoute><ReportsPage /></ProtectedRoute>} />
             <Route path="/dashboard/configuracoes" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
+            <Route path="/dashboard/simulador" element={<ProtectedRoute><SimulatorPage /></ProtectedRoute>} />
             
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />

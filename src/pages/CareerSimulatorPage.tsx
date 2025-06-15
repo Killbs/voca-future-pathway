@@ -13,7 +13,7 @@ const CareerSimulatorPage = () => {
       <main className="flex-grow">
         <SimulatorHero />
         <HowSimulatorWorks />
-        <ProfessionCards />
+        <ProfessionCards isPreview />
         <SimulatorCTA />
       </main>
       <Footer />

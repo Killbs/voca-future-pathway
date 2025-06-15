@@ -1,8 +1,9 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Palette, Stethoscope, Code, ArrowRight } from "lucide-react";
+import { Palette, Stethoscope, Code, ArrowRight, Lock } from "lucide-react";
 import React from "react";
+import { Link } from "react-router-dom";
 
 interface Profession {
   icon: React.ReactElement;
@@ -11,7 +12,7 @@ interface Profession {
   actionText: string;
 }
 
-const professions: Profession[] = [
+const professionsData: Profession[] = [
   {
     icon: <Palette className="h-10 w-10 text-purple-500" />,
     title: "Viva como um Designer",
@@ -32,13 +33,42 @@ const professions: Profession[] = [
   },
 ];
 
-const ProfessionCards = () => {
+interface ProfessionCardsProps {
+  isPreview?: boolean;
+}
+
+const ProfessionCards = ({ isPreview = false }: ProfessionCardsProps) => {
+  const professions = isPreview ? professionsData.slice(0, 3) : professionsData;
+
+  const ActionButton = ({ profession }: { profession: Profession }) => {
+    if (isPreview) {
+      return (
+        <Button variant="outline" className="w-full mt-4 group" asChild>
+          <Link to="/login">
+            <Lock className="mr-2 h-4 w-4" />
+            {profession.actionText}
+          </Link>
+        </Button>
+      );
+    }
+    return (
+      <Button variant="outline" className="w-full mt-4 group">
+        {profession.actionText}
+        <ArrowRight className="ml-2 h-4 w-4 transform group-hover:translate-x-1 transition-transform" />
+      </Button>
+    );
+  };
+
   return (
     <section id="profissoes" className="py-20 md:py-24 bg-primary/5">
       <div className="container mx-auto px-4 md:px-6">
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-bold tracking-tight">Escolha sua primeira simulação</h2>
-          <p className="mt-4 text-lg text-muted-foreground max-w-3xl mx-auto">Cada simulação é uma porta de entrada para uma nova realidade profissional. Qual você vai abrir primeiro?</p>
+          <p className="mt-4 text-lg text-muted-foreground max-w-3xl mx-auto">
+            {isPreview
+              ? "Experimente uma prévia de algumas carreiras. Faça login para desbloquear todas e começar sua jornada!"
+              : "Cada simulação é uma porta de entrada para uma nova realidade profissional. Qual você vai abrir primeiro?"}
+          </p>
         </div>
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
           {professions.map((profession, index) => (
@@ -51,10 +81,7 @@ const ProfessionCards = () => {
                 <CardDescription className="text-base pt-2">{profession.description}</CardDescription>
               </CardHeader>
               <CardContent className="flex-grow flex items-end justify-center">
-                <Button variant="outline" className="w-full mt-4 group">
-                  {profession.actionText}
-                  <ArrowRight className="ml-2 h-4 w-4 transform group-hover:translate-x-1 transition-transform" />
-                </Button>
+                <ActionButton profession={profession} />
               </CardContent>
             </Card>
           ))}

@@ -1,5 +1,6 @@
 
 import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
 
 const SimulatorCTA = () => {
   return (
@@ -9,8 +10,10 @@ const SimulatorCTA = () => {
           <h2 className="text-3xl md:text-4xl font-bold tracking-tight">Pronto para dar o play na sua carreira?</h2>
           <p className="mt-4 text-lg max-w-2xl mx-auto opacity-90">Sua jornada de autoconhecimento profissional começa com um clique. A melhor forma de conhecer o futuro é experimentando.</p>
           <div className="mt-8">
-            <Button size="lg" variant="secondary" className="transform hover:scale-105 transition-transform shadow-lg">
-              Começar minha simulação agora
+            <Button size="lg" variant="secondary" asChild className="transform hover:scale-105 transition-transform shadow-lg">
+              <Link to="/login">
+                Fazer login para simular
+              </Link>
             </Button>
           </div>
         </div>

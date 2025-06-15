@@ -1,4 +1,3 @@
-
 import React from "react"
 import { Link, useLocation } from "react-router-dom"
 import {
@@ -10,6 +9,7 @@ import {
   Briefcase,
   FileText,
   Settings,
+  Gamepad2,
 } from "lucide-react"
 import {
   Sidebar,
@@ -62,6 +62,7 @@ const menuGroups = [
       { href: "/dashboard", label: "Dashboard", icon: Home, color: "blue" },
       { href: "/dashboard/perfil", label: "Minha Persona", icon: User, color: "purple" },
       { href: "/dashboard/trilhas", label: "Trilhas de Desenvolvimento", icon: GraduationCap, color: "green" },
+      { href: "/dashboard/simulador", label: "Simulador de Carreiras", icon: Gamepad2, color: "orange" },
     ],
   },
   {
