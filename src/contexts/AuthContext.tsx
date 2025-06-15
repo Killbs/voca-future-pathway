@@ -12,6 +12,16 @@ interface User {
   enneagramResult: EnneagramType | null;
   achievements: number[]; // Array de achievement IDs
   mascotId: number | null;
+  // Novos campos para a página de configurações
+  cpf?: string;
+  birthDate?: string;
+  gender?: 'Masculino' | 'Feminino' | 'Outro' | 'Prefiro não informar';
+  status?: 'Ensino Médio' | 'Universidade' | 'Transição de Carreira' | 'Já no mercado';
+  areasOfInterest?: string[];
+  targetProfession?: string;
+  country?: string;
+  state?: string;
+  city?: string;
 }
 
 interface AuthContextType {
@@ -19,6 +29,7 @@ interface AuthContextType {
   user: User | null;
   login: (email: string) => void;
   logout: () => void;
+  updateUser: (updatedData: Partial<User>) => void;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -47,6 +58,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       hobbies: ["Fotografia", "Viagens", "Leitura", "Tecnologia", "Música"],
       achievements: [1, 2, 4],
       mascotId: userMascot ? userMascot.id : null,
+      // Mock de dados para os novos campos
+      cpf: "123.456.789-00",
+      birthDate: "1995-08-22",
+      gender: 'Feminino',
+      status: 'Transição de Carreira',
+      areasOfInterest: ['Tecnologia', 'Design', 'Educação'],
+      targetProfession: 'Desenvolvedor(a) de Software',
+      country: 'Brasil',
+      state: 'SP',
+      city: 'São Paulo',
     };
     localStorage.setItem('user', JSON.stringify(mockUser));
     setUser(mockUser);
@@ -58,11 +79,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // Redireciona para a home page após o logout para uma melhor UX
     window.location.href = '/';
   };
+  
+  const updateUser = (updatedData: Partial<User>) => {
+    setUser(currentUser => {
+      if (!currentUser) return null;
+      const newUser = { ...currentUser, ...updatedData };
+      localStorage.setItem('user', JSON.stringify(newUser));
+      return newUser;
+    });
+  };
 
   const isAuthenticated = !!user;
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, user, login, logout }}>
+    <AuthContext.Provider value={{ isAuthenticated, user, login, logout, updateUser }}>
       {children}
     </AuthContext.Provider>
   );
