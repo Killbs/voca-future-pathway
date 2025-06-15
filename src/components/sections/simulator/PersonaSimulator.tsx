@@ -15,12 +15,18 @@ const PersonaSimulator = () => {
     if (!user?.enneagramResult?.careers) return [];
 
     const userCareers = user.enneagramResult.careers.map(c => c.toLowerCase());
+    console.log("[DEBUG] Carreiras do Eneagrama do Usuário:", userCareers);
 
-    return professionsData.filter(profession =>
-      profession.tags.some(tag =>
-        userCareers.some(userCareer => userCareer.includes(tag) || tag.includes(userCareer))
-      )
+    const recommendations = professionsData.filter(profession =>
+      profession.tags.some(tag => {
+        const lowerCaseTag = tag.toLowerCase();
+        return userCareers.some(userCareer => userCareer.includes(lowerCaseTag) || lowerCaseTag.includes(userCareer));
+      })
     );
+    
+    console.log("[DEBUG] Simulações recomendadas:", recommendations.map(r => r.title));
+    
+    return recommendations;
   }, [user]);
 
   if (!user?.enneagramResult) {

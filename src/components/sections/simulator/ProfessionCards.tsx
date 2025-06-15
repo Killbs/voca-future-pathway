@@ -1,6 +1,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Palette, Stethoscope, Code, ArrowRight, Lock } from "lucide-react";
+import { Palette, Stethoscope, Code, ArrowRight, Lock, Briefcase, TrendingUp, Users, ClipboardList } from "lucide-react";
 import React from "react";
 import { Link } from "react-router-dom";
 
@@ -18,7 +18,7 @@ export const professionsData: Profession[] = [
     title: "Viva como um Designer",
     description: "Resolva problemas de usabilidade, crie interfaces incríveis e colabore em um time de produto.",
     actionText: "Simular dia de Designer",
-    tags: ["designer", "design gráfico", "ux design", "artes"],
+    tags: ["designer", "design gráfico", "ux design", "artes", "música", "escrita criativa"],
   },
   {
     icon: <Stethoscope className="h-10 w-10 text-blue-500" />,
@@ -32,7 +32,35 @@ export const professionsData: Profession[] = [
     title: "Teste a vida de Engenheiro(a) de Software",
     description: "Desenvolva um novo app, corrija bugs críticos e participe de uma sprint com sua equipe de devs.",
     actionText: "Simular dia de Dev",
-    tags: ["engenharia de processos", "engenheiro de software", "desenvolvimento de software", "programador", "dev", "ciência de dados", "análise de sistemas"],
+    tags: ["engenharia de processos", "engenheiro de software", "desenvolvimento de software", "programador", "dev", "ciência de dados", "análise de sistemas", "pesquisa"],
+  },
+  {
+    icon: <Briefcase className="h-10 w-10 text-red-500" />,
+    title: "Encare o dia de um(a) Advogado(a)",
+    description: "Prepare argumentos, analise casos complexos e defenda seus clientes em um ambiente jurídico dinâmico.",
+    actionText: "Simular dia de Advogado(a)",
+    tags: ["advocacia", "direito", "advocacia de litígio", "compliance", "auditoria"],
+  },
+  {
+    icon: <TrendingUp className="h-10 w-10 text-orange-500" />,
+    title: "Assuma o controle como Empreendedor(a)",
+    description: "Tome decisões estratégicas, negocie com investidores e lidere sua startup rumo ao sucesso no mercado.",
+    actionText: "Simular dia de Empreendedor(a)",
+    tags: ["empreendedorismo", "vendas", "marketing", "gestão executiva", "liderança executiva", "direção de vendas", "inovação de produtos"],
+  },
+  {
+    icon: <Users className="h-10 w-10 text-cyan-500" />,
+    title: "Transforme equipes como Gestor(a) de RH",
+    description: "Conduza entrevistas, desenvolva talentos e crie um ambiente de trabalho positivo e produtivo.",
+    actionText: "Simular dia de Gestor(a) de RH",
+    tags: ["recursos humanos", "rh", "coaching", "mediação de conflitos", "psicologia", "terapia"],
+  },
+  {
+    icon: <ClipboardList className="h-10 w-10 text-yellow-500" />,
+    title: "Lidere projetos como Gerente",
+    description: "Planeje, execute e monitore projetos complexos, garantindo a entrega no prazo e dentro do orçamento.",
+    actionText: "Simular dia de Gerente de Projetos",
+    tags: ["gestão de projetos", "gerente de projetos", "gestão de qualidade", "segurança da informação"],
   },
 ];
 
