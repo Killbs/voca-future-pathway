@@ -1,6 +1,7 @@
 
 import React, { createContext, useState, useEffect, ReactNode } from 'react';
 import { EnneagramType, enneagramTypes } from '@/data/enneagramTypes';
+import { mascots } from '@/data/mascots';
 
 interface User {
   name: string;
@@ -9,6 +10,8 @@ interface User {
   hobbies?: string[];
   plan: 'Gratuito' | 'Premium';
   enneagramResult: EnneagramType | null;
+  achievements: number[]; // Array de achievement IDs
+  mascotId: number | null;
 }
 
 interface AuthContextType {
@@ -33,13 +36,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const login = (email: string) => {
     // Mock de dados do usuário com um resultado de eneagrama aleatório para simulação
     const randomResult = enneagramTypes[Math.floor(Math.random() * enneagramTypes.length)];
+    const userMascot = mascots.find(m => m.enneagramId === randomResult.id);
+    
     const mockUser: User = {
       name: 'Usuário Teste',
       email: email,
       plan: 'Gratuito',
       enneagramResult: randomResult,
       avatarUrl: "https://images.unsplash.com/photo-1535268647677-300dbf3d78d1?q=80&w=300&auto=format&fit=crop",
-      hobbies: ["Fotografia", "Viagens", "Leitura", "Tecnologia"],
+      hobbies: ["Fotografia", "Viagens", "Leitura", "Tecnologia", "Música"],
+      achievements: [1, 2, 4],
+      mascotId: userMascot ? userMascot.id : null,
     };
     localStorage.setItem('user', JSON.stringify(mockUser));
     setUser(mockUser);
