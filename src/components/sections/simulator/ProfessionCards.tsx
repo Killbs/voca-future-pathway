@@ -1,6 +1,24 @@
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Palette, Stethoscope, Code, ArrowRight, Lock, Briefcase, TrendingUp, Users, ClipboardList } from "lucide-react";
+import { 
+  Palette, 
+  Stethoscope, 
+  Code, 
+  ArrowRight, 
+  Lock, 
+  Briefcase, 
+  TrendingUp, 
+  Users, 
+  ClipboardList,
+  GraduationCap,
+  Building2,
+  Microscope,
+  PresentationChart,
+  Shield,
+  Cpu,
+  Megaphone
+} from "lucide-react";
 import React from "react";
 import { Link } from "react-router-dom";
 
@@ -13,55 +31,160 @@ export interface Profession {
 }
 
 export const professionsData: Profession[] = [
-  {
-    icon: <Palette className="h-10 w-10 text-purple-500" />,
-    title: "Viva como um Designer",
-    description: "Resolva problemas de usabilidade, crie interfaces incríveis e colabore em um time de produto.",
-    actionText: "Simular dia de Designer",
-    tags: ["designer", "design gráfico", "ux design", "artes", "música", "escrita criativa"],
-  },
-  {
-    icon: <Stethoscope className="h-10 w-10 text-blue-500" />,
-    title: "Experimente ser Médico(a)",
-    description: "Diagnostique pacientes, interprete exames e tome decisões cruciais para salvar vidas em um hospital.",
-    actionText: "Simular dia de Médico(a)",
-    tags: ["médico", "medicina", "enfermagem", "saúde", "psicologia", "terapia"],
-  },
+  // Tech
   {
     icon: <Code className="h-10 w-10 text-green-500" />,
-    title: "Teste a vida de Engenheiro(a) de Software",
+    title: "Teste a vida de Dev de Software",
     description: "Desenvolva um novo app, corrija bugs críticos e participe de uma sprint com sua equipe de devs.",
     actionText: "Simular dia de Dev",
-    tags: ["engenharia de processos", "engenheiro de software", "desenvolvimento de software", "programador", "dev", "ciência de dados", "análise de sistemas", "pesquisa"],
+    tags: ["engenharia de software", "desenvolvimento de software", "programador", "dev", "análise de sistemas", "pesquisa"],
   },
   {
-    icon: <Briefcase className="h-10 w-10 text-red-500" />,
-    title: "Encare o dia de um(a) Advogado(a)",
-    description: "Prepare argumentos, analise casos complexos e defenda seus clientes em um ambiente jurídico dinâmico.",
-    actionText: "Simular dia de Advogado(a)",
-    tags: ["advocacia", "direito", "advocacia de litígio", "compliance", "auditoria"],
+    icon: <Cpu className="h-10 w-10 text-blue-400" />,
+    title: "Decifre dados como Cientista de Dados",
+    description: "Analise grandes volumes de dados, construa modelos preditivos e extraia insights valiosos para o negócio.",
+    actionText: "Simular dia de Cientista de Dados",
+    tags: ["ciência de dados", "data science", "análise de dados", "machine learning", "pesquisa"],
   },
+  {
+    icon: <ClipboardList className="h-10 w-10 text-yellow-500" />,
+    title: "Inove como Gerente de Produto",
+    description: "Defina a visão e o roadmap de um produto digital, priorize features e alinhe stakeholders para o lançamento.",
+    actionText: "Simular dia de PM",
+    tags: ["gestão de produto", "gerente de produto", "product manager", "inovação de produtos", "liderança"],
+  },
+  // Creative
+  {
+    icon: <Palette className="h-10 w-10 text-purple-500" />,
+    title: "Viva como um Designer UX/UI",
+    description: "Resolva problemas de usabilidade, crie interfaces incríveis e colabore em um time de produto.",
+    actionText: "Simular dia de UX/UI",
+    tags: ["designer", "ux design", "ui design", "product design", "ux", "ui", "artes", "música", "escrita criativa"],
+  },
+  {
+    icon: <Building2 className="h-10 w-10 text-indigo-500" />,
+    title: "Construa como um Arquiteto(a)",
+    description: "Desenhe espaços inovadores, planeje estruturas complexas e transforme paisagens urbanas.",
+    actionText: "Simular dia de Arquiteto(a)",
+    tags: ["arquitetura", "arquiteto", "urbanismo", "design de interiores"],
+  },
+  {
+    icon: <Megaphone className="h-10 w-10 text-pink-500" />,
+    title: "Comunique-se como Diretor(a) de Arte",
+    description: "Defina a visão visual de campanhas, lidere equipes criativas e dê vida a conceitos abstratos.",
+    actionText: "Simular dia de Diretor(a) de Arte",
+    tags: ["diretor de arte", "design gráfico", "publicidade", "artes"],
+  },
+  // Health
+  {
+    icon: <Stethoscope className="h-10 w-10 text-blue-500" />,
+    title: "Atue como Médico(a) de Emergência",
+    description: "Diagnostique pacientes em estado crítico, tome decisões rápidas e salve vidas em um plantão agitado.",
+    actionText: "Simular dia de Médico(a)",
+    tags: ["médico", "medicina", "emergência", "saúde", "enfermagem", "psicologia", "terapia"],
+  },
+  {
+    icon: <Microscope className="h-10 w-10 text-teal-500" />,
+    title: "Pesquise como Cientista Biomédico(a)",
+    description: "Conduza experimentos, analise dados biológicos e busque a cura para doenças em um laboratório.",
+    actionText: "Simular dia de Cientista",
+    tags: ["pesquisa", "ciências biomédicas", "biomedicina", "saúde", "cientista"],
+  },
+  {
+    icon: <Users className="h-10 w-10 text-cyan-500" />,
+    title: "Apoie como Psicólogo(a) Clínico(a)",
+    description: "Ofereça terapia, ajude pacientes a superar desafios emocionais e promova o bem-estar mental.",
+    actionText: "Simular dia de Psicólogo(a)",
+    tags: ["psicologia", "terapia", "saúde mental", "coaching", "recursos humanos"],
+  },
+  // Business
   {
     icon: <TrendingUp className="h-10 w-10 text-orange-500" />,
     title: "Assuma o controle como Empreendedor(a)",
-    description: "Tome decisões estratégicas, negocie com investidores e lidere sua startup rumo ao sucesso no mercado.",
+    description: "Tome decisões estratégicas, negocie com investidores e lidere sua startup rumo ao sucesso.",
     actionText: "Simular dia de Empreendedor(a)",
     tags: ["empreendedorismo", "vendas", "marketing", "gestão executiva", "liderança executiva", "direção de vendas", "inovação de produtos"],
   },
+  {
+    icon: <PresentationChart className="h-10 w-10 text-lime-500" />,
+    title: "Otimize como Consultor(a) de Gestão",
+    description: "Analise processos de grandes empresas, identifique gargalos e proponha soluções estratégicas.",
+    actionText: "Simular dia de Consultor(a)",
+    tags: ["consultoria", "gestão", "estratégia", "auditoria", "engenharia de processos"],
+  },
+  {
+    icon: <Megaphone className="h-10 w-10 text-rose-500" />,
+    title: "Conquiste como Gerente de Marketing",
+    description: "Crie campanhas impactantes, gerencie a presença da marca e analise métricas para impulsionar o crescimento.",
+    actionText: "Simular dia de Marketing",
+    tags: ["marketing", "marketing digital", "vendas", "publicidade"],
+  },
+  // Law & Security
+  {
+    icon: <Briefcase className="h-10 w-10 text-red-500" />,
+    title: "Defenda como Advogado(a) Corporativo",
+    description: "Redija contratos complexos, gerencie fusões e aquisições e garanta a conformidade legal da empresa.",
+    actionText: "Simular dia de Advogado(a)",
+    tags: ["advocacia", "direito", "corporativo", "compliance", "auditoria", "advocacia de litígio"],
+  },
+  {
+    icon: <Shield className="h-10 w-10 text-gray-500" />,
+    title: "Proteja como Analista de Cibersegurança",
+    description: "Monitore redes, investigue ameaças digitais e implemente defesas para proteger dados corporativos.",
+    actionText: "Simular dia de Analista de Cyber",
+    tags: ["segurança da informação", "cibersegurança", "forense digital", "investigação", "gestão de qualidade"],
+  },
+  {
+    icon: <Users className="h-10 w-10 text-indigo-500" />,
+    title: "Represente como Diplomata",
+    description: "Participe de negociações internacionais, construa alianças e trabalhe para resolver conflitos globais.",
+    actionText: "Simular dia de Diplomata",
+    tags: ["diplomacia", "relações internacionais", "política", "mediação de conflitos", "direito"],
+  },
+  // Management
   {
     icon: <Users className="h-10 w-10 text-cyan-500" />,
     title: "Transforme equipes como Gestor(a) de RH",
     description: "Conduza entrevistas, desenvolva talentos e crie um ambiente de trabalho positivo e produtivo.",
     actionText: "Simular dia de Gestor(a) de RH",
-    tags: ["recursos humanos", "rh", "coaching", "mediação de conflitos", "psicologia", "terapia"],
+    tags: ["recursos humanos", "rh", "coaching", "mediação de conflitos"],
   },
   {
     icon: <ClipboardList className="h-10 w-10 text-yellow-500" />,
-    title: "Lidere projetos como Gerente",
-    description: "Planeje, execute e monitore projetos complexos, garantindo a entrega no prazo e dentro do orçamento.",
+    title: "Lidere projetos como Gerente de Projetos",
+    description: "Planeje sprints, gerencie backlogs e lidere uma equipe para entregar valor contínuo e dentro do prazo.",
     actionText: "Simular dia de Gerente de Projetos",
-    tags: ["gestão de projetos", "gerente de projetos", "gestão de qualidade", "segurança da informação"],
+    tags: ["gestão de projetos", "gerente de projetos", "agile", "scrum"],
   },
+  {
+    icon: <TrendingUp className="h-10 w-10 text-amber-500" />,
+    title: "Desenvolva como Coach Executivo(a)",
+    description: "Aprimore as competências de C-levels, otimize a tomada de decisão e maximize o potencial de liderança.",
+    actionText: "Simular dia de Coach",
+    tags: ["coaching", "liderança executiva", "gestão executiva"],
+  },
+  // Education & Academia
+  {
+    icon: <GraduationCap className="h-10 w-10 text-sky-500" />,
+    title: "Ensine como Professor(a) Universitário(a)",
+    description: "Prepare e ministre aulas, oriente pesquisas de alunos e contribua para o avanço do conhecimento.",
+    actionText: "Simular dia de Professor(a)",
+    tags: ["educação", "professor", "pesquisa", "academia"],
+  },
+  {
+    icon: <Palette className="h-10 w-10 text-fuchsia-500" />,
+    title: "Inove como Designer Instrucional",
+    description: "Crie experiências de aprendizado online, desenvolva materiais didáticos e use tecnologia para educar.",
+    actionText: "Simular dia de DI",
+    tags: ["design instrucional", "educação", "tecnologia educacional", "edtech", "ux design"],
+  },
+  {
+    icon: <Stethoscope className="h-10 w-10 text-emerald-500" />,
+    title: "Comunique como Jornalista de Ciência",
+    description: "Traduza pesquisas complexas para o grande público, escreva sobre descobertas e combata a desinformação.",
+    actionText: "Simular dia de Jornalista",
+    tags: ["jornalismo", "comunicação", "ciência", "escrita criativa"],
+  }
 ];
 
 interface ProfessionCardsProps {
