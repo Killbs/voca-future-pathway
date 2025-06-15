@@ -6,6 +6,7 @@ import JobCard from "@/components/opportunities/JobCard";
 import JobSearch from "@/components/opportunities/JobSearch";
 import JobFilters from "@/components/opportunities/JobFilters";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 const OpportunitiesPage = () => {
   const [searchTerm, setSearchTerm] = useState("");
