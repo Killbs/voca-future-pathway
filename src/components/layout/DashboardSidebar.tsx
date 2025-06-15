@@ -1,4 +1,3 @@
-
 import React from "react"
 import { Link, useLocation } from "react-router-dom"
 import {
@@ -12,6 +11,7 @@ import {
   Settings,
   Gamepad2,
   Lightbulb,
+  BrainCircuit,
 } from "lucide-react"
 import {
   Sidebar,
@@ -56,6 +56,10 @@ const colorClasses = {
     hover: "hover:bg-gray-400/10 hover:text-gray-400",
     active: "bg-gray-400/10 text-gray-400 border-gray-400",
   },
+  teal: {
+    hover: "hover:bg-teal-400/10 hover:text-teal-400",
+    active: "bg-teal-400/10 text-teal-400 border-teal-400",
+  },
 }
 
 const menuGroups = [
@@ -66,6 +70,7 @@ const menuGroups = [
       { href: "/dashboard/proposito", label: "O que te motiva?", icon: Lightbulb, color: "amber" },
       { href: "/dashboard/trilhas", label: "Trilhas de Desenvolvimento", icon: GraduationCap, color: "green" },
       { href: "/dashboard/simulador", label: "Simulador de Carreiras", icon: Gamepad2, color: "orange" },
+      { href: "/dashboard/futuro", label: "Visão de Futuro", icon: BrainCircuit, color: "teal" },
     ],
   },
   {
