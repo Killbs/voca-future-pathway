@@ -1,8 +1,7 @@
 
 import DashboardLayout from "@/components/layout/DashboardLayout";
-import ProfessionCards from "@/components/sections/simulator/ProfessionCards";
-import HowSimulatorWorks from "@/components/sections/simulator/HowSimulatorWorks";
 import { Gamepad2 } from "lucide-react";
+import PersonaSimulator from "@/components/sections/simulator/PersonaSimulator";
 
 const SimulatorPage = () => {
   return (
@@ -15,14 +14,14 @@ const SimulatorPage = () => {
           <div>
             <h1 className="text-2xl font-bold">Simulador de Carreiras</h1>
             <p className="text-muted-foreground">
-              Experimente o dia a dia de diversas profissões e encontre a que mais combina com você.
+              Sua jornada profissional personalizada começa aqui.
             </p>
           </div>
         </div>
-
-        {/* Reusing existing components for a consistent experience */}
-        <HowSimulatorWorks />
-        <ProfessionCards />
+        
+        <div className="mt-4">
+            <PersonaSimulator />
+        </div>
       </div>
     </DashboardLayout>
   );
