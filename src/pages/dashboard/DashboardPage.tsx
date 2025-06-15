@@ -5,7 +5,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { Link } from "react-router-dom"
 import { Progress } from "@/components/ui/progress"
-import { Sparkles, TrendingUp, Briefcase, Users, Bell, ArrowRight } from "lucide-react"
+import { Sparkles, TrendingUp, Briefcase, Users, Bell, ArrowRight, User } from "lucide-react"
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
 
 const DashboardPage = () => {
     const { user } = useAuth();
@@ -13,10 +15,25 @@ const DashboardPage = () => {
     return (
         <DashboardLayout>
             <div className="flex flex-col gap-8">
-                <div>
-                    <h1 className="text-3xl font-bold">Bem-vindo(a), {user?.name}!</h1>
-                    <p className="text-muted-foreground">Sua jornada de carreira começa aqui.</p>
-                </div>
+                <Card className="p-6 flex flex-col sm:flex-row items-center gap-6">
+                    <Avatar className="h-24 w-24 border-4 border-primary/20">
+                        <AvatarImage src={user?.avatarUrl} alt={user?.name ?? 'Avatar do usuário'} />
+                        <AvatarFallback className="bg-primary/10">
+                            <User className="h-10 w-10 text-primary" />
+                        </AvatarFallback>
+                    </Avatar>
+                    <div className="text-center sm:text-left">
+                        <h1 className="text-2xl font-bold">Bem-vindo(a) de volta, {user?.name}!</h1>
+                        <p className="text-muted-foreground mt-1">Sua jornada de carreira continua. Estamos felizes em te ver.</p>
+                        {user?.hobbies && user.hobbies.length > 0 && (
+                            <div className="mt-4 flex flex-wrap gap-2 justify-center sm:justify-start">
+                                {user.hobbies.map(hobby => (
+                                    <Badge key={hobby} variant="secondary">{hobby}</Badge>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </Card>
 
                 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                     {/* Persona Card */}
