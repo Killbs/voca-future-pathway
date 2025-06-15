@@ -17,7 +17,7 @@ const TestResults = ({ resultTypeId, onRetake }: TestResultsProps) => {
       <Card className="max-w-3xl mx-auto">
         <CardHeader className="text-center">
           <Award className="mx-auto h-12 w-12 text-primary" />
-          <p className="text-sm font-medium text-primary">Seu Perfil Vocacional</p>
+          <p className="text-sm font-medium text-primary">Seu Perfil Profissional</p>
           <CardTitle className="text-4xl font-extrabold tracking-tighter">
             Você é {resultType.name}!
           </CardTitle>

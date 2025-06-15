@@ -51,7 +51,7 @@ const EnneagramTest = () => {
             <Card className="max-w-2xl mx-auto">
                 <CardHeader>
                     <PlayCircle className="mx-auto h-12 w-12 text-primary mb-4" />
-                    <CardTitle className="text-3xl md:text-4xl font-bold">Descubra sua Vocação</CardTitle>
+                    <CardTitle className="text-3xl md:text-4xl font-bold">Descubra Seu Futuro</CardTitle>
                     <CardDescription className="text-lg text-muted-foreground mt-2">
                         Este teste rápido de 9 perguntas, baseado no Eneagrama, te ajudará a descobrir seu perfil vocacional e as carreiras que mais combinam com você.
                     </CardDescription>

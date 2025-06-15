@@ -9,7 +9,7 @@ const Header = () => {
       <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
         <Link to="/" className="flex items-center gap-2 font-bold text-lg">
           <GraduationCap className="h-6 w-6 text-primary" />
-          <span>Vocação</span>
+          <span>Seu Futuro</span>
         </Link>
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
           <Link to="/beneficios" className="transition-colors hover:text-primary">Benefícios</Link>
