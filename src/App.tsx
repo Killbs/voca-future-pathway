@@ -1,3 +1,4 @@
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -26,44 +27,47 @@ import PurposePage from "./pages/PurposePage";
 import PurposeDiscoveryPage from "./pages/dashboard/PurposeDiscoveryPage";
 import PurposeJourneyPage from "./pages/dashboard/PurposeJourneyPage";
 import FutureVisionPage from "./pages/dashboard/FutureVisionPage";
+import { ThemeProvider } from "./components/theme-provider";
 
 const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <AuthProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/beneficios" element={<BenefitsPage />} />
-            <Route path="/como-funciona" element={<HowItWorksPage />} />
-            <Route path="/planos" element={<PricingPage />} />
-            <Route path="/faq" element={<FAQPage />} />
-            <Route path="/teste" element={<TestePage />} />
-            <Route path="/simulador" element={<CareerSimulatorPage />} />
-            <Route path="/proposito" element={<PurposePage />} />
-            
-            <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
-            <Route path="/dashboard/perfil" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
-            <Route path="/dashboard/proposito" element={<ProtectedRoute><PurposeDiscoveryPage /></ProtectedRoute>} />
-            <Route path="/dashboard/proposito/jornada" element={<ProtectedRoute><PurposeJourneyPage /></ProtectedRoute>} />
-            <Route path="/dashboard/trilhas" element={<ProtectedRoute><PathsPage /></ProtectedRoute>} />
-            <Route path="/dashboard/mentorias" element={<ProtectedRoute><MentorshipPage /></ProtectedRoute>} />
-            <Route path="/dashboard/vagas" element={<ProtectedRoute><OpportunitiesPage /></ProtectedRoute>} />
-            <Route path="/dashboard/relatorios" element={<ProtectedRoute><ReportsPage /></ProtectedRoute>} />
-            <Route path="/dashboard/configuracoes" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
-            <Route path="/dashboard/simulador" element={<ProtectedRoute><SimulatorPage /></ProtectedRoute>} />
-            <Route path="/dashboard/futuro" element={<ProtectedRoute><FutureVisionPage /></ProtectedRoute>} />
-            
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </BrowserRouter>
-      </AuthProvider>
+      <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+        <Toaster />
+        <Sonner />
+        <AuthProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={<Index />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/beneficios" element={<BenefitsPage />} />
+              <Route path="/como-funciona" element={<HowItWorksPage />} />
+              <Route path="/planos" element={<PricingPage />} />
+              <Route path="/faq" element={<FAQPage />} />
+              <Route path="/teste" element={<TestePage />} />
+              <Route path="/simulador" element={<CareerSimulatorPage />} />
+              <Route path="/proposito" element={<PurposePage />} />
+              
+              <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
+              <Route path="/dashboard/perfil" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+              <Route path="/dashboard/proposito" element={<ProtectedRoute><PurposeDiscoveryPage /></ProtectedRoute>} />
+              <Route path="/dashboard/proposito/jornada" element={<ProtectedRoute><PurposeJourneyPage /></ProtectedRoute>} />
+              <Route path="/dashboard/trilhas" element={<ProtectedRoute><PathsPage /></ProtectedRoute>} />
+              <Route path="/dashboard/mentorias" element={<ProtectedRoute><MentorshipPage /></ProtectedRoute>} />
+              <Route path="/dashboard/vagas" element={<ProtectedRoute><OpportunitiesPage /></ProtectedRoute>} />
+              <Route path="/dashboard/relatorios" element={<ProtectedRoute><ReportsPage /></ProtectedRoute>} />
+              <Route path="/dashboard/configuracoes" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
+              <Route path="/dashboard/simulador" element={<ProtectedRoute><SimulatorPage /></ProtectedRoute>} />
+              <Route path="/dashboard/futuro" element={<ProtectedRoute><FutureVisionPage /></ProtectedRoute>} />
+              
+              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </BrowserRouter>
+        </AuthProvider>
+      </ThemeProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );
