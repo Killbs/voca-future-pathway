@@ -17,7 +17,7 @@ const ProfilePage = () => {
 
     return (
         <DashboardLayout>
-             <h1 className="text-3xl font-bold mb-6">Minha Persona</h1>
+             <h1 className="text-3xl font-bold mb-6">Minha Persona Profissional</h1>
              {user?.enneagramResult ? (
                 <TestResults resultTypeId={user.enneagramResult.id} onRetake={handleRetake} />
              ) : (
