@@ -21,6 +21,7 @@ const Footer = () => {
                 <li><Link to="/como-funciona" className="text-muted-foreground hover:text-primary">Como Funciona</Link></li>
                 <li><a href="/#testimonials" className="text-muted-foreground hover:text-primary">Depoimentos</a></li>
                 <li><Link to="/planos" className="text-muted-foreground hover:text-primary">Planos</Link></li>
+                <li><Link to="/faq" className="text-muted-foreground hover:text-primary">FAQ</Link></li>
               </ul>
             </div>
              <div>
