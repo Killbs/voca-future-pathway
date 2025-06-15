@@ -1,5 +1,6 @@
 
 import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
 
 const Hero = () => {
   return (
@@ -17,7 +18,9 @@ const Hero = () => {
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center animate-[fade-in-up_0.9s]">
           <Button size="lg" className="bg-primary hover:bg-primary/90 text-lg py-6 px-8">Fazer meu teste gratuito</Button>
-          <Button size="lg" variant="outline" className="text-lg py-6 px-8">Ver como funciona</Button>
+          <Button asChild size="lg" variant="outline" className="text-lg py-6 px-8">
+            <Link to="/como-funciona">Ver como funciona</Link>
+          </Button>
         </div>
       </div>
     </section>
