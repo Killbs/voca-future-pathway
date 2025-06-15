@@ -38,7 +38,8 @@ const testimonials = [
 
 const Testimonials = () => {
   return (
-    <section id="testimonials" className="py-20 md:py-28 bg-secondary/20">
+    <section id="testimonials" className="relative overflow-hidden py-20 md:py-28 bg-secondary/20">
+      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,rgba(0,0,255,0.05),transparent_70%)]"></div>
       <div className="container mx-auto px-4 md:px-6">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <h2 className="text-3xl md:text-4xl font-bold tracking-tight">A galera que já tá no game</h2>
