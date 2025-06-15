@@ -1,4 +1,3 @@
-
 import React, { createContext, useState, useEffect, ReactNode } from 'react';
 import { EnneagramType, enneagramTypes } from '@/data/enneagramTypes';
 import { mascots } from '@/data/mascots';
@@ -22,6 +21,21 @@ interface User {
   country?: string;
   state?: string;
   city?: string;
+  journeyObjective?: 'Explorar' | 'Escolher profissão' | 'Me desenvolver' | 'Buscar vaga';
+  notificationPreferences?: {
+    newPaths?: boolean;
+    newJobs?: boolean;
+    communityUpdates?: boolean;
+    mentorshipInvites?: boolean;
+    challenges?: boolean;
+  };
+  notificationChannel?: 'email' | 'push' | 'platform';
+  accessibilityPreferences?: {
+    theme?: 'light' | 'dark' | 'system';
+    animations?: boolean;
+    fontSize?: 'small' | 'medium' | 'large';
+    voiceOver?: boolean;
+  };
 }
 
 interface AuthContextType {
@@ -68,6 +82,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       country: 'Brasil',
       state: 'SP',
       city: 'São Paulo',
+      journeyObjective: 'Explorar',
+      notificationPreferences: {
+        newPaths: true,
+        newJobs: true,
+        communityUpdates: false,
+        mentorshipInvites: true,
+        challenges: false,
+      },
+      notificationChannel: 'email',
+      accessibilityPreferences: {
+        theme: 'light',
+        animations: true,
+        fontSize: 'medium',
+        voiceOver: false,
+      }
     };
     localStorage.setItem('user', JSON.stringify(mockUser));
     setUser(mockUser);
