@@ -1,8 +1,16 @@
 
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import React from "react";
 
-const ProfileCard = ({ icon: Icon, title, children, className }) => {
+interface ProfileCardProps {
+    icon?: React.ElementType;
+    title: string;
+    children: React.ReactNode;
+    className?: string;
+}
+
+const ProfileCard = ({ icon: Icon, title, children, className }: ProfileCardProps) => {
     return (
         <Card className={cn("overflow-hidden", className)}>
             <CardHeader className="flex flex-row items-center gap-3 bg-muted/30 border-b">
