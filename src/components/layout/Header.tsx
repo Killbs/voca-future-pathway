@@ -2,8 +2,12 @@
 import { Button } from "@/components/ui/button";
 import { GraduationCap, Menu } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
+import { UserNav } from "@/components/auth/UserNav";
 
 const Header = () => {
+  const { isAuthenticated } = useAuth();
+
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-sm">
       <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
@@ -18,10 +22,18 @@ const Header = () => {
           <Link to="/faq" className="transition-colors hover:text-primary">FAQ</Link>
         </nav>
         <div className="flex items-center gap-4">
-          <Button asChild variant="outline" className="hidden md:inline-flex">
-            <Link to="/como-funciona">Ver como funciona</Link>
-          </Button>
-          <Button className="hidden md:inline-flex bg-primary hover:bg-primary/90">Fazer meu teste gratuito</Button>
+          {isAuthenticated ? (
+            <UserNav />
+          ) : (
+            <>
+              <Button asChild variant="outline" className="hidden md:inline-flex">
+                <Link to="/login">Entrar</Link>
+              </Button>
+              <Button asChild className="hidden md:inline-flex bg-primary hover:bg-primary/90">
+                <Link to="/teste">Fazer meu teste gratuito</Link>
+              </Button>
+            </>
+          )}
           <Button variant="ghost" size="icon" className="md:hidden">
             <Menu className="h-6 w-6" />
           </Button>

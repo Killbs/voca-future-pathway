@@ -11,6 +11,12 @@ import HowItWorksPage from "./pages/HowItWorksPage";
 import PricingPage from "./pages/PricingPage";
 import FAQPage from "./pages/FAQPage";
 import TestePage from "./pages/TestePage";
+import LoginPage from "./pages/LoginPage";
+import DashboardPage from "./pages/dashboard/DashboardPage";
+import ProfilePage from "./pages/dashboard/ProfilePage";
+import PathsPage from "./pages/dashboard/PathsPage";
+import { AuthProvider } from "./contexts/AuthContext";
+import ProtectedRoute from "./components/auth/ProtectedRoute";
 
 const queryClient = new QueryClient();
 
@@ -19,18 +25,26 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/beneficios" element={<BenefitsPage />} />
-          <Route path="/como-funciona" element={<HowItWorksPage />} />
-          <Route path="/planos" element={<PricingPage />} />
-          <Route path="/faq" element={<FAQPage />} />
-          <Route path="/teste" element={<TestePage />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/beneficios" element={<BenefitsPage />} />
+            <Route path="/como-funciona" element={<HowItWorksPage />} />
+            <Route path="/planos" element={<PricingPage />} />
+            <Route path="/faq" element={<FAQPage />} />
+            <Route path="/teste" element={<TestePage />} />
+            
+            <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
+            <Route path="/dashboard/perfil" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+            <Route path="/dashboard/trilhas" element={<ProtectedRoute><PathsPage /></ProtectedRoute>} />
+            
+            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );
