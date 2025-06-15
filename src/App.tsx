@@ -25,6 +25,7 @@ import CareerSimulatorPage from "./pages/CareerSimulatorPage";
 import SimulatorPage from "./pages/dashboard/SimulatorPage";
 import PurposePage from "./pages/PurposePage";
 import PurposeDiscoveryPage from "./pages/dashboard/PurposeDiscoveryPage";
+import PurposeJourneyPage from "./pages/dashboard/PurposeJourneyPage";
 
 const queryClient = new QueryClient();
 
@@ -49,6 +50,7 @@ const App = () => (
             <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
             <Route path="/dashboard/perfil" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
             <Route path="/dashboard/proposito" element={<ProtectedRoute><PurposeDiscoveryPage /></ProtectedRoute>} />
+            <Route path="/dashboard/proposito/jornada" element={<ProtectedRoute><PurposeJourneyPage /></ProtectedRoute>} />
             <Route path="/dashboard/trilhas" element={<ProtectedRoute><PathsPage /></ProtectedRoute>} />
             <Route path="/dashboard/mentorias" element={<ProtectedRoute><MentorshipPage /></ProtectedRoute>} />
             <Route path="/dashboard/vagas" element={<ProtectedRoute><OpportunitiesPage /></ProtectedRoute>} />

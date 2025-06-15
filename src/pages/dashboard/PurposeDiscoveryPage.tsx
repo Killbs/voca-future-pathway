@@ -1,4 +1,3 @@
-
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,8 +25,7 @@ const PurposeDiscoveryPage = () => {
                             Através de uma série de perguntas reflexivas, nossa IA vai te ajudar a mapear seus valores, talentos e o impacto que você deseja causar no mundo.
                         </p>
                         <Button size="lg" asChild className="glowing-btn">
-                            {/* O link aqui levará para o teste interativo no futuro */}
-                            <Link to="#"> 
+                            <Link to="/dashboard/proposito/jornada"> 
                                 <span className="glowing-btn-inner"></span>
                                 <span>Iniciar Jornada de Propósito</span>
                             </Link>
