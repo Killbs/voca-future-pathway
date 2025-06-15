@@ -12,7 +12,7 @@ const PathsPage = () => {
 
     return (
         <DashboardLayout>
-            <h1 className="text-2xl font-bold mb-2">Trilhas de Carreira</h1>
+            <h1 className="text-2xl font-bold mb-2">Trilhas de Desenvolvimento</h1>
             
             {careers.length > 0 && user?.enneagramResult ? (
                 <>

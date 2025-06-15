@@ -5,6 +5,10 @@ import {
   User,
   GraduationCap,
   LogOut,
+  Users,
+  Briefcase,
+  FileText,
+  Settings,
 } from "lucide-react"
 import {
   Sidebar,
@@ -22,21 +26,13 @@ const DashboardSidebar = () => {
   const location = useLocation()
 
   const menuItems = [
-    {
-      href: "/dashboard",
-      label: "Dashboard",
-      icon: Home,
-    },
-    {
-      href: "/dashboard/perfil",
-      label: "Meu Perfil",
-      icon: User,
-    },
-    {
-      href: "/dashboard/trilhas",
-      label: "Trilhas de Carreira",
-      icon: GraduationCap,
-    },
+    { href: "/dashboard", label: "Dashboard", icon: Home },
+    { href: "/dashboard/perfil", label: "Minha Persona", icon: User },
+    { href: "/dashboard/trilhas", label: "Trilhas de Desenvolvimento", icon: GraduationCap },
+    { href: "/dashboard/mentorias", label: "Mentorias & Comunidade", icon: Users },
+    { href: "/dashboard/vagas", label: "Vagas & Oportunidades", icon: Briefcase },
+    { href: "/dashboard/relatorios", label: "Relatórios (Premium)", icon: FileText },
+    { href: "/dashboard/configuracoes", label: "Configurações", icon: Settings },
   ]
 
   return (
@@ -44,7 +40,7 @@ const DashboardSidebar = () => {
       <SidebarHeader>
         <Link to="/" className="flex items-center gap-2">
           <GraduationCap className="h-6 w-6 text-primary" />
-          <span className="text-lg font-bold">Seu Futuro</span>
+          <span className="text-lg font-bold">Voca Future Pathway</span>
         </Link>
       </SidebarHeader>
       <SidebarContent>

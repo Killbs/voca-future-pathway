@@ -17,6 +17,10 @@ import ProfilePage from "./pages/dashboard/ProfilePage";
 import PathsPage from "./pages/dashboard/PathsPage";
 import { AuthProvider } from "./contexts/AuthContext";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
+import MentorshipPage from "./pages/dashboard/MentorshipPage";
+import OpportunitiesPage from "./pages/dashboard/OpportunitiesPage";
+import ReportsPage from "./pages/dashboard/ReportsPage";
+import SettingsPage from "./pages/dashboard/SettingsPage";
 
 const queryClient = new QueryClient();
 
@@ -39,6 +43,10 @@ const App = () => (
             <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
             <Route path="/dashboard/perfil" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
             <Route path="/dashboard/trilhas" element={<ProtectedRoute><PathsPage /></ProtectedRoute>} />
+            <Route path="/dashboard/mentorias" element={<ProtectedRoute><MentorshipPage /></ProtectedRoute>} />
+            <Route path="/dashboard/vagas" element={<ProtectedRoute><OpportunitiesPage /></ProtectedRoute>} />
+            <Route path="/dashboard/relatorios" element={<ProtectedRoute><ReportsPage /></ProtectedRoute>} />
+            <Route path="/dashboard/configuracoes" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
             
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
