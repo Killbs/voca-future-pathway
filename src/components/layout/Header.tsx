@@ -19,6 +19,7 @@ const Header = () => {
           <Link to="/beneficios" className="transition-colors hover:text-primary">Benefícios</Link>
           <Link to="/como-funciona" className="transition-colors hover:text-primary">Como Funciona</Link>
           <Link to="/planos" className="transition-colors hover:text-primary">Planos</Link>
+          <Link to="/simulador" className="transition-colors hover:text-primary font-semibold text-primary">Simulador</Link>
           <Link to="/faq" className="transition-colors hover:text-primary">FAQ</Link>
         </nav>
         <div className="flex items-center gap-4">

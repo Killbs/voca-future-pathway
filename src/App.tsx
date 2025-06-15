@@ -21,6 +21,7 @@ import MentorshipPage from "./pages/dashboard/MentorshipPage";
 import OpportunitiesPage from "./pages/dashboard/OpportunitiesPage";
 import ReportsPage from "./pages/dashboard/ReportsPage";
 import SettingsPage from "./pages/dashboard/SettingsPage";
+import CareerSimulatorPage from "./pages/CareerSimulatorPage";
 
 const queryClient = new QueryClient();
 
@@ -39,6 +40,7 @@ const App = () => (
             <Route path="/planos" element={<PricingPage />} />
             <Route path="/faq" element={<FAQPage />} />
             <Route path="/teste" element={<TestePage />} />
+            <Route path="/simulador" element={<CareerSimulatorPage />} />
             
             <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
             <Route path="/dashboard/perfil" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
