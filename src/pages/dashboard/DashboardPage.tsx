@@ -8,6 +8,7 @@ import { Progress } from "@/components/ui/progress"
 import { Sparkles, TrendingUp, Briefcase, Users, Bell, ArrowRight, User } from "lucide-react"
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
+import NewsFeed from "@/components/dashboard/NewsFeed"
 
 const DashboardPage = () => {
     const { user } = useAuth();
@@ -15,7 +16,7 @@ const DashboardPage = () => {
     return (
         <DashboardLayout>
             <div className="flex flex-col gap-8">
-                <Card className="p-6 flex flex-col sm:flex-row items-center gap-6">
+                <Card className="p-6 flex flex-col sm:flex-row items-center gap-6 animate-fade-in">
                     <Avatar className="h-24 w-24 border-4 border-primary/20">
                         <AvatarImage src={user?.avatarUrl} alt={user?.name ?? 'Avatar do usuário'} />
                         <AvatarFallback className="bg-primary/10">
@@ -37,7 +38,7 @@ const DashboardPage = () => {
 
                 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                     {/* Persona Card */}
-                    <Card className="lg:col-span-2 bg-card">
+                    <Card className="lg:col-span-2 bg-card animate-fade-in" style={{ animationDelay: "100ms", animationFillMode: "backwards" }}>
                         <CardHeader>
                             <div className="flex items-center gap-2 mb-2">
                                 <Sparkles className="h-6 w-6 text-primary" />
@@ -66,7 +67,7 @@ const DashboardPage = () => {
                     </Card>
 
                     {/* Notifications Card */}
-                    <Card className="bg-card">
+                    <Card className="bg-card animate-fade-in" style={{ animationDelay: "150ms", animationFillMode: "backwards" }}>
                         <CardHeader>
                             <div className="flex items-center gap-2">
                                 <Bell className="h-6 w-6" />
@@ -96,8 +97,10 @@ const DashboardPage = () => {
                     </Card>
                 </div>
 
+                <NewsFeed />
+
                 {/* Progress & Next Steps */}
-                <Card className="bg-card">
+                <Card className="bg-card animate-fade-in" style={{ animationDelay: "250ms", animationFillMode: "backwards" }}>
                     <CardHeader>
                         <div className="flex items-center gap-2">
                            <TrendingUp className="h-6 w-6 text-green-500" />
