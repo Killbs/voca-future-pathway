@@ -1,4 +1,3 @@
-
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { 
@@ -14,7 +13,7 @@ import {
   GraduationCap,
   Building2,
   Microscope,
-  PresentationChart,
+  Presentation,
   Shield,
   Cpu,
   Megaphone
@@ -106,7 +105,7 @@ export const professionsData: Profession[] = [
     tags: ["empreendedorismo", "vendas", "marketing", "gestão executiva", "liderança executiva", "direção de vendas", "inovação de produtos"],
   },
   {
-    icon: <PresentationChart className="h-10 w-10 text-lime-500" />,
+    icon: <Presentation className="h-10 w-10 text-lime-500" />,
     title: "Otimize como Consultor(a) de Gestão",
     description: "Analise processos de grandes empresas, identifique gargalos e proponha soluções estratégicas.",
     actionText: "Simular dia de Consultor(a)",
