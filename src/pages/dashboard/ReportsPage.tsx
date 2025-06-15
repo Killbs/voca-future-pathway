@@ -7,10 +7,19 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { enneagramTypes } from "@/data/enneagramTypes";
 import PersonalProfileSection from "@/components/reports/PersonalProfileSection";
+import CareerOptionsSection from "@/components/reports/CareerOptionsSection";
+import MarketAnalysisSection from "@/components/reports/MarketAnalysisSection";
+import EducationPathsSection from "@/components/reports/EducationPathsSection";
+import ProfessionFutureSection from "@/components/reports/ProfessionFutureSection";
 
 const ReportsPage = () => {
   const { user } = useAuth();
-  const persona = user?.enneagramResult ? enneagramTypes.find(type => type.id === user.enneagramResult.id) : null;
+  // Simulação de resultado para o usuário atual para fins de desenvolvimento
+  const mockUser = {
+      ...user,
+      enneagramResult: { id: 5 } // Forçando o perfil "O Investigador"
+  };
+  const persona = mockUser?.enneagramResult ? enneagramTypes.find(type => type.id === mockUser.enneagramResult.id) : null;
 
   // Por enquanto, vamos assumir que o usuário é premium.
   const isPremium = true; 
@@ -72,7 +81,10 @@ const ReportsPage = () => {
 
         <div className="space-y-6">
             <PersonalProfileSection persona={persona} />
-            {/* As outras seções do relatório serão adicionadas aqui no futuro */}
+            <CareerOptionsSection persona={persona} />
+            <MarketAnalysisSection persona={persona} />
+            <EducationPathsSection persona={persona} />
+            <ProfessionFutureSection persona={persona} />
         </div>
 
       </div>
