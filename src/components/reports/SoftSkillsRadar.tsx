@@ -8,7 +8,7 @@ import { mockReportData } from "@/data/mockReportData"
 const chartConfig = {
   score: {
     label: "Pontuação",
-    color: "hsl(var(--chart-1))",
+    color: "#8B5CF6", // Cor mais clara para melhor visibilidade
   },
 } satisfies ChartConfig
 
