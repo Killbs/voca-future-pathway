@@ -1,0 +1,69 @@
+// Schema do Seu Futuro — perfis, dados sensíveis e consentimentos.
+// auth.users é gerido pelo Supabase Auth e não é modelado aqui.
+// Ver docs/architecture.md ("Auth e base de plataforma") para o racional de cada decisão.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Dados não sensíveis do usuário, 1:1 com auth.users.id.
+/// `preferences` é um catch-all JSONB deliberado: várias telas de Settings já
+/// gravavam campos (acessibilidade, notificações, tema, dados profissionais)
+/// que não tinham coluna própria neste corte. Migrar para colunas dedicadas
+/// fica para quando cada feature virar prioridade no backlog.
+model Profile {
+  id          String   @id @db.Uuid
+  name        String
+  avatarUrl   String?  @map("avatar_url")
+  plan        String   @default("Gratuito")
+  status      String?
+  preferences Json     @default("{}")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  sensitiveData SensitiveData?
+  consents      Consent[]
+
+  @@map("profiles")
+}
+
+/// Isolada de Profile por minimização de dados: a maioria das features do
+/// produto não precisa saber o CPF/data de nascimento/gênero do usuário.
+/// Protegida por RLS (ver migrations/00000000000000_init/migration.sql).
+///
+/// is_minor é deliberadamente NÃO uma coluna: uma flag armazenada no signup
+/// "mentiria" quando o usuário completasse 18 anos. Deve ser derivada de
+/// birth_date em tempo de leitura (view isMinor() abaixo, ou SQL direto).
+model SensitiveData {
+  userId             String    @id @map("user_id") @db.Uuid
+  cpfEncrypted        Bytes?   @map("cpf_encrypted")
+  birthDate            DateTime? @map("birth_date") @db.Date
+  gender               String?
+  guardianEmail        String?   @map("guardian_email")
+  guardianConsentAt    DateTime? @map("guardian_consent_at")
+
+  profile Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sensitive_data")
+}
+
+/// Prova de aceite de termos/política/consentimento de tratamento de dados de
+/// menor, com versão do documento — requisito de auditoria LGPD. Não existia
+/// em nenhuma forma antes deste corte.
+model Consent {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  consentType String   @map("consent_type")
+  version     String
+  grantedAt   DateTime @default(now()) @map("granted_at")
+  ipAddress   String?  @map("ip_address") @db.Inet
+
+  profile Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("consents")
+}

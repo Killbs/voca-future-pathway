@@ -13,8 +13,6 @@ import { Label } from "@/components/ui/label";
 
 const personalDataSchema = z.object({
   name: z.string().min(3, "O nome deve ter pelo menos 3 caracteres."),
-  email: z.string().email("E-mail inválido."),
-  cpf: z.string().optional(),
 });
 
 const PersonalDataSection = () => {
@@ -24,14 +22,12 @@ const PersonalDataSection = () => {
         resolver: zodResolver(personalDataSchema),
         defaultValues: {
             name: user?.name || "",
-            email: user?.email || "",
-            cpf: user?.cpf || "",
         },
     });
 
-    const onSubmit = (data: z.infer<typeof personalDataSchema>) => {
+    const onSubmit = async (data: z.infer<typeof personalDataSchema>) => {
         if (!user) return;
-        updateUser(data);
+        await updateUser(data);
         toast.success("Dados pessoais atualizados com sucesso!");
     };
 
@@ -71,34 +67,14 @@ const PersonalDataSection = () => {
                             )}
                         />
 
-                        <FormField
-                            control={form.control}
-                            name="email"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>E-mail</FormLabel>
-                                    <FormControl>
-                                        <Input type="email" placeholder="seu@email.com" {...field} />
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                         <FormField
-                            control={form.control}
-                            name="cpf"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>CPF</FormLabel>
-                                    <FormControl>
-                                        <Input placeholder="000.000.000-00" {...field} />
-                                    </FormControl>
-                                    <FormDescription>Opcional. Usado para validações acadêmicas.</FormDescription>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        
+                        <div className="space-y-2">
+                          <Label>E-mail</Label>
+                          <Input type="email" value={user.email} disabled />
+                          {/* TODO(auth real, corte seguinte): troca de e-mail é operação de auth
+                              (exige reverificação via Supabase), não um PATCH /me comum. Endpoint
+                              e fluxo de reverificação ficaram fora deste corte — ver backend/README.md. */}
+                        </div>
+
                         <div className="space-y-2">
                           <Label>Senha</Label>
                           <Button type="button" variant="outline">Alterar senha</Button>

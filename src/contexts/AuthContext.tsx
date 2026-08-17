@@ -1,21 +1,18 @@
-import React, { createContext, useState, useEffect, ReactNode } from 'react';
-import { EnneagramType, enneagramTypes } from '@/data/enneagramTypes';
-import { mascots } from '@/data/mascots';
+import React, { createContext, useState, useEffect, useMemo, ReactNode } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Session } from '@supabase/supabase-js';
+import { supabase } from '@/lib/supabaseClient';
+import { api } from '@/lib/api';
+import { getOrCreateMockExtras, updateMockExtras, clearMockExtras, MockUserExtras } from '@/lib/mockUserExtras';
 
-interface User {
-  name: string;
+export interface User extends MockUserExtras {
+  id: string;
   email: string;
+  name: string;
   avatarUrl?: string;
-  hobbies?: string[];
   plan: 'Gratuito' | 'Premium';
-  enneagramResult: EnneagramType | null;
-  achievements: number[]; // Array de achievement IDs
-  mascotId: number | null;
-  // Novos campos para a página de configurações
-  cpf?: string;
-  birthDate?: string;
-  gender?: 'Masculino' | 'Feminino' | 'Outro' | 'Prefiro não informar';
   status?: 'Ensino Médio' | 'Universidade' | 'Transição de Carreira' | 'Já no mercado';
+  isMinor: boolean;
   areasOfInterest?: string[];
   targetProfession?: string;
   country?: string;
@@ -40,88 +37,144 @@ interface User {
 
 interface AuthContextType {
   isAuthenticated: boolean;
+  /** true enquanto a sessão está sendo hidratada ou o perfil está sendo buscado — ver ProtectedRoute. */
+  isLoading: boolean;
   user: User | null;
-  login: (email: string) => void;
-  logout: () => void;
-  updateUser: (updatedData: Partial<User>) => void;
+  login: (email: string, password: string) => Promise<void>;
+  logout: () => Promise<void>;
+  updateUser: (updatedData: Partial<User>) => Promise<void>;
+  /** DELETE /me real — LGPD Art. 18. Não existia no contexto original. */
+  deleteAccount: () => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+// Campos "de perfil comum", persistidos como coluna própria em profiles.
+const CORE_KEYS = ['name', 'avatarUrl', 'status'] as const;
+// Campos sem coluna própria ainda — persistidos em profiles.preferences (JSONB catch-all), ver docs/architecture.md.
+const PREFERENCE_KEYS = [
+  'areasOfInterest',
+  'targetProfession',
+  'country',
+  'state',
+  'city',
+  'journeyObjective',
+  'notificationPreferences',
+  'notificationChannel',
+  'accessibilityPreferences',
+] as const;
+// Fora de escopo deste corte — continuam mock, só localStorage (ver src/lib/mockUserExtras.ts).
+const MOCK_EXTRA_KEYS = ['hobbies', 'achievements', 'mascotId', 'enneagramResult'] as const;
+
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<User | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
+  const [sessionLoading, setSessionLoading] = useState(true);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
-    const storedUser = localStorage.getItem('user');
-    if (storedUser) {
-      setUser(JSON.parse(storedUser));
-    }
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      setSessionLoading(false);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      setSession(newSession);
+      setSessionLoading(false);
+    });
+
+    return () => subscription.unsubscribe();
   }, []);
 
-  const login = (email: string) => {
-    // Mock de dados do usuário com um resultado de eneagrama aleatório para simulação
-    const randomResult = enneagramTypes[Math.floor(Math.random() * enneagramTypes.length)];
-    const userMascot = mascots.find(m => m.enneagramId === randomResult.id);
-    
-    const mockUser: User = {
-      name: 'Usuário Teste',
-      email: email,
-      plan: 'Gratuito',
-      enneagramResult: randomResult,
-      avatarUrl: "https://images.unsplash.com/photo-1535268647677-300dbf3d78d1?q=80&w=300&auto=format&fit=crop",
-      hobbies: ["Fotografia", "Viagens", "Leitura", "Tecnologia", "Música"],
-      achievements: [1, 2, 4],
-      mascotId: userMascot ? userMascot.id : null,
-      // Mock de dados para os novos campos
-      cpf: "123.456.789-00",
-      birthDate: "1995-08-22",
-      gender: 'Feminino',
-      status: 'Transição de Carreira',
-      areasOfInterest: ['Tecnologia', 'Design', 'Educação'],
-      targetProfession: 'Desenvolvedor(a) de Software',
-      country: 'Brasil',
-      state: 'SP',
-      city: 'São Paulo',
-      journeyObjective: 'Explorar',
-      notificationPreferences: {
-        newPaths: true,
-        newJobs: true,
-        communityUpdates: false,
-        mentorshipInvites: true,
-        challenges: false,
-      },
-      notificationChannel: 'email',
-      accessibilityPreferences: {
-        theme: 'light',
-        animations: true,
-        fontSize: 'medium',
-        voiceOver: false,
-      }
+  const meQuery = useQuery({
+    queryKey: ['me', session?.user.id],
+    queryFn: api.getMe,
+    enabled: !!session,
+    // Perfil próprio muda pouco durante uma sessão; evita refetch agressivo.
+    staleTime: 60_000,
+  });
+
+  const user: User | null = useMemo(() => {
+    if (!session || !meQuery.data) return null;
+
+    const extras = getOrCreateMockExtras(session.user.id);
+    const preferences = (meQuery.data.preferences ?? {}) as Partial<User>;
+
+    return {
+      id: meQuery.data.id,
+      email: session.user.email ?? '',
+      name: meQuery.data.name,
+      avatarUrl: meQuery.data.avatarUrl ?? undefined,
+      plan: (meQuery.data.plan as User['plan']) ?? 'Gratuito',
+      status: (meQuery.data.status as User['status']) ?? undefined,
+      isMinor: meQuery.data.isMinor,
+      ...preferences,
+      ...extras,
     };
-    localStorage.setItem('user', JSON.stringify(mockUser));
-    setUser(mockUser);
+  }, [session, meQuery.data]);
+
+  const login = async (email: string, password: string) => {
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw error;
   };
 
-  const logout = () => {
-    localStorage.removeItem('user');
-    setUser(null);
-    // Redireciona para a home page após o logout para uma melhor UX
+  const logout = async () => {
+    if (session) clearMockExtras(session.user.id);
+    await supabase.auth.signOut();
+    queryClient.removeQueries({ queryKey: ['me'] });
+    // Redireciona para a home page após o logout para uma melhor UX.
     window.location.href = '/';
   };
-  
-  const updateUser = (updatedData: Partial<User>) => {
-    setUser(currentUser => {
-      if (!currentUser) return null;
-      const newUser = { ...currentUser, ...updatedData };
-      localStorage.setItem('user', JSON.stringify(newUser));
-      return newUser;
-    });
+
+  const updateUser = async (updatedData: Partial<User>) => {
+    if (!session || !user) return;
+
+    const corePatch: Record<string, unknown> = {};
+    const preferencesPatch: Record<string, unknown> = {};
+    const mockPatch: Partial<MockUserExtras> = {};
+
+    for (const [key, value] of Object.entries(updatedData)) {
+      if ((CORE_KEYS as readonly string[]).includes(key)) {
+        corePatch[key] = value;
+      } else if ((PREFERENCE_KEYS as readonly string[]).includes(key)) {
+        preferencesPatch[key] = value;
+      } else if ((MOCK_EXTRA_KEYS as readonly string[]).includes(key)) {
+        (mockPatch as Record<string, unknown>)[key] = value;
+      }
+      // demais chaves (id, email, plan, isMinor) são geridas pelo backend/Supabase e ignoradas aqui.
+    }
+
+    if (Object.keys(mockPatch).length > 0) {
+      updateMockExtras(session.user.id, mockPatch);
+    }
+
+    if (Object.keys(corePatch).length > 0 || Object.keys(preferencesPatch).length > 0) {
+      await api.updateMe({
+        ...corePatch,
+        ...(Object.keys(preferencesPatch).length > 0 ? { preferences: preferencesPatch } : {}),
+      });
+    }
+
+    await queryClient.invalidateQueries({ queryKey: ['me'] });
   };
 
-  const isAuthenticated = !!user;
+  const deleteAccount = async () => {
+    if (!session) return;
+    await api.deleteMe();
+    clearMockExtras(session.user.id);
+    await supabase.auth.signOut();
+    queryClient.removeQueries({ queryKey: ['me'] });
+    window.location.href = '/';
+  };
+
+  const isAuthenticated = !!session;
+  const isLoading = sessionLoading || (!!session && meQuery.isLoading);
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, user, login, logout, updateUser }}>
+    <AuthContext.Provider
+      value={{ isAuthenticated, isLoading, user, login, logout, updateUser, deleteAccount }}
+    >
       {children}
     </AuthContext.Provider>
   );

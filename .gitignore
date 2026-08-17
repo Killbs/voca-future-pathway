@@ -12,6 +12,12 @@ dist
 dist-ssr
 *.local
 
+# Env files com segredos — nunca commitar, exceto os .example
+.env
+.env.*
+!.env.example
+!*/.env.example
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -22,3 +28,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Materiais locais, fora do controle de versão por enquanto
+/Documentos/
+/Projeto_Vibe_Coding_372789.rar

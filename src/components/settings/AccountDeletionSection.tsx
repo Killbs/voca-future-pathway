@@ -14,19 +14,28 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 
 const AccountDeletionSection = () => {
-    const { logout } = useAuth();
-    
-    const handleDeleteAccount = () => {
-        toast.error("Sua conta foi permanentemente excluída.");
-        // In a real app, this would trigger a backend process.
-        // After success, we log the user out.
-        setTimeout(() => {
-            logout();
-        }, 2000);
+    const { deleteAccount } = useAuth();
+    const [isDeleting, setIsDeleting] = useState(false);
+
+    const handleDeleteAccount = async () => {
+        setIsDeleting(true);
+        try {
+            // DELETE /me real (LGPD Art. 18) — apaga profile/sensitive_data/consents
+            // em cascade e o usuário no Supabase Auth, depois desloga.
+            await deleteAccount();
+        } catch (error) {
+            setIsDeleting(false);
+            toast.error(
+                error instanceof Error
+                    ? `Não foi possível excluir sua conta: ${error.message}`
+                    : "Não foi possível excluir sua conta. Tente novamente.",
+            );
+        }
     }
 
   return (
@@ -56,7 +65,13 @@ const AccountDeletionSection = () => {
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Cancelar</AlertDialogCancel>
-              <AlertDialogAction className="bg-destructive hover:bg-destructive/90" onClick={handleDeleteAccount}>Confirmar Exclusão</AlertDialogAction>
+              <AlertDialogAction
+                className="bg-destructive hover:bg-destructive/90"
+                onClick={handleDeleteAccount}
+                disabled={isDeleting}
+              >
+                {isDeleting ? "Excluindo..." : "Confirmar Exclusão"}
+              </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>

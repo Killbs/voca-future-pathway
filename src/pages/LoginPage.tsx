@@ -7,17 +7,27 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { GraduationCap } from 'lucide-react';
+import { toast } from 'sonner';
 
 const LoginPage = () => {
-  const [email, setEmail] = useState('teste@email.com');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (email) {
-      login(email);
+    if (!email || !password) return;
+
+    setIsSubmitting(true);
+    try {
+      await login(email, password);
       navigate('/dashboard');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível entrar. Tente novamente.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -40,13 +50,26 @@ const LoginPage = () => {
                 id="email"
                 type="email"
                 placeholder="seu@email.com"
+                autoComplete="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
             </div>
-            <Button type="submit" className="w-full">
-              Entrar (Simulado)
+            <div className="space-y-2">
+              <Label htmlFor="password">Senha</Label>
+              <Input
+                id="password"
+                type="password"
+                placeholder="••••••••"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+            <Button type="submit" className="w-full" disabled={isSubmitting}>
+              {isSubmitting ? 'Entrando...' : 'Entrar'}
             </Button>
           </form>
            <div className="mt-4 text-center text-sm">
