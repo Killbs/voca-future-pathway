@@ -57,6 +57,21 @@ CREATE INDEX "consents_user_id_idx" ON "consents"("user_id");
 -- quando o usuário completa 18 anos). Exposto como view para o backend
 -- (service role) e para uso direto em políticas de RLS de outras tabelas
 -- que venham a depender de maioridade.
+--
+-- ATENÇÃO — esta view NÃO tem RLS própria (views não suportam `ENABLE ROW
+-- LEVEL SECURITY` diretamente) e, no Postgres padrão (sem `security_invoker
+-- = true`, indisponível/irrelevante aqui), roda com os privilégios da role
+-- DONA da view (quem executou este CREATE VIEW — hoje `postgres`, que tem
+-- BYPASSRLS). Ela só está seguro hoje porque NENHUMA role client (`anon`/
+-- `authenticated`) tem GRANT nela — só é lida via Prisma (`MeService`,
+-- role `postgres`/service role). Se algum dia alguém der
+-- `GRANT SELECT ON sensitive_data_with_minor_flag TO authenticated`
+-- achando que é equivalente a ler `sensitive_data` (que tem RLS via
+-- `sensitive_data_select_own`), o resultado é vazar a tabela `sensitive_data`
+-- INTEIRA (CPF, nascimento, gênero de todo mundo) sem nenhum filtro por
+-- usuário — a policy de RLS da tabela base não se aplica à view. NÃO dar
+-- GRANT nesta view para `anon`/`authenticated` sem antes recriá-la com
+-- filtro explícito (`WHERE user_id = auth.uid()`) ou equivalente.
 CREATE VIEW "sensitive_data_with_minor_flag" AS
 SELECT
     sd.*,
@@ -117,8 +132,26 @@ CREATE POLICY "consents_select_own" ON "consents"
 -- `anon` deliberadamente não recebe nenhum GRANT nestas três tabelas: não
 -- há cenário de produto em que um client não autenticado deva enxergar
 -- profile/dado sensível/consentimento de ninguém.
+--
+-- CORREÇÃO (revisão do validador independente, achado real e bloqueante):
+-- a primeira versão deste grant era `GRANT SELECT, UPDATE ON "profiles" TO
+-- authenticated`, ou seja, UPDATE na tabela inteira — o que dava ao client
+-- autenticado permissão de escrever em QUALQUER coluna via PostgREST,
+-- inclusive `plan` e `status`, que por design só podem mudar por endpoint
+-- dedicado do backend com auditoria própria (ver comentário de
+-- `sensitive_data_select_own` acima sobre o mesmo princípio). Exploit
+-- confirmado: `PATCH /rest/v1/profiles?id=eq.<próprio-id>` com
+-- `{"plan":"Premium Vitalicio","status":"admin"}`, usando só a anon key e o
+-- próprio JWT, persistia com 200 — escalonamento de privilégio via bypass
+-- do backend. Corrigido com GRANT por coluna: só `name`/`avatar_url`/
+-- `preferences` são graváveis pelo client, mesmo campos que
+-- `ProfilesService.updateBasicFields`/`updatePreferences` expõem via
+-- `PATCH /me`. `id`/`plan`/`status`/`created_at`/`updated_at` continuam
+-- fora do GRANT de UPDATE — um UPDATE que tente alterá-los falha com
+-- 42501 antes mesmo de a policy de RLS ser avaliada.
 
-GRANT SELECT, UPDATE ON "profiles" TO authenticated;
+GRANT SELECT ON "profiles" TO authenticated;
+GRANT UPDATE ("name", "avatar_url", "preferences") ON "profiles" TO authenticated;
 GRANT SELECT ON "sensitive_data" TO authenticated;
 GRANT SELECT ON "consents" TO authenticated;
 

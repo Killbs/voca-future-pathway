@@ -179,6 +179,95 @@ describe('RLS — profiles, sensitive_data, consents (integração real)', () =>
     });
   });
 
+  describe('cenário 3b — GRANT UPDATE em profiles é por coluna, não pela tabela inteira (regressão)', () => {
+    // Achado real de um validador independente na primeira versão desta
+    // suíte/migration: `GRANT SELECT, UPDATE ON "profiles" TO authenticated`
+    // dava UPDATE na tabela inteira, incluindo `plan`/`status` — colunas que
+    // só podem mudar via endpoint dedicado do backend, com auditoria
+    // própria. Exploit confirmado: `PATCH /rest/v1/profiles?id=eq.<próprio-id>`
+    // com `{"plan":"Premium Vitalicio","status":"admin"}`, usando só a anon
+    // key e o próprio JWT, persistia com 200 — escalonamento de privilégio
+    // via bypass do backend. Corrigido com GRANT por coluna (só `name`,
+    // `avatar_url`, `preferences`) em migration.sql. Estes testes garantem
+    // que a correção não regride.
+    it('UPDATE de plan na própria linha é negado (era o exploit de escalonamento)', async () => {
+      const client = clientAs(userA.accessToken);
+      const { data, error, status } = await client
+        .from('profiles')
+        .update({ plan: 'Premium Vitalicio' })
+        .eq('id', userA.id)
+        .select();
+
+      expect(data).toBeFalsy();
+      expect(error).not.toBeNull();
+      expect(error?.code).toBe('42501');
+      expect(status).toBeGreaterThanOrEqual(400);
+
+      const untouched = await prisma.profile.findUnique({ where: { id: userA.id } });
+      expect(untouched?.plan).toBe('Gratuito');
+    });
+
+    it('UPDATE de status na própria linha é negado (mesmo exploit, campo status="admin")', async () => {
+      const client = clientAs(userA.accessToken);
+      const { data, error, status } = await client
+        .from('profiles')
+        .update({ status: 'admin' })
+        .eq('id', userA.id)
+        .select();
+
+      expect(data).toBeFalsy();
+      expect(error).not.toBeNull();
+      expect(error?.code).toBe('42501');
+      expect(status).toBeGreaterThanOrEqual(400);
+
+      const untouched = await prisma.profile.findUnique({ where: { id: userA.id } });
+      expect(untouched?.status).toBeNull();
+    });
+
+    it('UPDATE de preferences na própria linha continua permitido (coluna está no GRANT, ao contrário de plan/status)', async () => {
+      const client = clientAs(userA.accessToken);
+      const { data, error, status } = await client
+        .from('profiles')
+        .update({ preferences: { theme: 'dark' } })
+        .eq('id', userA.id)
+        .select();
+
+      expect(error).toBeNull();
+      expect(status).toBe(200);
+      expect(data?.[0]?.preferences).toEqual({ theme: 'dark' });
+
+      const persisted = await prisma.profile.findUnique({ where: { id: userA.id } });
+      expect(persisted?.preferences).toEqual({ theme: 'dark' });
+    });
+
+    it('UPDATE tentando trocar o próprio id pelo id de outro usuário é negado', async () => {
+      // Hoje bloqueado já na camada de GRANT (`id` não está entre as
+      // colunas liberadas para UPDATE de `authenticated`). Mesmo que
+      // `id` algum dia entre nesse GRANT por engano, a policy
+      // `profiles_update_own` (`FOR UPDATE USING (auth.uid() = id)`, sem
+      // WITH CHECK explícito) reusa a mesma expressão como WITH CHECK —
+      // depois de trocar o id, `auth.uid() = id` deixaria de bater, e o
+      // Postgres rejeitaria a linha resultante como violação de RLS. Este
+      // teste garante o resultado (troca negada) independente de qual das
+      // duas camadas está segurando hoje.
+      const client = clientAs(userA.accessToken);
+      const { data, error, status } = await client
+        .from('profiles')
+        .update({ id: userB.id })
+        .eq('id', userA.id)
+        .select();
+
+      expect(data).toBeFalsy();
+      expect(error).not.toBeNull();
+      expect(status).toBeGreaterThanOrEqual(400);
+
+      const aRow = await prisma.profile.findUnique({ where: { id: userA.id } });
+      expect(aRow).not.toBeNull();
+      const bRow = await prisma.profile.findUnique({ where: { id: userB.id } });
+      expect(bRow?.name).toBe('Usuário B');
+    });
+  });
+
   describe('cenário 4 — cliente comum não faz UPDATE em sensitive_data', () => {
     it('UPDATE na própria linha de sensitive_data é negado', async () => {
       const client = clientAs(userA.accessToken);
@@ -232,7 +321,18 @@ describe('RLS — profiles, sensitive_data, consents (integração real)', () =>
 
       expect(error).toBeNull();
       expect(status).toBe(200);
-      expect(data).toEqual([{ id: userA.id, name: 'Usuário A editado', avatar_url: null, plan: 'Gratuito', status: null, preferences: {}, created_at: expect.any(String), updated_at: expect.any(String) }]);
+      // `preferences` não é verificado aqui de propósito — já é coberto
+      // isoladamente no cenário 3b, e pode ter sido mutado por aquele teste
+      // dependendo da ordem de execução dentro deste arquivo.
+      expect(data).toEqual([
+        expect.objectContaining({
+          id: userA.id,
+          name: 'Usuário A editado',
+          avatar_url: null,
+          plan: 'Gratuito',
+          status: null,
+        }),
+      ]);
 
       const persisted = await prisma.profile.findUnique({ where: { id: userA.id } });
       expect(persisted?.name).toBe('Usuário A editado');
