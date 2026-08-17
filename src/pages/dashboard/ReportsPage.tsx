@@ -14,12 +14,7 @@ import ProfessionFutureSection from "@/components/reports/ProfessionFutureSectio
 
 const ReportsPage = () => {
   const { user } = useAuth();
-  // Simulação de resultado para o usuário atual para fins de desenvolvimento
-  const mockUser = {
-      ...user,
-      enneagramResult: { id: 5 } // Forçando o perfil "O Investigador"
-  };
-  const persona = mockUser?.enneagramResult ? enneagramTypes.find(type => type.id === mockUser.enneagramResult.id) : null;
+  const persona = user?.enneagramResult ? enneagramTypes.find(type => type.id === user.enneagramResult.id) : null;
 
   // Por enquanto, vamos assumir que o usuário é premium.
   const isPremium = true; 

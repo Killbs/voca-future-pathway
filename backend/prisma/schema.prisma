@@ -28,6 +28,7 @@ model Profile {
 
   sensitiveData SensitiveData?
   consents      Consent[]
+  testResults   TestResult[]
 
   @@map("profiles")
 }
@@ -66,4 +67,34 @@ model Consent {
   profile Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("consents")
+}
+
+/// Resultado de uma resposta ao teste vocacional (Eneagrama, 9 perguntas —
+/// ver src/data/enneagramQuestions.ts no front).
+///
+/// Decisão: histórico completo (uma linha por tentativa), não upsert. A UI
+/// já tem "refazer teste" (`handleRetake` em EnneagramTest.tsx), e manter as
+/// tentativas anteriores serve tanto para auditoria (o que a pessoa
+/// respondeu e quando) quanto para reprocessamento futuro se o algoritmo de
+/// cálculo mudar — por isso `answers` guarda as respostas brutas, não só o
+/// tipo calculado. O resultado "atual" do usuário é sempre a linha mais
+/// recente por `completedAt` (ver MeService).
+///
+/// RLS segue o padrão das outras tabelas (ver migration): usuário só lê a
+/// própria linha, sem policy de INSERT/UPDATE/DELETE — grava só o backend
+/// com service role.
+model TestResult {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  /// 1-9, compatível com o `id` de src/data/enneagramTypes.ts.
+  resultTypeId Int      @map("result_type_id")
+  /// Respostas brutas (um typeId 1-9 por pergunta), na ordem em que foram
+  /// dadas — útil para auditoria/reprocessamento se o algoritmo mudar.
+  answers      Int[]
+  completedAt  DateTime @default(now()) @map("completed_at")
+
+  profile Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, completedAt])
+  @@map("test_results")
 }

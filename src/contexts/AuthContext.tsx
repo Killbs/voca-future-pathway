@@ -4,8 +4,11 @@ import { Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabaseClient';
 import { api } from '@/lib/api';
 import { getOrCreateMockExtras, updateMockExtras, clearMockExtras, MockUserExtras } from '@/lib/mockUserExtras';
+import { EnneagramType, enneagramTypes } from '@/data/enneagramTypes';
 
 export interface User extends MockUserExtras {
+  /** Vem do resultado real do teste vocacional persistido no backend (`GET /me` → `testResult`), não do mock — ver `saveTestResult`. */
+  enneagramResult: EnneagramType | null;
   id: string;
   email: string;
   name: string;
@@ -45,6 +48,13 @@ interface AuthContextType {
   updateUser: (updatedData: Partial<User>) => Promise<void>;
   /** DELETE /me real — LGPD Art. 18. Não existia no contexto original. */
   deleteAccount: () => Promise<void>;
+  /**
+   * Persiste o resultado de uma tentativa do teste vocacional via
+   * POST /me/test-result e atualiza `user.enneagramResult`. No-op se não
+   * houver sessão (usuário anônimo em /teste continua vendo o resultado só
+   * localmente, ver EnneagramTest.tsx).
+   */
+  saveTestResult: (resultTypeId: number, answers: number[]) => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -64,7 +74,8 @@ const PREFERENCE_KEYS = [
   'accessibilityPreferences',
 ] as const;
 // Fora de escopo deste corte — continuam mock, só localStorage (ver src/lib/mockUserExtras.ts).
-const MOCK_EXTRA_KEYS = ['hobbies', 'achievements', 'mascotId', 'enneagramResult'] as const;
+// enneagramResult NÃO está aqui: vem do resultado real persistido no backend.
+const MOCK_EXTRA_KEYS = ['hobbies', 'achievements', 'mascotId'] as const;
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [session, setSession] = useState<Session | null>(null);
@@ -100,6 +111,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     const extras = getOrCreateMockExtras(session.user.id);
     const preferences = (meQuery.data.preferences ?? {}) as Partial<User>;
+    const enneagramResult = meQuery.data.testResult
+      ? (enneagramTypes.find((type) => type.id === meQuery.data.testResult?.resultTypeId) ?? null)
+      : null;
 
     return {
       id: meQuery.data.id,
@@ -111,6 +125,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       isMinor: meQuery.data.isMinor,
       ...preferences,
       ...extras,
+      enneagramResult,
     };
   }, [session, meQuery.data]);
 
@@ -159,6 +174,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     await queryClient.invalidateQueries({ queryKey: ['me'] });
   };
 
+  const saveTestResult = async (resultTypeId: number, answers: number[]) => {
+    if (!session) return;
+    await api.addTestResult(resultTypeId, answers);
+    await queryClient.invalidateQueries({ queryKey: ['me'] });
+  };
+
   const deleteAccount = async () => {
     if (!session) return;
     await api.deleteMe();
@@ -173,7 +194,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <AuthContext.Provider
-      value={{ isAuthenticated, isLoading, user, login, logout, updateUser, deleteAccount }}
+      value={{ isAuthenticated, isLoading, user, login, logout, updateUser, deleteAccount, saveTestResult }}
     >
       {children}
     </AuthContext.Provider>

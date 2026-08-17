@@ -4,6 +4,7 @@ import { ProfilesService } from '../profiles/profiles.service';
 import { SupabaseAdminService } from '../auth/supabase-admin.service';
 import { UpdateMeDto } from './dto/update-me.dto';
 import { CreateConsentDto } from './dto/create-consent.dto';
+import { CreateTestResultDto } from './dto/create-test-result.dto';
 
 interface SensitiveDataWithMinorFlag {
   user_id: string;
@@ -42,6 +43,8 @@ export class MeService {
       WHERE user_id = ${userId}::uuid
     `;
 
+    const testResult = await this.getLatestTestResult(userId);
+
     return {
       id: profile.id,
       name: profile.name,
@@ -51,6 +54,58 @@ export class MeService {
       preferences: profile.preferences,
       isMinor: sensitive?.is_minor ?? false,
       guardianConsentAt: sensitive?.guardian_consent_at ?? null,
+      testResult,
+    };
+  }
+
+  /**
+   * Resultado "atual" do usuário = tentativa mais recente por `completedAt`
+   * (ver racional de histórico vs. upsert no schema.prisma). `null` quando o
+   * usuário ainda não fez o teste — o front usa isso para mostrar o estado
+   * "Faça o teste".
+   */
+  async getLatestTestResult(userId: string) {
+    const latest = await this.prisma.testResult.findFirst({
+      where: { userId },
+      orderBy: { completedAt: 'desc' },
+    });
+
+    if (!latest) return null;
+
+    return {
+      resultTypeId: latest.resultTypeId,
+      answers: latest.answers,
+      completedAt: latest.completedAt,
+    };
+  }
+
+  /**
+   * Persiste uma nova tentativa do teste vocacional (POST /me/test-result).
+   * Sempre insere uma linha nova — nunca faz upsert sobre a anterior (ver
+   * racional no schema.prisma: histórico serve para auditoria e para
+   * reprocessamento futuro se o algoritmo mudar).
+   */
+  async addTestResult(userId: string, dto: CreateTestResultDto) {
+    // Reconciliação preguiçosa também aqui: garante que a FK para profiles
+    // não falhe se, por algum motivo, o profile ainda não existir.
+    await this.profiles.ensureProfile(userId, { name: 'Usuário' });
+
+    const created = await this.prisma.testResult.create({
+      data: {
+        userId,
+        resultTypeId: dto.resultTypeId,
+        answers: dto.answers,
+      },
+    });
+
+    this.logger.log(
+      JSON.stringify({ event: 'test_result_saved', userId, resultTypeId: created.resultTypeId }),
+    );
+
+    return {
+      resultTypeId: created.resultTypeId,
+      answers: created.answers,
+      completedAt: created.completedAt,
     };
   }
 

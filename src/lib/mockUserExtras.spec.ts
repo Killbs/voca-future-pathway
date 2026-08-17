@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { getOrCreateMockExtras, updateMockExtras, clearMockExtras } from './mockUserExtras';
 
 describe('mockUserExtras', () => {
@@ -9,7 +9,7 @@ describe('mockUserExtras', () => {
   it('gera e persiste extras mock na primeira leitura', () => {
     const extras = getOrCreateMockExtras('user-1');
 
-    expect(extras.enneagramResult).not.toBeNull();
+    expect(extras.mascotId).not.toBeNull();
     expect(extras.hobbies.length).toBeGreaterThan(0);
     expect(localStorage.getItem('mock_user_extras:user-1')).not.toBeNull();
   });
@@ -22,14 +22,20 @@ describe('mockUserExtras', () => {
   });
 
   it('extras de usuários diferentes não se misturam', () => {
+    // mascotId é sorteado (Math.random) — sem travar a semente, este teste
+    // seria estatisticamente flaky (1/9 de chance de sortear o mesmo mascote
+    // para os dois usuários e comparar objetos idênticos por coincidência).
+    const randomSpy = vi.spyOn(Math, 'random');
+    randomSpy.mockReturnValueOnce(0).mockReturnValueOnce(0.99);
+
     const a = getOrCreateMockExtras('user-a');
     const b = getOrCreateMockExtras('user-b');
 
-    expect(localStorage.getItem('mock_user_extras:user-a')).not.toEqual(
-      localStorage.getItem('mock_user_extras:user-b'),
-    );
-    expect(a).toBeDefined();
-    expect(b).toBeDefined();
+    randomSpy.mockRestore();
+
+    expect(a.mascotId).not.toEqual(b.mascotId);
+    expect(localStorage.getItem('mock_user_extras:user-a')).not.toBeNull();
+    expect(localStorage.getItem('mock_user_extras:user-b')).not.toBeNull();
   });
 
   it('updateMockExtras faz merge parcial sem apagar os outros campos', () => {
@@ -38,7 +44,7 @@ describe('mockUserExtras', () => {
 
     expect(updated.mascotId).toBe(999);
     expect(updated.hobbies).toEqual(original.hobbies);
-    expect(updated.enneagramResult).toEqual(original.enneagramResult);
+    expect(updated.achievements).toEqual(original.achievements);
   });
 
   it('clearMockExtras remove os dados do localStorage', () => {
