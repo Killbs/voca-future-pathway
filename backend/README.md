@@ -35,6 +35,30 @@ Este código foi escrito sem Docker nem Supabase CLI disponíveis no ambiente on
 
 ## Testes
 
-`npm test` — cobre reconciliação de perfil órfão (signup parcialmente falho), cálculo de `isMinor` sempre derivado (nunca lido de coluna armazenada), exclusão de conta, e rejeição de token ausente/inválido/expirado pelo guard JWT.
+`npm test` — cobre reconciliação de perfil órfão (signup parcialmente falho), cálculo de `isMinor` sempre derivado (nunca lido de coluna armazenada), exclusão de conta, e rejeição de token ausente/inválido/expirado pelo guard JWT. Unitário, com Prisma e o client Supabase mockados — não prova RLS (um mock não sabe o que é uma policy do Postgres).
 
-Não foram criados testes de integração contra um Postgres/Supabase real (nenhum estava disponível neste ambiente) — os testes atuais são unitários, com Prisma e o client Supabase mockados.
+### Testes de integração (RLS)
+
+`npm run test:integration` — suíte separada (`test/rls.integration-spec.ts`), deliberadamente fora de `npm test`/`src/**/*.spec.ts`, que prova de verdade as policies de RLS descritas em `prisma/migrations/00000000000000_init/migration.sql` (`profiles`, `sensitive_data`, `consents`).
+
+**Por que uma suíte separada, e por que não passa pelo Prisma do backend**: o `PrismaService` conecta como a role `postgres` (via `DATABASE_URL`), que tem `BYPASSRLS` — é assim que o backend faz operações privilegiadas (signup, `DELETE /me`), mas por isso não serve para testar RLS. Em vez disso, a suíte autentica como um usuário real e bate direto no PostgREST do Supabase (`SUPABASE_URL/rest/v1/...`, via `@supabase/supabase-js`, headers `apikey: <anon key>` + `Authorization: Bearer <jwt do usuário>`) — é exatamente assim que o front (Supabase JS SDK) ou qualquer client real consultaria essas tabelas, e é o role `authenticated`/`anon` do Postgres, que respeita RLS.
+
+**Pré-requisitos**:
+1. Supabase local rodando (`supabase start` na raiz do repo, ou os containers já estarem no ar — ver `docs/architecture.md`).
+2. Migration aplicada no Postgres local (schema + RLS + grants — ver seção "Row Level Security" e "Grants de tabela" em `prisma/migrations/00000000000000_init/migration.sql`).
+3. `backend/.env` preenchido (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL` apontando para o Postgres local).
+
+**Rodar**: `npm run test:integration`.
+
+**O que a suíte cobre** (dois usuários reais criados via Admin API, `email_confirm: true`, e-mails prefixados `agent2-rls-<cenário>-<random>@seufuturo.local` para não colidir com outros agentes/worktrees rodando contra o mesmo Postgres compartilhado):
+- usuário A lê a própria linha em `profiles`/`sensitive_data`/`consents` (inclusive `SELECT` sem filtro — RLS filtra por conta própria, não é convenção de query);
+- usuário A não lê a linha do usuário B nessas três tabelas (array vazio, não erro — é assim que RLS funciona: filtra silenciosamente);
+- usuário A não consegue `INSERT`/`DELETE` em `profiles` nem `INSERT` em `consents`;
+- um `UPDATE` de A filtrado pela linha de B não afeta nada (RLS filtra a `USING` clause, mesmo A tendo `GRANT UPDATE` — não é bloqueio por falta de permissão de tabela);
+- usuário A não consegue `UPDATE` em `sensitive_data`, nem na própria linha;
+- um client sem sessão de usuário (chave anônima, sem JWT de login) não lê nada nas três tabelas;
+- caminho feliz de escrita: A consegue `UPDATE` no próprio `profiles` (única escrita direta permitida ao client por policy).
+
+**Teardown**: cada teste que cria usuário via Admin API apaga no `afterAll` (`deleteTestUser`, que via cascade de FK limpa `profiles`/`sensitive_data`/`consents`) — importante porque o Postgres local pode ser compartilhado com outro agente trabalhando em paralelo na mesma tarefa.
+
+**Bug real encontrado e corrigido escrevendo esta suíte**: RLS por si só não bastava — Postgres primeiro checa os `GRANT`s de tabela e só depois aplica as policies de RLS. Como a migration foi aplicada manualmente conectando como a role `postgres` (via `DATABASE_URL`), e não como `supabase_admin` (que tem `ALTER DEFAULT PRIVILEGES` já configurado na imagem base do Supabase para `anon`/`authenticated`/`service_role`), as tabelas ficaram sem nenhum `GRANT` de `SELECT`/`INSERT`/`UPDATE`/`DELETE` para essas roles — `authenticated` levava "permission denied" mesmo tentando ler a própria linha, e a policy de RLS nunca chegava a ser avaliada. Corrigido com `GRANT`s explícitos no fim da migration (ver comentário "Grants de tabela" no SQL), replicados manualmente no Postgres local compartilhado desta sessão. Se você aplicar esta migration do zero em outro ambiente, os `GRANT`s já fazem parte do arquivo.
