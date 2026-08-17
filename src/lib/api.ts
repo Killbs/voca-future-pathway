@@ -50,7 +50,42 @@ export interface MeResponse {
   guardianConsentAt: string | null;
 }
 
+export interface SignupPayload {
+  email: string;
+  password: string;
+  name: string;
+  /** ISO (YYYY-MM-DD). */
+  birthDate: string;
+  acceptedTerms: boolean;
+}
+
+export interface SignupResponse {
+  userId: string;
+  email: string;
+}
+
 export const api = {
+  /**
+   * Chamada pública (sem token) — não há sessão ainda nesse ponto do fluxo.
+   * Ver docs/architecture.md: front usa o SDK do Supabase direto pra
+   * login/logout, mas signup passa pelo backend porque grava birth_date
+   * (sensitive_data) e o consentimento LGPD (consents) atomicamente com a
+   * criação do usuário.
+   */
+  signup: async (payload: SignupPayload): Promise<SignupResponse> => {
+    const response = await fetch(`${API_BASE_URL}/auth/signup`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      throw new ApiError(body.message ?? `Erro ${response.status}`, response.status);
+    }
+
+    return response.json();
+  },
   getMe: async (): Promise<MeResponse> => {
     const res = await authedFetch('/me');
     return res.json();

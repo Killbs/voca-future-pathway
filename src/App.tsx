@@ -12,6 +12,8 @@ import PricingPage from "./pages/PricingPage";
 import FAQPage from "./pages/FAQPage";
 import TestePage from "./pages/TestePage";
 import LoginPage from "./pages/LoginPage";
+import SignupPage from "./pages/SignupPage";
+import TermsPlaceholderPage from "./pages/TermsPlaceholderPage";
 import DashboardPage from "./pages/dashboard/DashboardPage";
 import ProfilePage from "./pages/dashboard/ProfilePage";
 import PathsPage from "./pages/dashboard/PathsPage";
@@ -42,6 +44,8 @@ const App = () => (
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/login" element={<LoginPage />} />
+              <Route path="/cadastro" element={<SignupPage />} />
+              <Route path="/termos" element={<TermsPlaceholderPage />} />
               <Route path="/beneficios" element={<BenefitsPage />} />
               <Route path="/como-funciona" element={<HowItWorksPage />} />
               <Route path="/planos" element={<PricingPage />} />
