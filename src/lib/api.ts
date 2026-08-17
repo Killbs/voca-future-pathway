@@ -39,6 +39,12 @@ async function authedFetch(path: string, init?: RequestInit): Promise<Response> 
   return response;
 }
 
+export interface TestResultResponse {
+  resultTypeId: number;
+  answers: number[];
+  completedAt: string;
+}
+
 export interface MeResponse {
   id: string;
   name: string;
@@ -48,6 +54,7 @@ export interface MeResponse {
   preferences: Record<string, unknown>;
   isMinor: boolean;
   guardianConsentAt: string | null;
+  testResult: TestResultResponse | null;
 }
 
 export interface SignupPayload {
@@ -104,5 +111,12 @@ export const api = {
   },
   addConsent: async (consentType: string, version: string): Promise<void> => {
     await authedFetch('/me/consents', { method: 'POST', body: JSON.stringify({ consentType, version }) });
+  },
+  addTestResult: async (resultTypeId: number, answers: number[]): Promise<TestResultResponse> => {
+    const res = await authedFetch('/me/test-result', {
+      method: 'POST',
+      body: JSON.stringify({ resultTypeId, answers }),
+    });
+    return res.json();
   },
 };

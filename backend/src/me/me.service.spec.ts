@@ -4,7 +4,12 @@ import { ProfilesService } from '../profiles/profiles.service';
 import { SupabaseAdminService } from '../auth/supabase-admin.service';
 
 describe('MeService', () => {
-  let prisma: { $queryRaw: jest.Mock; profile: { findUnique: jest.Mock }; consent: { create: jest.Mock } };
+  let prisma: {
+    $queryRaw: jest.Mock;
+    profile: { findUnique: jest.Mock };
+    consent: { create: jest.Mock };
+    testResult: { findFirst: jest.Mock; create: jest.Mock };
+  };
   let profiles: jest.Mocked<Pick<ProfilesService, 'ensureProfile' | 'deleteProfile' | 'recordConsent'>>;
   let supabaseAdmin: { client: { auth: { admin: { deleteUser: jest.Mock } } } };
   let service: MeService;
@@ -14,6 +19,7 @@ describe('MeService', () => {
       $queryRaw: jest.fn(),
       profile: { findUnique: jest.fn() },
       consent: { create: jest.fn() },
+      testResult: { findFirst: jest.fn(), create: jest.fn() },
     };
     profiles = {
       ensureProfile: jest.fn(),
@@ -21,6 +27,10 @@ describe('MeService', () => {
       recordConsent: jest.fn(),
     };
     supabaseAdmin = { client: { auth: { admin: { deleteUser: jest.fn() } } } };
+
+    // Default: sem resultado de teste salvo — os testes de getMe que não são
+    // sobre testResult não precisam se preocupar com esse mock.
+    prisma.testResult.findFirst.mockResolvedValue(null);
 
     service = new MeService(
       prisma as unknown as PrismaService,
@@ -117,6 +127,117 @@ describe('MeService', () => {
       supabaseAdmin.client.auth.admin.deleteUser.mockResolvedValue({ error: { message: 'boom' } });
 
       await expect(service.deleteMe('user-1')).rejects.toEqual({ message: 'boom' });
+    });
+  });
+
+  describe('getLatestTestResult — resultado "atual" é sempre a tentativa mais recente', () => {
+    it('devolve null quando o usuário nunca fez o teste', async () => {
+      prisma.testResult.findFirst.mockResolvedValue(null);
+
+      const result = await service.getLatestTestResult('user-1');
+
+      expect(result).toBeNull();
+    });
+
+    it('devolve o resultado mais recente ordenando por completedAt desc', async () => {
+      const completedAt = new Date('2026-08-17T12:00:00Z');
+      prisma.testResult.findFirst.mockResolvedValue({
+        id: 'tr-1',
+        userId: 'user-1',
+        resultTypeId: 5,
+        answers: [5, 5, 6, 5, 5, 7, 1, 5, 6],
+        completedAt,
+      });
+
+      const result = await service.getLatestTestResult('user-1');
+
+      expect(prisma.testResult.findFirst).toHaveBeenCalledWith({
+        where: { userId: 'user-1' },
+        orderBy: { completedAt: 'desc' },
+      });
+      expect(result).toEqual({ resultTypeId: 5, answers: [5, 5, 6, 5, 5, 7, 1, 5, 6], completedAt });
+    });
+  });
+
+  describe('addTestResult — histórico (uma linha por tentativa, nunca upsert)', () => {
+    it('cria uma nova linha em vez de sobrescrever a tentativa anterior', async () => {
+      profiles.ensureProfile.mockResolvedValue({ id: 'user-1' } as any);
+      const completedAt = new Date('2026-08-17T12:00:00Z');
+      prisma.testResult.create.mockResolvedValue({
+        id: 'tr-2',
+        userId: 'user-1',
+        resultTypeId: 8,
+        answers: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+        completedAt,
+      });
+
+      const result = await service.addTestResult('user-1', {
+        resultTypeId: 8,
+        answers: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+      });
+
+      expect(prisma.testResult.create).toHaveBeenCalledWith({
+        data: { userId: 'user-1', resultTypeId: 8, answers: [1, 2, 3, 4, 5, 6, 7, 8, 9] },
+      });
+      expect(result).toEqual({ resultTypeId: 8, answers: [1, 2, 3, 4, 5, 6, 7, 8, 9], completedAt });
+    });
+
+    it('reconcilia o profile antes de gravar, como os demais writes de MeService', async () => {
+      profiles.ensureProfile.mockResolvedValue({ id: 'user-1' } as any);
+      prisma.testResult.create.mockResolvedValue({
+        id: 'tr-3',
+        userId: 'user-1',
+        resultTypeId: 3,
+        answers: [3, 3, 3, 3, 3, 3, 3, 3, 3],
+        completedAt: new Date(),
+      });
+
+      await service.addTestResult('user-1', { resultTypeId: 3, answers: [3, 3, 3, 3, 3, 3, 3, 3, 3] });
+
+      expect(profiles.ensureProfile).toHaveBeenCalledWith('user-1', { name: 'Usuário' });
+    });
+  });
+
+  describe('getMe — inclui o resultado mais recente do teste vocacional', () => {
+    it('expõe testResult=null quando o usuário ainda não fez o teste', async () => {
+      profiles.ensureProfile.mockResolvedValue({
+        id: 'user-1',
+        name: 'Bia',
+        avatarUrl: null,
+        plan: 'Gratuito',
+        status: null,
+        preferences: {},
+      } as any);
+      prisma.$queryRaw.mockResolvedValue([]);
+      prisma.testResult.findFirst.mockResolvedValue(null);
+
+      const result = await service.getMe('user-1', 'bia@example.com');
+
+      expect(result.testResult).toBeNull();
+    });
+
+    it('expõe o testResult mais recente quando existe', async () => {
+      profiles.ensureProfile.mockResolvedValue({
+        id: 'user-1',
+        name: 'Bia',
+        avatarUrl: null,
+        plan: 'Gratuito',
+        status: null,
+        preferences: {},
+      } as any);
+      prisma.$queryRaw.mockResolvedValue([]);
+      const completedAt = new Date('2026-08-17T12:00:00Z');
+      prisma.testResult.findFirst.mockResolvedValue({
+        id: 'tr-1',
+        userId: 'user-1',
+        resultTypeId: 5,
+        answers: [5, 5, 6, 5, 5, 7, 1, 5, 6],
+        completedAt,
+      });
+
+      const result = await service.getMe('user-1', 'bia@example.com');
+
+      expect(result.testResult).toEqual({ resultTypeId: 5, answers: [5, 5, 6, 5, 5, 7, 1, 5, 6], completedAt });
     });
   });
 });

@@ -27,6 +27,7 @@ vi.mock('@/lib/supabaseClient', () => ({
 const mockGetMe = vi.fn();
 const mockUpdateMe = vi.fn();
 const mockDeleteMe = vi.fn();
+const mockAddTestResult = vi.fn();
 
 vi.mock('@/lib/api', () => ({
   api: {
@@ -34,6 +35,7 @@ vi.mock('@/lib/api', () => ({
     updateMe: (...args: unknown[]) => mockUpdateMe(...args),
     deleteMe: (...args: unknown[]) => mockDeleteMe(...args),
     addConsent: vi.fn(),
+    addTestResult: (...args: unknown[]) => mockAddTestResult(...args),
   },
 }));
 
@@ -51,6 +53,7 @@ const fakeProfile = {
   preferences: { journeyObjective: 'Explorar' },
   isMinor: false,
   guardianConsentAt: null,
+  testResult: null,
 };
 
 function Probe() {
@@ -61,10 +64,11 @@ function Probe() {
       <span data-testid="authenticated">{String(auth.isAuthenticated)}</span>
       <span data-testid="name">{auth.user?.name ?? ''}</span>
       <span data-testid="journeyObjective">{auth.user?.journeyObjective ?? ''}</span>
-      <span data-testid="enneagram">{auth.user?.enneagramResult ? 'has-mock-extras' : ''}</span>
+      <span data-testid="enneagram">{auth.user?.enneagramResult?.id ?? ''}</span>
       <button onClick={() => auth.login('ana@example.com', 'senha1234')}>login</button>
       <button onClick={() => auth.logout()}>logout</button>
       <button onClick={() => auth.deleteAccount()}>delete</button>
+      <button onClick={() => auth.saveTestResult(5, [5, 5, 6, 5, 5, 7, 1, 5, 6])}>save-test-result</button>
       <button
         onClick={() =>
           auth.updateUser({
@@ -101,6 +105,7 @@ describe('AuthContext', () => {
     mockGetMe.mockReset();
     mockUpdateMe.mockReset();
     mockDeleteMe.mockReset();
+    mockAddTestResult.mockReset();
   });
 
   it('fica em loading até a sessão hidratar, e não autenticado sem sessão', async () => {
@@ -121,9 +126,44 @@ describe('AuthContext', () => {
     await waitFor(() => expect(screen.getByTestId('authenticated').textContent).toBe('true'));
     expect(screen.getByTestId('name').textContent).toBe('Ana');
     expect(screen.getByTestId('journeyObjective').textContent).toBe('Explorar');
-    // achievements/mascotId/hobbies/enneagramResult continuam mock (fora de
-    // escopo deste corte) — mas devem estar presentes no objeto final.
-    expect(screen.getByTestId('enneagram').textContent).toBe('has-mock-extras');
+    // achievements/mascotId/hobbies continuam mock (fora de escopo deste
+    // corte) — mas o usuário ainda não fez o teste (testResult=null), então
+    // enneagramResult deve ser null, não sorteado.
+    expect(screen.getByTestId('enneagram').textContent).toBe('');
+  });
+
+  it('enneagramResult vem do resultado real persistido no backend (testResult), não de sorteio mock', async () => {
+    mockGetSession.mockResolvedValue({ data: { session: fakeSession } });
+    mockGetMe.mockResolvedValue({
+      ...fakeProfile,
+      testResult: { resultTypeId: 5, answers: [5, 5, 6, 5, 5, 7, 1, 5, 6], completedAt: '2026-08-17T12:00:00Z' },
+    });
+
+    renderAuth();
+
+    await waitFor(() => expect(screen.getByTestId('authenticated').textContent).toBe('true'));
+    expect(screen.getByTestId('enneagram').textContent).toBe('5');
+  });
+
+  it('saveTestResult chama POST /me/test-result e invalida o cache de /me', async () => {
+    mockGetSession.mockResolvedValue({ data: { session: fakeSession } });
+    mockGetMe.mockResolvedValue(fakeProfile);
+    mockAddTestResult.mockResolvedValue({
+      resultTypeId: 5,
+      answers: [5, 5, 6, 5, 5, 7, 1, 5, 6],
+      completedAt: '2026-08-17T12:00:00Z',
+    });
+
+    renderAuth();
+    await waitFor(() => expect(screen.getByTestId('authenticated').textContent).toBe('true'));
+
+    screen.getByText('save-test-result').click();
+
+    await waitFor(() =>
+      expect(mockAddTestResult).toHaveBeenCalledWith(5, [5, 5, 6, 5, 5, 7, 1, 5, 6]),
+    );
+    // getMe é chamado de novo (hidratação inicial + invalidação pós-save).
+    await waitFor(() => expect(mockGetMe).toHaveBeenCalledTimes(2));
   });
 
   it('expiração/logout de sessão (onAuthStateChange emitindo null) derruba isAuthenticated', async () => {

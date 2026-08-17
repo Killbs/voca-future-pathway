@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { enneagramQuestions } from "@/data/enneagramQuestions";
 import { calculateEnneagramType } from "@/utils/enneagramCalculator";
+import { useAuth } from "@/hooks/useAuth";
 import TestResults from "./TestResults";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -11,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { ArrowRight, PlayCircle } from "lucide-react";
 
 const EnneagramTest = () => {
+  const { isAuthenticated, saveTestResult } = useAuth();
   const [testStarted, setTestStarted] = useState(false);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
@@ -31,6 +33,14 @@ const EnneagramTest = () => {
       const finalTypeId = calculateEnneagramType(newAnswers);
       setResultTypeId(finalTypeId);
       setTestFinished(true);
+
+      // Usuário anônimo em /teste continua vendo o resultado só localmente
+      // (rota pública, não forçamos login) — só persiste quando autenticado.
+      if (isAuthenticated) {
+        saveTestResult(finalTypeId, newAnswers).catch((error) => {
+          console.error("Falha ao salvar o resultado do teste vocacional.", error);
+        });
+      }
     }
   };
 

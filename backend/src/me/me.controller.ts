@@ -7,6 +7,7 @@ import { SupabaseJwtPayload } from '../auth/jwt.strategy';
 import { MeService } from './me.service';
 import { UpdateMeDto } from './dto/update-me.dto';
 import { CreateConsentDto } from './dto/create-consent.dto';
+import { CreateTestResultDto } from './dto/create-test-result.dto';
 
 @ApiTags('me')
 @ApiBearerAuth()
@@ -32,6 +33,16 @@ export class MeController {
     @Req() req: Request,
   ) {
     return this.me.addConsent(user.sub, dto, req.ip);
+  }
+
+  @Get('test-result')
+  getTestResult(@CurrentUser() user: SupabaseJwtPayload) {
+    return this.me.getLatestTestResult(user.sub);
+  }
+
+  @Post('test-result')
+  addTestResult(@CurrentUser() user: SupabaseJwtPayload, @Body() dto: CreateTestResultDto) {
+    return this.me.addTestResult(user.sub, dto);
   }
 
   @Delete()
