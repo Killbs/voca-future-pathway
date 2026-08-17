@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { SupabaseAdminService } from './supabase-admin.service';
 import { ProfilesService } from '../profiles/profiles.service';
 import { SignupDto } from './dto/signup.dto';
+import { CURRENT_CONSENT_VERSION, SIGNUP_REQUIRED_CONSENT_TYPES } from '../me/dto/create-consent.dto';
 
 @Injectable()
 export class AuthService {
@@ -13,12 +14,22 @@ export class AuthService {
   ) {}
 
   /**
-   * Cria o usuário no Supabase Auth e garante a linha em `profiles`.
-   * Não há transação entre os dois sistemas (decisão consciente — ver
-   * docs/architecture.md): se a criação do profile falhar aqui, o usuário
-   * de auth fica sem profile até o próximo GET /me, que reconcilia sozinho.
+   * Cria o usuário no Supabase Auth e garante a linha em `profiles`, além de
+   * gravar `birth_date` (sensitive_data) e o consentimento LGPD (consents).
+   * Não há transação entre Supabase Auth e o Postgres do domínio (decisão
+   * consciente — ver docs/architecture.md): se qualquer escrita pós-Auth
+   * falhar aqui, o usuário de auth já existe e fica registrado via log
+   * estruturado; profile é reconciliado preguiçosamente no próximo GET /me
+   * (birth_date/consent não têm reconciliação — o dado só existe no DTO
+   * deste request — por isso a falha é logada com severidade de erro).
    */
-  async signup(dto: SignupDto) {
+  async signup(dto: SignupDto, ipAddress?: string | null) {
+    if (dto.acceptedTerms !== true) {
+      throw new BadRequestException(
+        'É necessário aceitar os Termos de Uso e a Política de Privacidade para se cadastrar.',
+      );
+    }
+
     const { data, error } = await this.supabaseAdmin.client.auth.admin.createUser({
       email: dto.email,
       password: dto.password,
@@ -38,6 +49,32 @@ export class AuthService {
       this.logger.error(
         JSON.stringify({ event: 'profile_creation_failed_post_signup', userId: data.user.id }),
         profileError instanceof Error ? profileError.stack : undefined,
+      );
+    }
+
+    try {
+      await this.profiles.upsertSensitiveData(data.user.id, { birthDate: new Date(dto.birthDate) });
+    } catch (sensitiveDataError) {
+      this.logger.error(
+        JSON.stringify({ event: 'sensitive_data_write_failed_post_signup', userId: data.user.id }),
+        sensitiveDataError instanceof Error ? sensitiveDataError.stack : undefined,
+      );
+    }
+
+    try {
+      await Promise.all(
+        SIGNUP_REQUIRED_CONSENT_TYPES.map((consentType) =>
+          this.profiles.recordConsent(data.user.id, {
+            consentType,
+            version: CURRENT_CONSENT_VERSION,
+            ipAddress,
+          }),
+        ),
+      );
+    } catch (consentError) {
+      this.logger.error(
+        JSON.stringify({ event: 'consent_write_failed_post_signup', userId: data.user.id }),
+        consentError instanceof Error ? consentError.stack : undefined,
       );
     }
 

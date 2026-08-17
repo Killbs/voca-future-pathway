@@ -5,7 +5,7 @@ import { SupabaseAdminService } from '../auth/supabase-admin.service';
 
 describe('MeService', () => {
   let prisma: { $queryRaw: jest.Mock; profile: { findUnique: jest.Mock }; consent: { create: jest.Mock } };
-  let profiles: jest.Mocked<Pick<ProfilesService, 'ensureProfile' | 'deleteProfile'>>;
+  let profiles: jest.Mocked<Pick<ProfilesService, 'ensureProfile' | 'deleteProfile' | 'recordConsent'>>;
   let supabaseAdmin: { client: { auth: { admin: { deleteUser: jest.Mock } } } };
   let service: MeService;
 
@@ -18,6 +18,7 @@ describe('MeService', () => {
     profiles = {
       ensureProfile: jest.fn(),
       deleteProfile: jest.fn(),
+      recordConsent: jest.fn(),
     };
     supabaseAdmin = { client: { auth: { admin: { deleteUser: jest.fn() } } } };
 
@@ -78,6 +79,25 @@ describe('MeService', () => {
       await service.getMe('user-3', 'novo@example.com');
 
       expect(profiles.ensureProfile).toHaveBeenCalledWith('user-3', { name: 'novo' });
+    });
+  });
+
+  describe('addConsent — delega em ProfilesService.recordConsent (mesmo ponto de escrita usado no signup)', () => {
+    it('repassa consentType, version e ipAddress pro ProfilesService', async () => {
+      profiles.recordConsent.mockResolvedValue({ id: 'consent-1' } as any);
+
+      await service.addConsent(
+        'user-1',
+        { consentType: 'terms_of_service', version: '1.0' },
+        '203.0.113.1',
+      );
+
+      expect(profiles.recordConsent).toHaveBeenCalledWith('user-1', {
+        consentType: 'terms_of_service',
+        version: '1.0',
+        ipAddress: '203.0.113.1',
+      });
+      expect(prisma.consent.create).not.toHaveBeenCalled();
     });
   });
 

@@ -2,7 +2,7 @@ import { ProfilesService } from './profiles.service';
 import { PrismaService } from '../prisma/prisma.service';
 
 describe('ProfilesService', () => {
-  let prisma: jest.Mocked<Pick<PrismaService, 'profile'>>;
+  let prisma: jest.Mocked<Pick<PrismaService, 'profile' | 'sensitiveData' | 'consent'>>;
   let service: ProfilesService;
 
   beforeEach(() => {
@@ -14,7 +14,13 @@ describe('ProfilesService', () => {
         update: jest.fn(),
         delete: jest.fn(),
       },
-    } as unknown as jest.Mocked<Pick<PrismaService, 'profile'>>;
+      sensitiveData: {
+        upsert: jest.fn(),
+      },
+      consent: {
+        create: jest.fn(),
+      },
+    } as unknown as jest.Mocked<Pick<PrismaService, 'profile' | 'sensitiveData' | 'consent'>>;
 
     service = new ProfilesService(prisma as unknown as PrismaService);
   });
@@ -56,6 +62,57 @@ describe('ProfilesService', () => {
       expect(prisma.profile.update).toHaveBeenCalledWith({
         where: { id: 'user-1' },
         data: { preferences: { theme: 'light', notifications: { email: true } } },
+      });
+    });
+  });
+
+  describe('upsertSensitiveData — grava birth_date/gender (usado hoje pelo signup)', () => {
+    it('faz upsert por userId', async () => {
+      (prisma.sensitiveData.upsert as jest.Mock).mockResolvedValue({ userId: 'user-1' });
+
+      const birthDate = new Date('2000-01-01');
+      await service.upsertSensitiveData('user-1', { birthDate });
+
+      expect(prisma.sensitiveData.upsert).toHaveBeenCalledWith({
+        where: { userId: 'user-1' },
+        create: { userId: 'user-1', birthDate },
+        update: { birthDate },
+      });
+    });
+  });
+
+  describe('recordConsent — ponto único de escrita em consents, reaproveitado por signup e POST /me/consents', () => {
+    it('cria a linha de consent com os dados passados', async () => {
+      (prisma.consent.create as jest.Mock).mockResolvedValue({ id: 'consent-1' });
+
+      await service.recordConsent('user-1', {
+        consentType: 'terms_of_service',
+        version: '1.0',
+        ipAddress: '203.0.113.1',
+      });
+
+      expect(prisma.consent.create).toHaveBeenCalledWith({
+        data: {
+          userId: 'user-1',
+          consentType: 'terms_of_service',
+          version: '1.0',
+          ipAddress: '203.0.113.1',
+        },
+      });
+    });
+
+    it('omite ipAddress quando não informado', async () => {
+      (prisma.consent.create as jest.Mock).mockResolvedValue({ id: 'consent-1' });
+
+      await service.recordConsent('user-1', { consentType: 'privacy_policy', version: '1.0' });
+
+      expect(prisma.consent.create).toHaveBeenCalledWith({
+        data: {
+          userId: 'user-1',
+          consentType: 'privacy_policy',
+          version: '1.0',
+          ipAddress: undefined,
+        },
       });
     });
   });

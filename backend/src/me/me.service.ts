@@ -66,13 +66,13 @@ export class MeService {
   }
 
   async addConsent(userId: string, dto: CreateConsentDto, ipAddress?: string) {
-    return this.prisma.consent.create({
-      data: {
-        userId,
-        consentType: dto.consentType,
-        version: dto.version,
-        ipAddress,
-      },
+    // Delegado pra ProfilesService.recordConsent — mesmo ponto de escrita
+    // usado pelo signup (AuthService), pra não duplicar a lógica de gravação
+    // em `consents`.
+    return this.profiles.recordConsent(userId, {
+      consentType: dto.consentType,
+      version: dto.version,
+      ipAddress,
     });
   }
 
