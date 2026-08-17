@@ -103,4 +103,42 @@ export class ProfilesService {
       },
     });
   }
+
+  /**
+   * Escreve profile + sensitive_data + consents numa única transação —
+   * usado só pelo signup (AuthService). Diferente de `ensureProfile`
+   * (reconciliação preguiçosa tolerante a falha parcial, própria de um
+   * `profile` "comum"), aqui não há reconciliação possível pra
+   * birth_date/consents: o dado só existe no request de signup, então uma
+   * falha parcial perderia prova de consentimento LGPD ou zeraria a
+   * proteção a menores silenciosamente. Se qualquer escrita falhar, tudo é
+   * revertido (Postgres) e quem chama é responsável por desfazer o usuário
+   * no Supabase Auth e devolver erro ao cliente — nunca 201 com dado
+   * faltando.
+   */
+  async createProfileWithConsents(
+    userId: string,
+    data: { name: string; birthDate: Date; consents: RecordConsentInput[] },
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      const profile = await tx.profile.create({ data: { id: userId, name: data.name } });
+
+      await tx.sensitiveData.upsert({
+        where: { userId },
+        create: { userId, birthDate: data.birthDate },
+        update: { birthDate: data.birthDate },
+      });
+
+      await tx.consent.createMany({
+        data: data.consents.map((consent) => ({
+          userId,
+          consentType: consent.consentType,
+          version: consent.version,
+          ipAddress: consent.ipAddress ?? undefined,
+        })),
+      });
+
+      return profile;
+    });
+  }
 }

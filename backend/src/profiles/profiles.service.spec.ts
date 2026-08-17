@@ -2,7 +2,7 @@ import { ProfilesService } from './profiles.service';
 import { PrismaService } from '../prisma/prisma.service';
 
 describe('ProfilesService', () => {
-  let prisma: jest.Mocked<Pick<PrismaService, 'profile' | 'sensitiveData' | 'consent'>>;
+  let prisma: jest.Mocked<Pick<PrismaService, 'profile' | 'sensitiveData' | 'consent' | '$transaction'>>;
   let service: ProfilesService;
 
   beforeEach(() => {
@@ -20,7 +20,8 @@ describe('ProfilesService', () => {
       consent: {
         create: jest.fn(),
       },
-    } as unknown as jest.Mocked<Pick<PrismaService, 'profile' | 'sensitiveData' | 'consent'>>;
+      $transaction: jest.fn(),
+    } as unknown as jest.Mocked<Pick<PrismaService, 'profile' | 'sensitiveData' | 'consent' | '$transaction'>>;
 
     service = new ProfilesService(prisma as unknown as PrismaService);
   });
@@ -66,7 +67,7 @@ describe('ProfilesService', () => {
     });
   });
 
-  describe('upsertSensitiveData — grava birth_date/gender (usado hoje pelo signup)', () => {
+  describe('upsertSensitiveData — grava birth_date/gender diretamente (fora da transação de signup)', () => {
     it('faz upsert por userId', async () => {
       (prisma.sensitiveData.upsert as jest.Mock).mockResolvedValue({ userId: 'user-1' });
 
@@ -114,6 +115,60 @@ describe('ProfilesService', () => {
           ipAddress: undefined,
         },
       });
+    });
+  });
+
+  describe('createProfileWithConsents — profile + sensitive_data + consents numa transação só (usado pelo signup)', () => {
+    it('grava as 3 escritas dentro de prisma.$transaction e devolve o profile criado', async () => {
+      const tx = {
+        profile: { create: jest.fn().mockResolvedValue({ id: 'user-1', name: 'Ana' }) },
+        sensitiveData: { upsert: jest.fn().mockResolvedValue({ userId: 'user-1' }) },
+        consent: { createMany: jest.fn().mockResolvedValue({ count: 2 }) },
+      };
+      (prisma.$transaction as jest.Mock).mockImplementation((callback: (tx: unknown) => unknown) => callback(tx));
+
+      const birthDate = new Date('2000-01-01');
+      const result = await service.createProfileWithConsents('user-1', {
+        name: 'Ana',
+        birthDate,
+        consents: [
+          { consentType: 'terms_of_service', version: '1.0', ipAddress: '203.0.113.1' },
+          { consentType: 'privacy_policy', version: '1.0', ipAddress: '203.0.113.1' },
+        ],
+      });
+
+      expect(tx.profile.create).toHaveBeenCalledWith({ data: { id: 'user-1', name: 'Ana' } });
+      expect(tx.sensitiveData.upsert).toHaveBeenCalledWith({
+        where: { userId: 'user-1' },
+        create: { userId: 'user-1', birthDate },
+        update: { birthDate },
+      });
+      expect(tx.consent.createMany).toHaveBeenCalledWith({
+        data: [
+          { userId: 'user-1', consentType: 'terms_of_service', version: '1.0', ipAddress: '203.0.113.1' },
+          { userId: 'user-1', consentType: 'privacy_policy', version: '1.0', ipAddress: '203.0.113.1' },
+        ],
+      });
+      expect(result).toEqual({ id: 'user-1', name: 'Ana' });
+    });
+
+    it('propaga o erro (e portanto reverte a transação) se qualquer escrita falhar', async () => {
+      const tx = {
+        profile: { create: jest.fn().mockResolvedValue({ id: 'user-1', name: 'Ana' }) },
+        sensitiveData: { upsert: jest.fn().mockRejectedValue(new Error('db indisponível')) },
+        consent: { createMany: jest.fn() },
+      };
+      (prisma.$transaction as jest.Mock).mockImplementation((callback: (tx: unknown) => unknown) => callback(tx));
+
+      await expect(
+        service.createProfileWithConsents('user-1', {
+          name: 'Ana',
+          birthDate: new Date('2000-01-01'),
+          consents: [{ consentType: 'terms_of_service', version: '1.0' }],
+        }),
+      ).rejects.toThrow('db indisponível');
+
+      expect(tx.consent.createMany).not.toHaveBeenCalled();
     });
   });
 });

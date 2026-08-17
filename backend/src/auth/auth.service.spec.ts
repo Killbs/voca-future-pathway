@@ -1,11 +1,13 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, InternalServerErrorException } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { SupabaseAdminService } from './supabase-admin.service';
 import { ProfilesService } from '../profiles/profiles.service';
 
 describe('AuthService.signup', () => {
-  let supabaseAdmin: { client: { auth: { admin: { createUser: jest.Mock } } } };
-  let profiles: jest.Mocked<Pick<ProfilesService, 'ensureProfile' | 'upsertSensitiveData' | 'recordConsent'>>;
+  let supabaseAdmin: {
+    client: { auth: { admin: { createUser: jest.Mock; deleteUser: jest.Mock } } };
+  };
+  let profiles: jest.Mocked<Pick<ProfilesService, 'createProfileWithConsents'>>;
   let service: AuthService;
 
   const validDto = {
@@ -17,11 +19,11 @@ describe('AuthService.signup', () => {
   };
 
   beforeEach(() => {
-    supabaseAdmin = { client: { auth: { admin: { createUser: jest.fn() } } } };
+    supabaseAdmin = {
+      client: { auth: { admin: { createUser: jest.fn(), deleteUser: jest.fn() } } },
+    };
     profiles = {
-      ensureProfile: jest.fn(),
-      upsertSensitiveData: jest.fn(),
-      recordConsent: jest.fn(),
+      createProfileWithConsents: jest.fn(),
     };
     service = new AuthService(
       supabaseAdmin as unknown as SupabaseAdminService,
@@ -45,61 +47,71 @@ describe('AuthService.signup', () => {
     expect(supabaseAdmin.client.auth.admin.createUser).not.toHaveBeenCalled();
   });
 
-  it('não propaga erro se a criação do profile falhar logo após o signup — fica pra reconciliação preguiçosa no GET /me', async () => {
+  it('cria o usuário já com e-mail confirmado (ambiente sem infra de e-mail real)', async () => {
     supabaseAdmin.client.auth.admin.createUser.mockResolvedValue({
       data: { user: { id: 'user-1', email: 'a@a.com' } },
       error: null,
     });
-    profiles.ensureProfile.mockRejectedValue(new Error('db indisponível'));
-
-    const result = await service.signup(validDto);
-
-    expect(result).toEqual({ userId: 'user-1', email: 'a@a.com' });
-  });
-
-  it('grava birth_date em sensitive_data via ProfilesService.upsertSensitiveData', async () => {
-    supabaseAdmin.client.auth.admin.createUser.mockResolvedValue({
-      data: { user: { id: 'user-1', email: 'a@a.com' } },
-      error: null,
-    });
+    profiles.createProfileWithConsents.mockResolvedValue({ id: 'user-1' } as any);
 
     await service.signup(validDto);
 
-    expect(profiles.upsertSensitiveData).toHaveBeenCalledWith('user-1', {
-      birthDate: new Date('2000-01-01'),
-    });
+    expect(supabaseAdmin.client.auth.admin.createUser).toHaveBeenCalledWith(
+      expect.objectContaining({ email_confirm: true }),
+    );
   });
 
-  it('grava consents de terms_of_service e privacy_policy com ip do request', async () => {
+  it('grava profile + birth_date + consents numa única chamada transacional', async () => {
     supabaseAdmin.client.auth.admin.createUser.mockResolvedValue({
       data: { user: { id: 'user-1', email: 'a@a.com' } },
       error: null,
     });
+    profiles.createProfileWithConsents.mockResolvedValue({ id: 'user-1' } as any);
 
     await service.signup(validDto, '203.0.113.1');
 
-    expect(profiles.recordConsent).toHaveBeenCalledWith('user-1', {
-      consentType: 'terms_of_service',
-      version: '1.0',
-      ipAddress: '203.0.113.1',
-    });
-    expect(profiles.recordConsent).toHaveBeenCalledWith('user-1', {
-      consentType: 'privacy_policy',
-      version: '1.0',
-      ipAddress: '203.0.113.1',
+    expect(profiles.createProfileWithConsents).toHaveBeenCalledWith('user-1', {
+      name: 'Ana',
+      birthDate: new Date('2000-01-01'),
+      consents: [
+        { consentType: 'terms_of_service', version: '1.0', ipAddress: '203.0.113.1' },
+        { consentType: 'privacy_policy', version: '1.0', ipAddress: '203.0.113.1' },
+      ],
     });
   });
 
-  it('não propaga erro se a escrita de sensitive_data ou consents falhar pós-signup', async () => {
+  it('devolve { userId, email } quando tudo dá certo', async () => {
     supabaseAdmin.client.auth.admin.createUser.mockResolvedValue({
       data: { user: { id: 'user-1', email: 'a@a.com' } },
       error: null,
     });
-    profiles.upsertSensitiveData.mockRejectedValue(new Error('db indisponível'));
-    profiles.recordConsent.mockRejectedValue(new Error('db indisponível'));
+    profiles.createProfileWithConsents.mockResolvedValue({ id: 'user-1' } as any);
 
     const result = await service.signup(validDto);
 
     expect(result).toEqual({ userId: 'user-1', email: 'a@a.com' });
+  });
+
+  it('desfaz o usuário no Supabase Auth e lança 5xx quando a escrita transacional falha — nunca 201 com dado faltando', async () => {
+    supabaseAdmin.client.auth.admin.createUser.mockResolvedValue({
+      data: { user: { id: 'user-1', email: 'a@a.com' } },
+      error: null,
+    });
+    profiles.createProfileWithConsents.mockRejectedValue(new Error('db indisponível'));
+    supabaseAdmin.client.auth.admin.deleteUser.mockResolvedValue({ error: null });
+
+    await expect(service.signup(validDto)).rejects.toBeInstanceOf(InternalServerErrorException);
+    expect(supabaseAdmin.client.auth.admin.deleteUser).toHaveBeenCalledWith('user-1');
+  });
+
+  it('ainda lança 5xx mesmo se a compensação (deleteUser) também falhar', async () => {
+    supabaseAdmin.client.auth.admin.createUser.mockResolvedValue({
+      data: { user: { id: 'user-1', email: 'a@a.com' } },
+      error: null,
+    });
+    profiles.createProfileWithConsents.mockRejectedValue(new Error('db indisponível'));
+    supabaseAdmin.client.auth.admin.deleteUser.mockResolvedValue({ error: { message: 'boom' } });
+
+    await expect(service.signup(validDto)).rejects.toBeInstanceOf(InternalServerErrorException);
   });
 });

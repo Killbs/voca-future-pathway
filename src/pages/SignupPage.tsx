@@ -30,9 +30,10 @@ const SignupPage = () => {
     setIsSubmitting(true);
     try {
       await api.signup({ name, email, password, birthDate, acceptedTerms });
-      // Supabase manda e-mail de confirmação por padrão — o usuário não
-      // consegue logar até confirmar, então não tentamos login automático.
-      toast.success('Cadastro realizado! Verifique seu e-mail para confirmar a conta antes de entrar.');
+      // O ambiente atual não tem infra de e-mail real, então o backend cria
+      // o usuário já confirmado (ver AuthService.signup) — não há e-mail de
+      // confirmação pra esperar, então mandamos direto pro login.
+      toast.success('Cadastro realizado! Faça login para continuar.');
       navigate('/login');
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Não foi possível concluir o cadastro. Tente novamente.');
@@ -109,7 +110,11 @@ const SignupPage = () => {
                 onCheckedChange={(checked) => setAcceptedTerms(checked === true)}
               />
               <Label htmlFor="acceptedTerms" className="text-sm font-normal leading-snug">
-                Li e aceito os Termos de Uso e a Política de Privacidade.
+                Li e aceito os{' '}
+                <Link to="/termos" target="_blank" rel="noopener noreferrer" className="underline">
+                  Termos de Uso e a Política de Privacidade
+                </Link>
+                .
               </Label>
             </div>
             <Button type="submit" className="w-full" disabled={isSubmitting}>

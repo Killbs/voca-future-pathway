@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { SupabaseAdminService } from './supabase-admin.service';
 import { ProfilesService } from '../profiles/profiles.service';
 import { SignupDto } from './dto/signup.dto';
@@ -14,14 +14,20 @@ export class AuthService {
   ) {}
 
   /**
-   * Cria o usuário no Supabase Auth e garante a linha em `profiles`, além de
-   * gravar `birth_date` (sensitive_data) e o consentimento LGPD (consents).
-   * Não há transação entre Supabase Auth e o Postgres do domínio (decisão
-   * consciente — ver docs/architecture.md): se qualquer escrita pós-Auth
-   * falhar aqui, o usuário de auth já existe e fica registrado via log
-   * estruturado; profile é reconciliado preguiçosamente no próximo GET /me
-   * (birth_date/consent não têm reconciliação — o dado só existe no DTO
-   * deste request — por isso a falha é logada com severidade de erro).
+   * Cria o usuário no Supabase Auth e, numa única transação, grava
+   * `profiles` + `sensitive_data.birth_date` + `consents` (LGPD).
+   *
+   * Diferente da reconciliação preguiçosa usada em outros pontos do domínio
+   * (ver docs/architecture.md), aqui não toleramos escrita parcial: não há
+   * como reconciliar birth_date/consent depois, porque o dado só existe
+   * neste request. Se a transação falhar, desfazemos o usuário recém-criado
+   * no Supabase Auth (seguro — ainda não existe sessão/JWT emitido pra ele
+   * nesse ponto) e devolvemos 5xx, em vez de 201 com dado faltando.
+   *
+   * `email_confirm: true` porque o ambiente atual não tem infra de e-mail
+   * real (Supabase local não envia e-mail de confirmação via Admin API) —
+   * sem isso, todo usuário cadastrado ficaria permanentemente incapaz de
+   * logar.
    */
   async signup(dto: SignupDto, ipAddress?: string | null) {
     if (dto.acceptedTerms !== true) {
@@ -33,7 +39,7 @@ export class AuthService {
     const { data, error } = await this.supabaseAdmin.client.auth.admin.createUser({
       email: dto.email,
       password: dto.password,
-      email_confirm: false,
+      email_confirm: true,
     });
 
     if (error || !data.user) {
@@ -42,40 +48,33 @@ export class AuthService {
     }
 
     try {
-      await this.profiles.ensureProfile(data.user.id, { name: dto.name });
-    } catch (profileError) {
-      // Não desfaz o usuário de auth — a reconciliação preguiçosa no GET /me
-      // resolve isso na próxima leitura, conforme decidido na arquitetura.
+      await this.profiles.createProfileWithConsents(data.user.id, {
+        name: dto.name,
+        birthDate: new Date(dto.birthDate),
+        consents: SIGNUP_REQUIRED_CONSENT_TYPES.map((consentType) => ({
+          consentType,
+          version: CURRENT_CONSENT_VERSION,
+          ipAddress,
+        })),
+      });
+    } catch (domainError) {
       this.logger.error(
-        JSON.stringify({ event: 'profile_creation_failed_post_signup', userId: data.user.id }),
-        profileError instanceof Error ? profileError.stack : undefined,
+        JSON.stringify({ event: 'signup_domain_write_failed', userId: data.user.id }),
+        domainError instanceof Error ? domainError.stack : undefined,
       );
-    }
 
-    try {
-      await this.profiles.upsertSensitiveData(data.user.id, { birthDate: new Date(dto.birthDate) });
-    } catch (sensitiveDataError) {
-      this.logger.error(
-        JSON.stringify({ event: 'sensitive_data_write_failed_post_signup', userId: data.user.id }),
-        sensitiveDataError instanceof Error ? sensitiveDataError.stack : undefined,
-      );
-    }
-
-    try {
-      await Promise.all(
-        SIGNUP_REQUIRED_CONSENT_TYPES.map((consentType) =>
-          this.profiles.recordConsent(data.user.id, {
-            consentType,
-            version: CURRENT_CONSENT_VERSION,
-            ipAddress,
+      const { error: deleteError } = await this.supabaseAdmin.client.auth.admin.deleteUser(data.user.id);
+      if (deleteError) {
+        this.logger.error(
+          JSON.stringify({
+            event: 'signup_compensation_delete_failed',
+            userId: data.user.id,
+            error: deleteError.message,
           }),
-        ),
-      );
-    } catch (consentError) {
-      this.logger.error(
-        JSON.stringify({ event: 'consent_write_failed_post_signup', userId: data.user.id }),
-        consentError instanceof Error ? consentError.stack : undefined,
-      );
+        );
+      }
+
+      throw new InternalServerErrorException('Não foi possível concluir o cadastro. Tente novamente.');
     }
 
     this.logger.log(JSON.stringify({ event: 'signup_succeeded', userId: data.user.id }));
