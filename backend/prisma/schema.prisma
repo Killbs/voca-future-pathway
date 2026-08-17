@@ -28,6 +28,7 @@ model Profile {
 
   sensitiveData SensitiveData?
   consents      Consent[]
+  guardianConsentTokens GuardianConsentToken[]
 
   @@map("profiles")
 }
@@ -66,4 +67,34 @@ model Consent {
   profile Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("consents")
+}
+
+/// Token de confirmação do consentimento do responsável (usuário menor no
+/// signup — ver docs/backlog.md, item P0 "Gating de features para menor +
+/// consentimento do responsável", e docs/architecture.md).
+///
+/// Guardado como hash (SHA-256), nunca em texto puro: mesmo padrão de
+/// qualquer token de uso único (ex.: reset de senha) — um vazamento desta
+/// tabela não deveria dar a ninguém um token utilizável. Uso único
+/// (`usedAt`) e expira em 7 dias (`GuardianConsentService`).
+///
+/// Sem infra de e-mail real neste projeto (mesma limitação documentada em
+/// docs/architecture.md para a confirmação de e-mail do próprio usuário):
+/// o link de confirmação é devolvido na resposta de `POST /auth/signup`
+/// (só quando o titular é menor) e logado em JSON — furo temporário,
+/// documentado, no mesmo nível de maturidade do resto do projeto. NÃO
+/// expor isso em produção sem uma ressalva explícita / provedor de e-mail
+/// de verdade.
+model GuardianConsentToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  profile Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("guardian_consent_tokens")
 }

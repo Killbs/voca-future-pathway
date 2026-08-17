@@ -87,4 +87,68 @@ describe('SignupPage', () => {
     await waitFor(() => expect(mockToastError).toHaveBeenCalledWith('E-mail já cadastrado.'));
     expect(screen.queryByText('Página de login')).not.toBeInTheDocument();
   });
+
+  describe('menor de idade — campo de e-mail do responsável', () => {
+    function fillMinorForm() {
+      fireEvent.change(screen.getByLabelText('Nome'), { target: { value: 'Bia Menor' } });
+      fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'bia@example.com' } });
+      fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'senha1234' } });
+      fireEvent.change(screen.getByLabelText('Data de nascimento'), { target: { value: '2015-01-01' } });
+    }
+
+    it('não mostra o campo de e-mail do responsável para uma data de nascimento de usuário adulto', () => {
+      renderSignup();
+      fillValidForm();
+
+      expect(screen.queryByLabelText('E-mail do responsável')).not.toBeInTheDocument();
+    });
+
+    it('mostra o campo de e-mail do responsável quando a data de nascimento indica menor de idade', () => {
+      renderSignup();
+      fillMinorForm();
+
+      expect(screen.getByLabelText('E-mail do responsável')).toBeInTheDocument();
+    });
+
+    it('bloqueia o envio (sem chamar a API) quando é menor e não preencheu o e-mail do responsável', async () => {
+      renderSignup();
+      fillMinorForm();
+      fireEvent.click(screen.getByRole('checkbox'));
+      fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
+
+      await waitFor(() =>
+        expect(mockToastError).toHaveBeenCalledWith(expect.stringContaining('e-mail do seu responsável')),
+      );
+      expect(mockSignup).not.toHaveBeenCalled();
+    });
+
+    it('envia guardianEmail no payload quando preenchido, e avisa sobre a autorização pendente em vez do toast padrão', async () => {
+      mockSignup.mockResolvedValue({
+        userId: 'user-1',
+        email: 'bia@example.com',
+        guardianConsent: { required: true, confirmUrl: 'http://localhost:8080/consentimento-responsavel?token=x', expiresAt: '2026-08-24T00:00:00.000Z' },
+      });
+      renderSignup();
+      fillMinorForm();
+      fireEvent.change(screen.getByLabelText('E-mail do responsável'), {
+        target: { value: 'responsavel@example.com' },
+      });
+      fireEvent.click(screen.getByRole('checkbox'));
+      fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
+
+      await waitFor(() =>
+        expect(mockSignup).toHaveBeenCalledWith({
+          name: 'Bia Menor',
+          email: 'bia@example.com',
+          password: 'senha1234',
+          birthDate: '2015-01-01',
+          acceptedTerms: true,
+          guardianEmail: 'responsavel@example.com',
+        }),
+      );
+
+      await waitFor(() => expect(screen.getByText('Página de login')).toBeInTheDocument());
+      expect(mockToastSuccess).toHaveBeenCalledWith(expect.stringContaining('autorização do seu responsável'));
+    });
+  });
 });

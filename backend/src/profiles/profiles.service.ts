@@ -105,28 +105,34 @@ export class ProfilesService {
   }
 
   /**
-   * Escreve profile + sensitive_data + consents numa única transação —
-   * usado só pelo signup (AuthService). Diferente de `ensureProfile`
-   * (reconciliação preguiçosa tolerante a falha parcial, própria de um
-   * `profile` "comum"), aqui não há reconciliação possível pra
-   * birth_date/consents: o dado só existe no request de signup, então uma
-   * falha parcial perderia prova de consentimento LGPD ou zeraria a
-   * proteção a menores silenciosamente. Se qualquer escrita falhar, tudo é
-   * revertido (Postgres) e quem chama é responsável por desfazer o usuário
-   * no Supabase Auth e devolver erro ao cliente — nunca 201 com dado
+   * Escreve profile + sensitive_data (birth_date + guardian_email, quando
+   * informado) + consents numa única transação — usado só pelo signup
+   * (AuthService). Diferente de `ensureProfile` (reconciliação preguiçosa
+   * tolerante a falha parcial, própria de um `profile` "comum"), aqui não
+   * há reconciliação possível pra birth_date/guardian_email/consents: o
+   * dado só existe no request de signup, então uma falha parcial perderia
+   * prova de consentimento LGPD ou zeraria a proteção a menores
+   * silenciosamente. Se qualquer escrita falhar, tudo é revertido
+   * (Postgres) e quem chama é responsável por desfazer o usuário no
+   * Supabase Auth e devolver erro ao cliente — nunca 201 com dado
    * faltando.
+   *
+   * `guardianEmail` só é gravado aqui (não há reconciliação preguiçosa
+   * para ele, assim como birth_date) — a emissão do token de consentimento
+   * do responsável é responsabilidade de `GuardianConsentService`, chamado
+   * por `AuthService.signup` DEPOIS desta transação commitar.
    */
   async createProfileWithConsents(
     userId: string,
-    data: { name: string; birthDate: Date; consents: RecordConsentInput[] },
+    data: { name: string; birthDate: Date; guardianEmail?: string; consents: RecordConsentInput[] },
   ) {
     return this.prisma.$transaction(async (tx) => {
       const profile = await tx.profile.create({ data: { id: userId, name: data.name } });
 
       await tx.sensitiveData.upsert({
         where: { userId },
-        create: { userId, birthDate: data.birthDate },
-        update: { birthDate: data.birthDate },
+        create: { userId, birthDate: data.birthDate, guardianEmail: data.guardianEmail },
+        update: { birthDate: data.birthDate, guardianEmail: data.guardianEmail },
       });
 
       await tx.consent.createMany({

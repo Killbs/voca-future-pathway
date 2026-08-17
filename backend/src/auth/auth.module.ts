@@ -5,9 +5,10 @@ import { AuthService } from './auth.service';
 import { SupabaseAdminService } from './supabase-admin.service';
 import { JwtStrategy } from './jwt.strategy';
 import { ProfilesModule } from '../profiles/profiles.module';
+import { GuardianConsentModule } from '../guardian-consent/guardian-consent.module';
 
 @Module({
-  imports: [PassportModule, ProfilesModule],
+  imports: [PassportModule, ProfilesModule, GuardianConsentModule],
   controllers: [AuthController],
   providers: [AuthService, SupabaseAdminService, JwtStrategy],
   exports: [SupabaseAdminService],

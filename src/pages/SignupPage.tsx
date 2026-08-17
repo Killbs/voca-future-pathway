@@ -9,14 +9,38 @@ import { GraduationCap } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '@/lib/api';
 
+/**
+ * Cálculo "simples" de maioridade no client — só para decidir se mostra o
+ * campo de e-mail do responsável antes de submeter. Quem valida de
+ * verdade é o backend (`isMinorFromBirthDate`, `backend/src/common/age.ts`)
+ * — este cálculo pode divergir por 1 dia perto da fronteira exata dos 18
+ * anos dependendo do fuso do navegador, e tudo bem: o pior caso é mostrar
+ * (ou esconder) o campo incorretamente por um instante até o submit, que
+ * o backend rejeita com 400 se `guardianEmail` realmente for necessário.
+ */
+function calculateIsMinor(birthDateStr: string): boolean {
+  if (!birthDateStr) return false;
+  const birthDate = new Date(`${birthDateStr}T00:00:00.000Z`);
+  if (Number.isNaN(birthDate.getTime())) return false;
+
+  const eighteenYearsAgo = new Date();
+  eighteenYearsAgo.setUTCFullYear(eighteenYearsAgo.getUTCFullYear() - 18);
+  eighteenYearsAgo.setUTCHours(0, 0, 0, 0);
+
+  return birthDate.getTime() > eighteenYearsAgo.getTime();
+}
+
 const SignupPage = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [birthDate, setBirthDate] = useState('');
+  const [guardianEmail, setGuardianEmail] = useState('');
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
+
+  const isMinor = calculateIsMinor(birthDate);
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,13 +51,35 @@ const SignupPage = () => {
       return;
     }
 
+    if (isMinor && !guardianEmail) {
+      toast.error('Como você é menor de idade, é necessário informar o e-mail do seu responsável.');
+      return;
+    }
+
     setIsSubmitting(true);
     try {
-      await api.signup({ name, email, password, birthDate, acceptedTerms });
+      const response = await api.signup({
+        name,
+        email,
+        password,
+        birthDate,
+        acceptedTerms,
+        ...(guardianEmail ? { guardianEmail } : {}),
+      });
+
+      if (response.guardianConsent) {
+        // Ambiente sem infra de e-mail real (ver docs/architecture.md) — o
+        // link de confirmação vem na resposta da API em vez de só no
+        // e-mail do responsável.
+        toast.success(
+          'Cadastro realizado! Como você é menor de idade, pedimos a autorização do seu responsável antes de liberar algumas funcionalidades. Verifique o e-mail informado.',
+        );
+      } else {
+        toast.success('Cadastro realizado! Faça login para continuar.');
+      }
       // O ambiente atual não tem infra de e-mail real, então o backend cria
       // o usuário já confirmado (ver AuthService.signup) — não há e-mail de
       // confirmação pra esperar, então mandamos direto pro login.
-      toast.success('Cadastro realizado! Faça login para continuar.');
       navigate('/login');
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Não foi possível concluir o cadastro. Tente novamente.');
@@ -103,6 +149,27 @@ const SignupPage = () => {
                 onChange={(e) => setBirthDate(e.target.value)}
               />
             </div>
+            {isMinor && (
+              <div className="space-y-2">
+                <Label htmlFor="guardianEmail">E-mail do responsável</Label>
+                <Input
+                  id="guardianEmail"
+                  type="email"
+                  placeholder="responsavel@email.com"
+                  // Sem `required` nativo de propósito (mesmo padrão do
+                  // checkbox de termos abaixo): a validação real acontece
+                  // no handleSignup (toast) e no backend — `required`
+                  // nativo bloquearia o submit silenciosamente antes do
+                  // React sequer rodar handleSignup.
+                  value={guardianEmail}
+                  onChange={(e) => setGuardianEmail(e.target.value)}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Como você é menor de idade, algumas funcionalidades (simulador de carreira, mentorias e
+                  comunidades) só são liberadas depois que seu responsável confirmar a autorização por e-mail.
+                </p>
+              </div>
+            )}
             <div className="flex items-start gap-2">
               <Checkbox
                 id="acceptedTerms"
