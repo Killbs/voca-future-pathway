@@ -3,7 +3,7 @@
 
 import { PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, RadarChart } from "recharts"
 import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
-import { mockReportData } from "@/data/mockReportData"
+import { SoftSkillDatum } from "@/data/enneagramTypes"
 
 const chartConfig = {
   score: {
@@ -12,13 +12,19 @@ const chartConfig = {
   },
 } satisfies ChartConfig
 
-export function SoftSkillsRadar() {
+interface SoftSkillsRadarProps {
+  data: SoftSkillDatum[];
+}
+
+export function SoftSkillsRadar({ data }: SoftSkillsRadarProps) {
+  const chartData = data.map(({ subject, score }) => ({ subject, A: score, fullMark: 100 }));
+
   return (
     <ChartContainer
       config={chartConfig}
       className="mx-auto aspect-square h-[300px]"
     >
-      <RadarChart data={mockReportData.softSkills}>
+      <RadarChart data={chartData}>
         <ChartTooltip
           cursor={false}
           content={<ChartTooltipContent indicator="line" />}

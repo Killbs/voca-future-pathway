@@ -1,62 +1,68 @@
 
-import { EnneagramType } from "@/data/enneagramTypes";
-import ReportSection from "./ReportSection";
-import { BrainCircuit, Zap, ShieldCheck, AlertTriangle } from "lucide-react";
-// Usaremos um mock de dados do futuro aqui, mas o ideal seria vir de `futureScenarios.ts`
-const futureData = {
-    "Desenvolvimento de Software": {
-        impact: "A IA generativa irá automatizar a escrita de código básico, focando o desenvolvedor em arquitetura, lógica complexa e resolução de problemas de negócio.",
-        opportunities: ["Especialista em IA para DevTools", "Engenheiro de Prompt para Código", "Arquiteto de Sistemas Distribuídos"],
-        risks: ["Comoditização de tarefas de codificação simples", "Necessidade de aprendizado contínuo ultra-rápido"],
-    },
-    "Ciência de Dados": {
-        impact: "Ferramentas de AutoML e plataformas de dados integradas simplificarão a pipeline, exigindo mais foco em interpretação, ética e estratégia de dados.",
-        opportunities: ["Estrategista de IA", "Especialista em Ética e Governança de Dados", "Engenheiro de MLOps"],
-        risks: ["Automação da modelagem preditiva básica", "Viés em algoritmos de IA"],
-    },
-    "Advocacia": {
-        impact: "IA irá automatizar pesquisa de jurisprudência, análise de contratos e tarefas repetitivas. O valor estará na estratégia, negociação e no aconselhamento humano.",
-        opportunities: ["Advogado especialista em Direito Digital e IA", "Consultor de Ética em Tecnologia", "Legal Ops Manager"],
-        risks: ["Redução de postos para paralegais e advogados juniores", "Desafios com a privacidade de dados"],
-    }
-}
+import { professionFutureData } from "@/data/professionFutureData";
+import { professionsData } from "@/data/professionsData";
+import { Zap, AlertTriangle, CheckCircle } from "lucide-react";
 
 interface ProfessionFutureSectionProps {
-    persona: EnneagramType;
+    careerName: string;
 }
 
-const ProfessionFutureSection = ({ persona }: ProfessionFutureSectionProps) => {
-    const primaryCareerName = persona.careers[0] as keyof typeof futureData;
-    const futureInfo = futureData[primaryCareerName];
+/**
+ * Conteúdo do comparativo "Hoje x 2030" (Camada 3, escondida atrás do
+ * toggle em `FutureComparisonToggle`). 2 colunas lado a lado, não texto
+ * corrido como na versão anterior do relatório.
+ */
+const ProfessionFutureSection = ({ careerName }: ProfessionFutureSectionProps) => {
+    const futureInfo = professionFutureData.find(f => f.profession === careerName);
+    const professionInfo = professionsData.find(p => p.name === careerName);
 
     if (!futureInfo) {
-        return null;
+        return (
+            <p className="text-slate-700 dark:text-slate-300">
+                Ainda não temos essa comparação para {careerName}. Estamos ampliando essa cobertura.
+            </p>
+        );
     }
 
     return (
-        <ReportSection
-            icon={BrainCircuit}
-            title={`O Futuro da Profissão: ${primaryCareerName}`}
-            description="Como a tecnologia e as novas tendências moldarão esta carreira."
-        >
-            <div className="space-y-4">
-                <p className="text-muted-foreground italic">"{futureInfo.impact}"</p>
-                <div className="grid md:grid-cols-2 gap-6 pt-4">
+        <div className="grid md:grid-cols-2 gap-6">
+            <div className="rounded-lg border border-border p-4">
+                <h4 className="font-semibold text-lg mb-2">Hoje</h4>
+                <p className="text-sm text-slate-700 dark:text-slate-300 mb-3">{futureInfo.today}</p>
+                {professionInfo && (
+                    <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-300">
+                        {professionInfo.dayToDay.map(item => (
+                            <li key={item} className="flex items-start gap-2">
+                                <CheckCircle className="h-4 w-4 mt-0.5 text-foreground/60 shrink-0" />
+                                <span>{item}</span>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </div>
+            <div className="rounded-lg border border-primary/30 bg-primary/5 p-4">
+                <h4 className="font-semibold text-lg mb-2">2030</h4>
+                <p className="text-sm text-slate-700 dark:text-slate-300 mb-3">{futureInfo.in2030.summary}</p>
+                <div className="space-y-3">
                     <div>
-                        <h4 className="font-semibold text-lg flex items-center gap-2 mb-3"><Zap className="h-5 w-5 text-green-500" /> Oportunidades Emergentes</h4>
-                         <ul className="list-disc list-inside text-muted-foreground space-y-1">
-                            {futureInfo.opportunities.map(opp => <li key={opp}>{opp}</li>)}
+                        <p className="text-sm font-semibold flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
+                            <Zap className="h-4 w-4" /> Oportunidades emergentes
+                        </p>
+                        <ul className="list-disc list-inside text-sm text-slate-700 dark:text-slate-300 mt-1 space-y-1">
+                            {futureInfo.in2030.opportunities.map(opp => <li key={opp}>{opp}</li>)}
                         </ul>
                     </div>
-                     <div>
-                        <h4 className="font-semibold text-lg flex items-center gap-2 mb-3"><AlertTriangle className="h-5 w-5 text-amber-500" /> Riscos e Pontos de Atenção</h4>
-                         <ul className="list-disc list-inside text-muted-foreground space-y-1">
-                            {futureInfo.risks.map(risk => <li key={risk}>{risk}</li>)}
+                    <div>
+                        <p className="text-sm font-semibold flex items-center gap-2 text-amber-700 dark:text-amber-400">
+                            <AlertTriangle className="h-4 w-4" /> Pontos de atenção
+                        </p>
+                        <ul className="list-disc list-inside text-sm text-slate-700 dark:text-slate-300 mt-1 space-y-1">
+                            {futureInfo.in2030.risks.map(risk => <li key={risk}>{risk}</li>)}
                         </ul>
                     </div>
                 </div>
             </div>
-        </ReportSection>
+        </div>
     )
 }
 
