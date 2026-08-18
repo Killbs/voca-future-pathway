@@ -100,7 +100,9 @@ const ProfilePage = () => {
                     
                     <Card>
                         <CardHeader>
-                            <CardTitle>Sua Persona Profissional: {user.enneagramResult.professionalTitle}</CardTitle>
+                            <CardTitle>
+                                Sua Persona Profissional: {user.enneagramResult.name} — {user.enneagramResult.professionalTitle}
+                            </CardTitle>
                             <CardDescription>
                                 Uma análise detalhada do seu perfil, baseada no Eneagrama.
                             </CardDescription>

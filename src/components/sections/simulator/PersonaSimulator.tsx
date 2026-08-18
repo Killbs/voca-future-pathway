@@ -54,7 +54,7 @@ const PersonaSimulator = () => {
           <CardHeader>
               <CardTitle className="flex items-center gap-3">
                 <BrainCircuit className="h-6 w-6 text-primary" />
-                Seu Perfil: {user.enneagramResult.professionalTitle}
+                Seu Perfil: {user.enneagramResult.name} — {user.enneagramResult.professionalTitle}
               </CardTitle>
               <CardDescription>{user.enneagramResult.description}</CardDescription>
           </CardHeader>

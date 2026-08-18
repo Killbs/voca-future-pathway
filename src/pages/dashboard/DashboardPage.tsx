@@ -46,7 +46,9 @@ const DashboardPage = () => {
                             </div>
                             {user?.enneagramResult ? (
                                 <>
-                                    <p className="text-2xl font-bold text-primary">{user.enneagramResult.name}</p>
+                                    <p className="text-2xl font-bold text-primary">
+                                        {user.enneagramResult.name} — {user.enneagramResult.professionalTitle}
+                                    </p>
                                     <CardDescription>{user.enneagramResult.description.substring(0, 150)}...</CardDescription>
                                 </>
                             ) : (
