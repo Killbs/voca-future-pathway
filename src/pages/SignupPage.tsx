@@ -69,10 +69,10 @@ const SignupPage = () => {
 
       if (response.guardianConsent) {
         // Ambiente sem infra de e-mail real (ver docs/architecture.md) — o
-        // link de confirmação vem na resposta da API em vez de só no
-        // e-mail do responsável.
+        // link de confirmação vem na resposta da API, não por e-mail de
+        // verdade. Não afirmar que um e-mail foi enviado (não foi).
         toast.success(
-          'Cadastro realizado! Como você é menor de idade, pedimos a autorização do seu responsável antes de liberar algumas funcionalidades. Verifique o e-mail informado.',
+          'Cadastro realizado! Como você é menor de idade, algumas funcionalidades (simulador, mentorias e comunidades) ficam bloqueadas até a autorização do seu responsável ser confirmada.',
         );
       } else {
         toast.success('Cadastro realizado! Faça login para continuar.');
@@ -166,7 +166,7 @@ const SignupPage = () => {
                 />
                 <p className="text-xs text-muted-foreground">
                   Como você é menor de idade, algumas funcionalidades (simulador de carreira, mentorias e
-                  comunidades) só são liberadas depois que seu responsável confirmar a autorização por e-mail.
+                  comunidades) só são liberadas depois que seu responsável confirmar a autorização.
                 </p>
               </div>
             )}

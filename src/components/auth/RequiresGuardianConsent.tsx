@@ -50,8 +50,8 @@ const RequiresGuardianConsent = ({ children }: { children: ReactNode }) => {
             <CardDescription>Essa funcionalidade precisa da autorização do seu responsável.</CardDescription>
           </CardHeader>
           <CardContent className="text-sm text-muted-foreground">
-            Enviamos um link de confirmação para o e-mail do responsável informado no cadastro. Assim que
-            ele confirmar, esta área é liberada automaticamente — não é preciso fazer nada aqui.
+            Pedimos a autorização do seu responsável no cadastro, com o e-mail informado. Assim que ele
+            confirmar, esta área é liberada automaticamente — não é preciso fazer nada aqui.
           </CardContent>
         </Card>
       </div>
