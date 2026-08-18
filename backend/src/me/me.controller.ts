@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Request } from 'express';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -8,6 +8,7 @@ import { MeService } from './me.service';
 import { UpdateMeDto } from './dto/update-me.dto';
 import { CreateConsentDto } from './dto/create-consent.dto';
 import { CreateTestResultDto } from './dto/create-test-result.dto';
+import { GetTestResultQueryDto } from './dto/get-test-result-query.dto';
 
 @ApiTags('me')
 @ApiBearerAuth()
@@ -36,8 +37,8 @@ export class MeController {
   }
 
   @Get('test-result')
-  getTestResult(@CurrentUser() user: SupabaseJwtPayload) {
-    return this.me.getLatestTestResult(user.sub);
+  getTestResult(@CurrentUser() user: SupabaseJwtPayload, @Query() query: GetTestResultQueryDto) {
+    return this.me.getLatestTestResult(user.sub, query.testType ?? 'enneagram');
   }
 
   @Post('test-result')
