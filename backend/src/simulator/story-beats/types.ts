@@ -45,8 +45,10 @@ export interface StoryBeat {
  * vida real (ex.: RH e demissão).
  */
 export interface ProfessionStory {
-  /** Chave estável, usada como `professionKey` em SimulationSession. */
+  /** Chave estável, usada como `professionKey` em SimulationSession e validada via allowlist no DTO. */
   professionKey: string;
+  /** Nome curto e "limpo" da profissão (ex.: "Dev de Software"), para uso no prompt — não é copy de marketing. */
+  professionName: string;
   /** Bate com `title`/`actionText` de professionsData no front, pra manter a UI consistente. */
   title: string;
   actionText: string;

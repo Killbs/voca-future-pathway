@@ -2,6 +2,7 @@ import { ProfessionStory } from './types';
 
 export const PRODUCT_MANAGER_STORY: ProfessionStory = {
   professionKey: 'product_manager',
+  professionName: 'Gerente de Produto',
   title: 'Inove como Gerente de Produto',
   actionText: 'Simular dia de PM',
   beats: [

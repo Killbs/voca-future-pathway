@@ -9,6 +9,7 @@ import { ProfessionStory } from './types';
  */
 export const DEV_SOFTWARE_STORY: ProfessionStory = {
   professionKey: 'dev_software',
+  professionName: 'Dev de Software',
   title: 'Teste a vida de Dev de Software',
   actionText: 'Simular dia de Dev',
   beats: [

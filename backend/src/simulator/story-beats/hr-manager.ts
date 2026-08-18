@@ -11,6 +11,7 @@ import { ProfessionStory } from './types';
  */
 export const HR_MANAGER_STORY: ProfessionStory = {
   professionKey: 'hr_manager',
+  professionName: 'Gestor(a) de RH',
   title: 'Transforme equipes como Gestor(a) de RH',
   actionText: 'Simular dia de Gestor(a) de RH',
   beats: [

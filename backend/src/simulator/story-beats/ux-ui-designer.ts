@@ -2,6 +2,7 @@ import { ProfessionStory } from './types';
 
 export const UX_UI_DESIGNER_STORY: ProfessionStory = {
   professionKey: 'ux_ui_designer',
+  professionName: 'Designer UX/UI',
   title: 'Viva como um Designer UX/UI',
   actionText: 'Simular dia de UX/UI',
   beats: [

@@ -2,6 +2,7 @@ import { ProfessionStory } from './types';
 
 export const PROJECT_MANAGER_STORY: ProfessionStory = {
   professionKey: 'project_manager',
+  professionName: 'Gerente de Projetos',
   title: 'Lidere projetos como Gerente de Projetos',
   actionText: 'Simular dia de Gerente de Projetos',
   beats: [
