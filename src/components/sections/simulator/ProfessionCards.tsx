@@ -27,6 +27,14 @@ export interface Profession {
   description: string;
   actionText: string;
   tags: string[];
+  /**
+   * Presente só na entrada "Dev de Software" — única profissão com
+   * simulação real (com IA) neste corte (docs/backlog.md). Quando
+   * definido, o botão de ação navega pra cá em vez de ficar sem `onClick`
+   * (as outras 19 profissões continuam mock, decisão consciente do dono
+   * do produto — ver contexto da tarefa).
+   */
+  simulationRoute?: string;
 }
 
 export const professionsData: Profession[] = [
@@ -37,6 +45,7 @@ export const professionsData: Profession[] = [
     description: "Desenvolva um novo app, corrija bugs críticos e participe de uma sprint com sua equipe de devs.",
     actionText: "Simular dia de Dev",
     tags: ["engenharia de software", "desenvolvimento de software", "programador", "dev", "análise de sistemas", "pesquisa"],
+    simulationRoute: "/dashboard/simulador/dev-software",
   },
   {
     icon: <Cpu className="h-10 w-10 text-blue-400" />,
@@ -212,6 +221,20 @@ const ProfessionCards = ({ isPreview = false, professions: professionsProp, titl
         </Button>
       );
     }
+    // Única profissão com simulação real neste corte ("Dev de Software" —
+    // ver docs/backlog.md). As outras 19 continuam sem `onClick`, decisão
+    // consciente do dono do produto (fora de escopo mexer nelas agora).
+    if (profession.simulationRoute) {
+      return (
+        <Button variant="outline" className="w-full mt-4 group" asChild>
+          <Link to={profession.simulationRoute}>
+            {profession.actionText}
+            <ArrowRight className="ml-2 h-4 w-4 transform group-hover:translate-x-1 transition-transform" />
+          </Link>
+        </Button>
+      );
+    }
+
     return (
       <Button variant="outline" className="w-full mt-4 group">
         {profession.actionText}
