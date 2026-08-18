@@ -1,0 +1,148 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Evita rodar duas vezes o mesmo commit em push + pull_request pra branches internas.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "20"
+
+jobs:
+  # Job 1 — rápido, obrigatório em todo PR (bloqueia merge assim que branch
+  # protection for configurada — fora de escopo desta tarefa, ver docs/architecture.md).
+  # Lint + testes unitários de front (Vitest) e backend (Jest, src/**/*.spec.ts).
+  # Nenhum dos dois precisa de rede/Docker/segredo.
+  fast-checks:
+    name: Lint & testes unitários (front + backend)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node (frontend)
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Instalar dependências do frontend
+        run: npm ci
+
+      - name: Testes do frontend (Vitest)
+        run: npm test
+
+      - name: Setup Node (backend)
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Instalar dependências do backend
+        working-directory: backend
+        run: npm ci
+
+      - name: Gerar client do Prisma
+        working-directory: backend
+        run: npm run prisma:generate
+
+      - name: Testes unitários do backend (Jest, Prisma/Supabase/Anthropic mockados)
+        working-directory: backend
+        run: npm test
+
+      # Lint fica por último de propósito: há débito de lint pré-existente em
+      # `main` (ver docs/architecture.md) que faria os steps de teste acima
+      # nunca rodarem se o lint viesse primeiro e abortasse o job cedo. Assim,
+      # Vitest/Jest sempre rodam e reportam de verdade — o job só fica
+      # vermelho no lint depois de já mostrar sinal real de teste.
+      - name: Lint do frontend
+        run: npm run lint
+
+      - name: Lint do backend
+        working-directory: backend
+        run: npm run lint
+
+  # Job 2 — integração/RLS contra Supabase local real. Roda em todo PR e reporta
+  # status, mas é NÃO-BLOQUEANTE nesta primeira versão (continue-on-error no job
+  # inteiro) — promover a obrigatório depois de um período de estabilidade é
+  # decisão de produto para depois, não desta tarefa. Não configuramos branch
+  # protection aqui (fora de escopo).
+  integration:
+    name: Integração (RLS via Supabase local) [não-bloqueante]
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    env:
+      # Nunca usada em nenhum teste automatizado hoje (simulator.service.spec.ts
+      # injeta o client mockado direto no construtor; nenhuma suíte sobe o
+      # AppModule inteiro) — só blindagem barata porque
+      # backend/src/simulator/anthropic-client.provider.ts lê a env var de forma
+      # eager na construção do provider, o que quebraria o bootstrap do Nest sem
+      # isso caso uma suíte futura suba o app completo. Valor falso, não é Secret.
+      ANTHROPIC_API_KEY: dummy-ci-value-not-a-real-key
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Instalar dependências do backend
+        working-directory: backend
+        run: npm ci
+
+      - name: Gerar client do Prisma
+        working-directory: backend
+        run: npm run prisma:generate
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 2.114.0
+
+      # Sobe só db+auth(gotrue)+rest(postgrest)+kong — o que backend e testes
+      # realmente usam. Excluídos: realtime, storage-api, imgproxy (nenhuma
+      # feature usa Storage/Realtime hoje), mailpit (nome atual do serviço de
+      # e-mail de teste, chamado "inbucket" em versões antigas da CLI — o
+      # produto não manda e-mail nenhum, GuardianConsentService loga o link em
+      # JSON), studio e edge-runtime (sem UI/Edge Functions em CI), e
+      # postgres-meta/logflare/vector (só servem a introspecção/logs do Studio,
+      # que também está excluído). Validado localmente (2026-08-18): com essa
+      # lista, db/auth/rest/kong sobem "healthy" e a suíte de integração
+      # completa (39 testes, RLS + guardian-consent) passa sem nenhum dos
+      # serviços excluídos.
+      - name: Subir Supabase local (trimmed)
+        run: >
+          supabase start
+          -x realtime,storage-api,imgproxy,mailpit,studio,edge-runtime,postgres-meta,logflare,vector
+
+      # Credenciais geradas localmente pelo `supabase start` neste runner
+      # efêmero — nunca tocam Supabase Cloud real, não são segredos de
+      # produção, por isso não precisam de GitHub Secret.
+      - name: Exportar credenciais do Supabase pra backend/.env
+        run: bash .github/scripts/write-backend-env.sh
+
+      - name: Aplicar migrations (prisma migrate deploy)
+        working-directory: backend
+        run: npm run prisma:migrate
+
+      - name: Testes de integração (RLS)
+        working-directory: backend
+        run: npm run test:integration
+
+      - name: Parar Supabase local
+        if: always()
+        run: supabase stop --no-backup
