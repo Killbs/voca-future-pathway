@@ -30,6 +30,7 @@ model Profile {
   consents      Consent[]
   testResults   TestResult[]
   guardianConsentTokens GuardianConsentToken[]
+  simulationSessions    SimulationSession[]
 
   @@map("profiles")
 }
@@ -128,4 +129,64 @@ model GuardianConsentToken {
 
   @@index([userId])
   @@map("guardian_consent_tokens")
+}
+
+/// Sessão do Simulador de Carreira (IA) — docs/backlog.md "Simulador de
+/// carreira (com IA)". `professionKey` é sempre `"dev_software"` neste
+/// corte (única profissão coberta — decisão de produto fechada, ver
+/// SimulatorService): fixado no servidor, nunca aceito como string livre
+/// do body de POST /simulator/sessions, para não abrir uma superfície de
+/// prompt injection via "nome de profissão".
+///
+/// Retenção: 90 dias a partir de `startedAt` (política documentada, sem
+/// scheduler automático neste corte — ver
+/// backend/scripts/purge-old-simulations.ts).
+///
+/// RLS/GRANT seguem o mesmo padrão de `test_results`: client (front) só lê
+/// a própria linha via PostgREST; toda escrita passa pelo backend
+/// (service role) — nunca INSERT/UPDATE/DELETE para `authenticated`.
+model SimulationSession {
+  id            String    @id @default(uuid()) @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
+  professionKey String    @default("dev_software") @map("profession_key")
+  /// "ongoing" | "final" — ver SimulatorService.MAX_TURNS (5 turnos por
+  /// sessão; depois disso o backend força "final" independente do que o
+  /// modelo devolver).
+  status        String    @default("ongoing")
+  startedAt     DateTime  @default(now()) @map("started_at")
+  endedAt       DateTime? @map("ended_at")
+
+  profile  Profile             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages SimulationMessage[]
+
+  @@index([userId, startedAt])
+  @@map("simulation_sessions")
+}
+
+/// Uma linha por cena gerada pelo modelo (`role = "assistant"`) ou por
+/// escolha do usuário (`role = "user"`) dentro de uma SimulationSession.
+///
+/// `content` é JSON estruturado, nunca texto livre do usuário:
+/// - assistant: `{ narrative, choices: [{ id, label }], sceneStatus }`
+///   (o mesmo schema forçado via tool use no Sonnet 5 — ver
+///   SimulatorService.presentSceneTool) — já passou pelo classificador de
+///   segurança (Haiku 4.5) antes de ser persistido/devolvido ao front.
+/// - user: `{ choiceId, label }` — o `label` da escolha que o usuário
+///   selecionou entre as opções da cena anterior (nunca texto digitado
+///   livremente: a interação é só por `choiceId`, ver SimulatorController).
+///
+/// `turnNumber` identifica a rodada (1-5): a cena assistant do turno N e a
+/// escolha user que respondeu a ela compartilham o mesmo `turnNumber`.
+model SimulationMessage {
+  id         String   @id @default(uuid()) @db.Uuid
+  sessionId  String   @map("session_id") @db.Uuid
+  role       String
+  content    Json
+  turnNumber Int      @map("turn_number")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  session SimulationSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, turnNumber])
+  @@map("simulation_messages")
 }

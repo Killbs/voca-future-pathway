@@ -339,3 +339,194 @@ describe('RLS — profiles, sensitive_data, consents (integração real)', () =>
     });
   });
 });
+
+/**
+ * RLS de `simulation_sessions`/`simulation_messages` (Simulador de Carreira
+ * — ver prisma/migrations/20260818090000_simulation_sessions/migration.sql).
+ * Suíte separada da de cima (usuários/fixtures próprios) — é exatamente a
+ * classe de teste que faltava antes desta correção: os GRANTs já estavam
+ * certos (conferidos manualmente contra `information_schema.role_table_grants`
+ * ao implementar), mas sem um teste automatizado como este não há proteção
+ * contra regressão se alguém tocar na migration depois.
+ */
+describe('RLS — simulation_sessions, simulation_messages (integração real)', () => {
+  let prisma: PrismaClient;
+  let userA: TestUser;
+  let userB: TestUser;
+  const createdUserIds: string[] = [];
+  let sessionA: { id: string };
+  let sessionB: { id: string };
+  let messageA: { id: string };
+
+  beforeAll(async () => {
+    prisma = testPrisma();
+
+    [userA, userB] = await Promise.all([createTestUser('sim-a'), createTestUser('sim-b')]);
+    createdUserIds.push(userA.id, userB.id);
+
+    await Promise.all([seedUserData(prisma, userA.id), seedUserData(prisma, userB.id)]);
+
+    // Seed via Prisma (role `postgres`/service role) — mesma forma que
+    // `SimulatorService` grava essas linhas em produção; os testes de RLS em
+    // si passam pelo PostgREST autenticado como usuário real (ver client
+    // `clientAs`), nunca por este client de seed.
+    [sessionA, sessionB] = await Promise.all([
+      prisma.simulationSession.create({ data: { userId: userA.id, status: 'ongoing' } }),
+      prisma.simulationSession.create({ data: { userId: userB.id, status: 'ongoing' } }),
+    ]);
+
+    messageA = await prisma.simulationMessage.create({
+      data: {
+        sessionId: sessionA.id,
+        role: 'assistant',
+        content: { narrative: 'Cena de teste.', choices: [{ id: 'a', label: 'Opção A' }], sceneStatus: 'ongoing' },
+        turnNumber: 1,
+      },
+    });
+  });
+
+  afterAll(async () => {
+    await Promise.allSettled(createdUserIds.map((id) => deleteTestUser(id)));
+    await prisma.$disconnect();
+  });
+
+  describe('cenário 1 — usuário lê a própria sessão/mensagem', () => {
+    it('lê a própria simulation_session', async () => {
+      const client = clientAs(userA.accessToken);
+      const { data, error, status } = await client
+        .from('simulation_sessions')
+        .select('id,user_id,profession_key,status')
+        .eq('id', sessionA.id);
+
+      expect(error).toBeNull();
+      expect(status).toBe(200);
+      expect(data).toEqual([{ id: sessionA.id, user_id: userA.id, profession_key: 'dev_software', status: 'ongoing' }]);
+    });
+
+    it('lê a própria simulation_message (via join implícito por session_id)', async () => {
+      const client = clientAs(userA.accessToken);
+      const { data, error, status } = await client
+        .from('simulation_messages')
+        .select('id,session_id,role,turn_number')
+        .eq('id', messageA.id);
+
+      expect(error).toBeNull();
+      expect(status).toBe(200);
+      expect(data).toEqual([{ id: messageA.id, session_id: sessionA.id, role: 'assistant', turn_number: 1 }]);
+    });
+  });
+
+  describe('cenário 2 — usuário NÃO lê a sessão/mensagem do outro (vazio, não erro)', () => {
+    it('simulation_sessions: query filtrada pelo id da sessão de B devolve array vazio para A', async () => {
+      const client = clientAs(userA.accessToken);
+      const { data, error, status } = await client.from('simulation_sessions').select('id').eq('id', sessionB.id);
+
+      expect(error).toBeNull();
+      expect(status).toBe(200);
+      expect(data).toEqual([]);
+    });
+
+    it('simulation_messages: A não lê mensagens da sessão de B (RLS via subquery em session_id -> user_id)', async () => {
+      const client = clientAs(userA.accessToken);
+      const { data, error, status } = await client
+        .from('simulation_messages')
+        .select('id')
+        .eq('session_id', sessionB.id);
+
+      expect(error).toBeNull();
+      expect(status).toBe(200);
+      expect(data).toEqual([]);
+    });
+  });
+
+  describe('cenário 3 — cliente comum não escreve em nenhuma das duas tabelas (só SELECT, escrita é só via backend/service role)', () => {
+    it('INSERT em simulation_sessions é negado', async () => {
+      const client = clientAs(userA.accessToken);
+      const { error, status } = await client
+        .from('simulation_sessions')
+        .insert({ id: randomUUID(), user_id: userA.id, profession_key: 'dev_software', status: 'ongoing' });
+
+      expect(error).not.toBeNull();
+      expect(status).toBeGreaterThanOrEqual(400);
+    });
+
+    it('UPDATE em simulation_sessions (até na própria linha) é negado', async () => {
+      const client = clientAs(userA.accessToken);
+      const { error, status } = await client
+        .from('simulation_sessions')
+        .update({ status: 'final' })
+        .eq('id', sessionA.id);
+
+      expect(error).not.toBeNull();
+      expect(status).toBeGreaterThanOrEqual(400);
+
+      const untouched = await prisma.simulationSession.findUnique({ where: { id: sessionA.id } });
+      expect(untouched?.status).toBe('ongoing');
+    });
+
+    it('DELETE em simulation_sessions (até na própria linha) é negado', async () => {
+      const client = clientAs(userA.accessToken);
+      const { error, status } = await client.from('simulation_sessions').delete().eq('id', sessionA.id);
+
+      expect(error).not.toBeNull();
+      expect(status).toBeGreaterThanOrEqual(400);
+
+      const stillExists = await prisma.simulationSession.findUnique({ where: { id: sessionA.id } });
+      expect(stillExists).not.toBeNull();
+    });
+
+    it('INSERT em simulation_messages é negado', async () => {
+      const client = clientAs(userA.accessToken);
+      const { error, status } = await client.from('simulation_messages').insert({
+        id: randomUUID(),
+        session_id: sessionA.id,
+        role: 'user',
+        content: { choiceId: 'forjado', label: 'forjado' },
+        turn_number: 1,
+      });
+
+      expect(error).not.toBeNull();
+      expect(status).toBeGreaterThanOrEqual(400);
+    });
+
+    it('UPDATE em simulation_messages (até na própria) é negado', async () => {
+      const client = clientAs(userA.accessToken);
+      const { error, status } = await client
+        .from('simulation_messages')
+        .update({ content: { narrative: 'adulterado', choices: [], sceneStatus: 'final' } })
+        .eq('id', messageA.id);
+
+      expect(error).not.toBeNull();
+      expect(status).toBeGreaterThanOrEqual(400);
+    });
+
+    it('DELETE em simulation_messages (até na própria) é negado', async () => {
+      const client = clientAs(userA.accessToken);
+      const { error, status } = await client.from('simulation_messages').delete().eq('id', messageA.id);
+
+      expect(error).not.toBeNull();
+      expect(status).toBeGreaterThanOrEqual(400);
+
+      const stillExists = await prisma.simulationMessage.findUnique({ where: { id: messageA.id } });
+      expect(stillExists).not.toBeNull();
+    });
+  });
+
+  describe('cenário 4 — client anônimo (sem sessão de usuário) não lê nada', () => {
+    it('simulation_sessions', async () => {
+      const client = clientAs();
+      const { data, error } = await client.from('simulation_sessions').select('id');
+
+      expect(data).toBeFalsy();
+      expect(error).not.toBeNull();
+    });
+
+    it('simulation_messages', async () => {
+      const client = clientAs();
+      const { data, error } = await client.from('simulation_messages').select('id');
+
+      expect(data).toBeFalsy();
+      expect(error).not.toBeNull();
+    });
+  });
+});

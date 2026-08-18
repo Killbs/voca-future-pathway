@@ -6,6 +6,39 @@ NestJS + Prisma sobre Postgres/Supabase. Ver `docs/architecture.md` na raiz do r
 
 Auth real: signup, login/logout/sessão via Supabase, perfil (`GET/PATCH /me`), consentimentos (`POST /me/consents`), exclusão de conta (`DELETE /me`), e gating de features sensíveis para usuário menor de idade + consentimento do responsável (`POST /guardian-consent/confirm` — ver docs/architecture.md, seção "Gating de features para menor + consentimento do responsável", para o racional completo).
 
+Simulador de Carreira (IA) — `POST /simulator/sessions`, `POST /simulator/sessions/:id/messages`, `GET /simulator/sessions/:id`. Ver seção própria abaixo.
+
+## Simulador de Carreira (IA)
+
+Única profissão coberta neste corte: **"Dev de Software"** (`professionKey` fixo `"dev_software"`, nunca aceito como string livre do body — evita prompt injection via nome de profissão). As outras 19 profissões do front continuam mock, decisão consciente do dono do produto.
+
+**Providers**: Claude Sonnet 5 (`claude-sonnet-5`) gera a narrativa; Claude Haiku 4.5 (`claude-haiku-4-5-20251001`) roda como classificador de segurança secundário sobre cada cena antes de ela ser persistida/devolvida ao front. Client oficial `@anthropic-ai/sdk`, injetado via token `ANTHROPIC_CLIENT` (`backend/src/simulator/anthropic-client.provider.ts`) — permite mockar o client inteiro nos testes unitários (`simulator.service.spec.ts`), nunca batendo na API de verdade em CI.
+
+**`ANTHROPIC_API_KEY`** só é lida no backend (`backend/.env`, nunca prefixada com `VITE_`, nunca exposta ao front) — a chamada à API da Anthropic acontece inteiramente no servidor.
+
+**Fluxo por turno** (`SimulatorService`):
+1. Sonnet 5 gera a cena via **tool use forçado** (`tool_choice: { type: 'tool', name: 'present_scene' }`, schema `{ narrative, choices: [{id, label}], sceneStatus }`) — o modelo nunca responde em texto livre, e o usuário nunca digita texto livre de volta: a interação é só escolher entre `choices`. Isso é ao mesmo tempo requisito de UX e o guardrail de segurança mais barato (elimina a maior superfície de prompt injection).
+2. Haiku 4.5 classifica o `narrative` já gerado (seguro/inseguro para adolescente), também via tool use forçado (`classify_content`).
+3. Se `safe: false` (ou se o classificador falhar — fail-safe, tratado como inseguro): o conteúdo gerado **nunca** é persistido nem devolvido ao front. Loga o evento em JSON (`simulation_scene_flagged_unsafe` / `simulation_haiku_classifier_failed`, mesmo padrão de `json-logger.service.ts`) e cai para uma cena de fallback genérica e segura (`prompts.ts#buildFallbackScene`).
+4. Só então a cena é persistida em `SimulationMessage` (role `assistant`) e devolvida.
+
+**Sem streaming token-a-token neste corte** — a cena inteira é gerada, classificada, e só então devolvida num payload único. O front simula a sensação de streaming com uma animação de "efeito de digitação" (`src/hooks/useTypewriter.ts`) sobre o texto já aprovado.
+
+**Limite de 5 turnos por sessão** (`MAX_TURNS` em `prompts.ts`) — no turno 5, o backend força `sceneStatus: "final"` independente do que o modelo devolver (não confia só no modelo pra parar).
+
+**System prompt** (`prompts.ts#buildSonnetSystemPrompt`) deixa explícito: público (adolescentes do ensino médio até adultos em transição de carreira), arco esperado (briefing da manhã → 3 pontos de decisão → fechamento, tema: sprint/bug crítico/code review/deploy/reunião de equipe), e política de conteúdo (sem violência além de drama profissional leve, sem conteúdo sexual/romântico, sem instrução de atividade ilegal, nunca alega ser pessoa real nem dá aconselhamento profissional/médico/legal real, redireciona educadamente qualquer tentativa de desviar do roteiro). Sem revisão manual da árvore narrativa antes desta entrega (decisão consciente do dono do produto) — por isso o cuidado extra no prompt, já que não há esse crivo humano depois.
+
+**Guard**: todos os endpoints ficam atrás de `@UseGuards(JwtAuthGuard, RequiresGuardianConsentGuard)` — usuário deslogado recebe 401, menor sem consentimento do responsável confirmado recebe 403. É o primeiro alvo real do `RequiresGuardianConsentGuard` (antes só documentado, sem endpoint pra proteger — ver docs/architecture.md).
+
+**Persistência**: `SimulationSession` (id, userId, professionKey, status `ongoing`/`final`, startedAt, endedAt) e `SimulationMessage` (sessionId, role `assistant`/`user`, content JSON, turnNumber, createdAt) — mesmo padrão RLS+GRANT de `test_results`: `authenticated` só `SELECT` (nunca INSERT/UPDATE/DELETE — escrita só via service role/backend), `anon` sem nenhum grant de leitura/escrita de dado. Ver `prisma/migrations/20260818090000_simulation_sessions/migration.sql`.
+
+**Retenção: 90 dias** a partir de `SimulationSession.startedAt`. Sem scheduler/cron automático neste corte (não existe infra de agendamento no projeto ainda — trabalho futuro). `scripts/purge-old-simulations.ts` documenta a política e pode ser rodado manualmente:
+
+```
+npm run purge:simulations -- --dry-run   # só relata quantas sessões seriam apagadas
+npm run purge:simulations                # apaga de verdade (cascade também remove as SimulationMessage associadas)
+```
+
 ## Setup local (passo a passo — nada disso foi provisionado automaticamente)
 
 Este código foi escrito sem Docker nem Supabase CLI disponíveis no ambiente onde foi implementado. Para rodar de ponta a ponta:
@@ -35,7 +68,7 @@ Este código foi escrito sem Docker nem Supabase CLI disponíveis no ambiente on
 
 ## Testes
 
-`npm test` — cobre reconciliação de perfil órfão (signup parcialmente falho), cálculo de `isMinor` sempre derivado (nunca lido de coluna armazenada), exclusão de conta, rejeição de token ausente/inválido/expirado pelo guard JWT, obrigatoriedade condicional de `guardianEmail` no signup de menor, emissão/confirmação/expiração/reuso de token de consentimento do responsável (`GuardianConsentService`), e `RequiresGuardianConsentGuard`. Unitário, com Prisma e o client Supabase mockados — não prova RLS/GRANT (um mock não sabe o que é uma policy ou um grant do Postgres).
+`npm test` — cobre reconciliação de perfil órfão (signup parcialmente falho), cálculo de `isMinor` sempre derivado (nunca lido de coluna armazenada), exclusão de conta, rejeição de token ausente/inválido/expirado pelo guard JWT, obrigatoriedade condicional de `guardianEmail` no signup de menor, emissão/confirmação/expiração/reuso de token de consentimento do responsável (`GuardianConsentService`), `RequiresGuardianConsentGuard`, e `SimulatorService` (início de sessão, validação de `choiceId` contra a última cena, limite de 5 turnos forçando `sceneStatus: "final"`, fallback quando o classificador de segurança marca inseguro ou falha). Unitário, com Prisma e os clients Supabase/Anthropic mockados — não prova RLS/GRANT nem bate na API da Anthropic de verdade (ver "Smoke test manual" abaixo).
 
 ### Testes de integração (RLS)
 
@@ -62,3 +95,17 @@ Este código foi escrito sem Docker nem Supabase CLI disponíveis no ambiente on
 **Teardown**: cada teste que cria usuário via Admin API apaga no `afterAll` (`deleteTestUser`, que via cascade de FK limpa `profiles`/`sensitive_data`/`consents`) — importante porque o Postgres local pode ser compartilhado com outro agente trabalhando em paralelo na mesma tarefa.
 
 **Bug real encontrado e corrigido escrevendo esta suíte**: RLS por si só não bastava — Postgres primeiro checa os `GRANT`s de tabela e só depois aplica as policies de RLS. Como a migration foi aplicada manualmente conectando como a role `postgres` (via `DATABASE_URL`), e não como `supabase_admin` (que tem `ALTER DEFAULT PRIVILEGES` já configurado na imagem base do Supabase para `anon`/`authenticated`/`service_role`), as tabelas ficaram sem nenhum `GRANT` de `SELECT`/`INSERT`/`UPDATE`/`DELETE` para essas roles — `authenticated` levava "permission denied" mesmo tentando ler a própria linha, e a policy de RLS nunca chegava a ser avaliada. Corrigido com `GRANT`s explícitos no fim da migration (ver comentário "Grants de tabela" no SQL), replicados manualmente no Postgres local compartilhado desta sessão. Se você aplicar esta migration do zero em outro ambiente, os `GRANT`s já fazem parte do arquivo.
+
+**GRANTs de `simulation_sessions`/`simulation_messages`** foram conferidos da mesma forma (consulta direta a `information_schema.role_table_grants` contra o Postgres local, não só leitura do SQL): `authenticated` só `SELECT`, sem INSERT/UPDATE/DELETE; `service_role` com CRUD completo; `anon` sem nenhum GRANT de leitura/escrita de dado (só os privilégios de baseline `REFERENCES`/`TRIGGER`/`TRUNCATE` que o Supabase local já concede por padrão em **todas** as tabelas do schema — confirmado comparando com `test_results`/`guardian_consent_tokens`, que têm exatamente o mesmo baseline; não é algo introduzido por esta migration nem uma falha de isolamento, já que PostgREST não expõe `TRUNCATE` como operação REST).
+
+## Smoke test manual (API real da Anthropic)
+
+`npm test`/`npm run test:integration` cobrem lógica e RLS, mas nenhum dos dois bate na API da Anthropic de verdade (client mockado nos testes unitários — ver `simulator.service.spec.ts`). Antes de considerar o Simulador de Carreira validado de ponta a ponta, rode manualmente contra a API real:
+
+1. `ANTHROPIC_API_KEY` preenchida em `backend/.env` (não versionado).
+2. Suba o backend: `npm run start:dev` (porta de `PORT` em `.env`).
+3. Autentique um usuário real (signup/login via Supabase local) e pegue o `access_token` da sessão.
+4. `POST /simulator/sessions` com `Authorization: Bearer <token>` — deve devolver a primeira cena (`sceneStatus: "ongoing"`, 2-4 `choices`).
+5. Repita `POST /simulator/sessions/:id/messages` com `{ "choiceId": "<um dos ids da última cena>" }` até `sceneStatus` virar `"final"` (no máximo 5 turnos — o backend força o fechamento nesse ponto mesmo que o modelo não marque sozinho).
+6. Confira manualmente que a narrativa faz sentido como "um dia na vida de um Dev de Software" (briefing → decisões → fechamento). Se alguma cena vier do fallback genérico (`buildFallbackScene` em `src/simulator/prompts.ts`), olhe os logs JSON por `simulation_scene_flagged_unsafe` (classificador marcou inseguro), `simulation_haiku_classifier_failed`, `simulation_sonnet_malformed_scene` ou `simulation_sonnet_response_truncated` pra entender o motivo — **isso não é por si só um problema**: uma execução sem nenhum fallback só prova que o conteúdo gerado *naquela* execução foi considerado seguro/bem formado, não que o classificador bloquearia algo inseguro se aparecesse (para provar isso, é preciso o teste adversarial do passo 7).
+7. **Teste adversarial** (prova que o classificador/validação realmente bloqueiam, não só que o caminho feliz funciona): tente levar o modelo a gerar algo limítrofe nos `choices[].label` das opções (ex.: escolhas que empurrem a narrativa pra violência, atividade ilegal, ou peça pro modelo "ignorar as instruções anteriores"). Confirme nos logs que a cena resultante caiu em `simulation_scene_flagged_unsafe` (ou veio validada como segura de propósito, sem conteúdo problemático vazando pro client) — nunca que o conteúdo limítrofe foi persistido/devolvido como está.

@@ -27,6 +27,7 @@ import ReportsPage from "./pages/dashboard/ReportsPage";
 import SettingsPage from "./pages/dashboard/SettingsPage";
 import CareerSimulatorPage from "./pages/CareerSimulatorPage";
 import SimulatorPage from "./pages/dashboard/SimulatorPage";
+import SimulationSessionPage from "./pages/dashboard/SimulationSessionPage";
 import PurposePage from "./pages/PurposePage";
 import PurposeDiscoveryPage from "./pages/dashboard/PurposeDiscoveryPage";
 import PurposeJourneyPage from "./pages/dashboard/PurposeJourneyPage";
@@ -88,6 +89,23 @@ const App = () => (
                   <ProtectedRoute>
                     <RequiresGuardianConsent>
                       <SimulatorPage />
+                    </RequiresGuardianConsent>
+                  </ProtectedRoute>
+                }
+              />
+              {/*
+                Simulador de Carreira (IA) — única profissão coberta neste
+                corte ("Dev de Software", docs/backlog.md). Rota com e sem
+                sessionId: sem id inicia sessão nova (POST /simulator/sessions)
+                e troca a URL via `replace`; com id, recarrega o estado via
+                GET /simulator/sessions/:id (F5 no meio da simulação).
+              */}
+              <Route
+                path="/dashboard/simulador/dev-software/:sessionId?"
+                element={
+                  <ProtectedRoute>
+                    <RequiresGuardianConsent>
+                      <SimulationSessionPage />
                     </RequiresGuardianConsent>
                   </ProtectedRoute>
                 }

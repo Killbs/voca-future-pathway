@@ -20,15 +20,18 @@ interface MinorFlagRow {
  * pela estratégia JWT — ver `JwtStrategy`/`CurrentUser`):
  *   `@UseGuards(JwtAuthGuard, RequiresGuardianConsentGuard)`
  *
- * Estado atual (revisão de 2026-08-17): os endpoints de simulador/
- * mentorias/comunidades NÃO EXISTEM no backend ainda — são só mock no
- * front (ver `src/pages/CareerSimulatorPage.tsx`, `src/pages/dashboard/
- * SimulatorPage.tsx`, `src/pages/dashboard/MentorshipPage.tsx`). Não há
- * hoje nenhum endpoint real que se qualifique para aplicar este guard —
- * ele fica pronto e documentado para quando esses endpoints existirem. O
- * bloqueio de verdade, hoje, é feito no front por
- * `src/components/auth/RequiresGuardianConsent.tsx` (rotas `/simulador`,
- * `/dashboard/simulador`, `/dashboard/mentorias`).
+ * Estado atual (atualizado em 2026-08-18): primeiro alvo real aplicado —
+ * `SimulatorController` (`backend/src/simulator/simulator.controller.ts`,
+ * endpoints `POST /simulator/sessions`, `POST
+ * /simulator/sessions/:id/messages`, `GET /simulator/sessions/:id`) usa
+ * `@UseGuards(JwtAuthGuard, RequiresGuardianConsentGuard)` em todos os
+ * seus endpoints. Mentorias/comunidades continuam sem endpoint real no
+ * backend (só mock no front — ver `src/pages/dashboard/MentorshipPage.tsx`).
+ * O bloqueio no front (`src/components/auth/RequiresGuardianConsent.tsx`,
+ * rotas `/simulador`, `/dashboard/simulador`,
+ * `/dashboard/simulador/dev-software/:sessionId?`, `/dashboard/mentorias`)
+ * continua valendo em paralelo — defesa em profundidade, não substitui
+ * este guard no backend.
  */
 @Injectable()
 export class RequiresGuardianConsentGuard implements CanActivate {

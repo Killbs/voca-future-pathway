@@ -4,6 +4,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { MeModule } from './me/me.module';
 import { ProfilesModule } from './profiles/profiles.module';
+import { SimulatorModule } from './simulator/simulator.module';
 
 @Module({
   imports: [
@@ -12,6 +13,7 @@ import { ProfilesModule } from './profiles/profiles.module';
     ProfilesModule,
     AuthModule,
     MeModule,
+    SimulatorModule,
   ],
 })
 export class AppModule {}

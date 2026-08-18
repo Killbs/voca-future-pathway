@@ -87,6 +87,47 @@ export interface SignupResponse {
   };
 }
 
+export interface SceneChoice {
+  id: string;
+  label: string;
+}
+
+/**
+ * Formato único que o backend devolve para cada cena (já passou pelo
+ * classificador de segurança — Haiku 4.5 — antes de chegar aqui). Nunca
+ * texto livre do usuário: a interação é só escolher entre `choices` (ver
+ * SimulatorController/SimulatorService no backend).
+ */
+export interface SceneDto {
+  narrative: string;
+  choices: SceneChoice[];
+  sceneStatus: 'ongoing' | 'final';
+  turnNumber: number;
+}
+
+export interface SessionSceneResponse {
+  sessionId: string;
+  status: 'ongoing' | 'final';
+  scene: SceneDto;
+}
+
+export interface SimulationMessageDto {
+  role: 'assistant' | 'user';
+  turnNumber: number;
+  content: unknown;
+  createdAt: string;
+}
+
+export interface SimulationSessionDetail {
+  sessionId: string;
+  status: 'ongoing' | 'final';
+  professionKey: string;
+  startedAt: string;
+  endedAt: string | null;
+  currentScene: SceneDto | null;
+  messages: SimulationMessageDto[];
+}
+
 export const api = {
   /**
    * Chamada pública (sem token) — não há sessão ainda nesse ponto do fluxo.
@@ -151,5 +192,30 @@ export const api = {
       const body = await response.json().catch(() => ({}));
       throw new ApiError(body.message ?? `Erro ${response.status}`, response.status);
     }
+  },
+  /**
+   * Simulador de Carreira (IA) — única profissão coberta neste corte é
+   * "Dev de Software", fixada no servidor (nunca enviada no body — evita
+   * prompt injection via nome de profissão). Atrás de
+   * `JwtAuthGuard`+`RequiresGuardianConsentGuard` no backend: usuário
+   * deslogado ou menor sem consentimento do responsável recebe 401/403
+   * (ver SimulationSessionPage, que trata esses erros).
+   */
+  startSimulation: async (): Promise<SessionSceneResponse> => {
+    const res = await authedFetch('/simulator/sessions', { method: 'POST' });
+    return res.json();
+  },
+  /** `choiceId` precisa ser uma das `choices` da última cena — o backend valida. */
+  submitSimulationChoice: async (sessionId: string, choiceId: string): Promise<SessionSceneResponse> => {
+    const res = await authedFetch(`/simulator/sessions/${sessionId}/messages`, {
+      method: 'POST',
+      body: JSON.stringify({ choiceId }),
+    });
+    return res.json();
+  },
+  /** Recarrega o estado de uma sessão em andamento (ex.: F5 no meio da simulação). */
+  getSimulationSession: async (sessionId: string): Promise<SimulationSessionDetail> => {
+    const res = await authedFetch(`/simulator/sessions/${sessionId}`);
+    return res.json();
   },
 };
