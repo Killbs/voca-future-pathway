@@ -1,4 +1,4 @@
-import { BadRequestException, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import type Anthropic from '@anthropic-ai/sdk';
 import { SimulatorService } from './simulator.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -18,7 +18,7 @@ function toolUseResponse(name: string, input: unknown) {
 describe('SimulatorService', () => {
   let anthropic: { messages: { create: jest.Mock } };
   let prisma: {
-    simulationSession: { create: jest.Mock; findUnique: jest.Mock; update: jest.Mock };
+    simulationSession: { create: jest.Mock; findUnique: jest.Mock; update: jest.Mock; count: jest.Mock };
     simulationMessage: { create: jest.Mock; findMany: jest.Mock };
   };
   let profiles: jest.Mocked<Pick<ProfilesService, 'ensureProfile'>>;
@@ -51,7 +51,15 @@ describe('SimulatorService', () => {
   beforeEach(() => {
     anthropic = { messages: { create: jest.fn() } };
     prisma = {
-      simulationSession: { create: jest.fn(), findUnique: jest.fn(), update: jest.fn() },
+      simulationSession: {
+        create: jest.fn(),
+        findUnique: jest.fn(),
+        update: jest.fn(),
+        // Sob o teto diário por padrão nos testes existentes (que não são
+        // sobre o teto em si) — ver describe('startSession — teto diário...')
+        // abaixo para os casos que exercitam o limite de verdade.
+        count: jest.fn().mockResolvedValue(0),
+      },
       simulationMessage: { create: jest.fn(), findMany: jest.fn() },
     };
     profiles = { ensureProfile: jest.fn() };
@@ -110,6 +118,108 @@ describe('SimulatorService', () => {
       // Fallback do turno 1 é "ongoing" (ver prompts.buildFallbackScene).
       expect(result.status).toBe('ongoing');
       expect(result.scene.choices.length).toBeGreaterThan(0);
+    });
+  });
+
+  describe('startSession — teto diário de sessões novas por usuário (SIMULATOR_MAX_SESSIONS_PER_DAY)', () => {
+    const ORIGINAL_ENV = process.env.SIMULATOR_MAX_SESSIONS_PER_DAY;
+
+    afterEach(() => {
+      if (ORIGINAL_ENV === undefined) {
+        delete process.env.SIMULATOR_MAX_SESSIONS_PER_DAY;
+      } else {
+        process.env.SIMULATOR_MAX_SESSIONS_PER_DAY = ORIGINAL_ENV;
+      }
+      jest.useRealTimers();
+    });
+
+    it('bloqueia (403) a 11ª sessão do dia com o default (10/dia), sem tocar a Anthropic nem criar a sessão', async () => {
+      delete process.env.SIMULATOR_MAX_SESSIONS_PER_DAY;
+      prisma.simulationSession.count.mockResolvedValue(10); // já criou 10 hoje
+
+      await expect(service.startSession('user-1', 'dev_software')).rejects.toBeInstanceOf(ForbiddenException);
+      expect(anthropic.messages.create).not.toHaveBeenCalled();
+      expect(prisma.simulationSession.create).not.toHaveBeenCalled();
+    });
+
+    it('mensagem do 403 é em PT-BR e cita o limite e a alternativa de continuar sessão existente', async () => {
+      delete process.env.SIMULATOR_MAX_SESSIONS_PER_DAY;
+      prisma.simulationSession.count.mockResolvedValue(10);
+
+      await expect(service.startSession('user-1', 'dev_software')).rejects.toMatchObject({
+        message: expect.stringContaining('limite diário de sessões do simulador (10 por dia)'),
+      });
+      await expect(service.startSession('user-1', 'dev_software')).rejects.toMatchObject({
+        message: expect.stringContaining('GET /simulator/sessions/:id'),
+      });
+    });
+
+    it('permite a 10ª sessão do dia (ainda dentro do limite, count=9 já criadas)', async () => {
+      delete process.env.SIMULATOR_MAX_SESSIONS_PER_DAY;
+      prisma.simulationSession.count.mockResolvedValue(9);
+      prisma.simulationSession.create.mockResolvedValue({ id: 'session-10', userId: 'user-1' });
+      mockSonnetOnce(okScene());
+      mockHaikuOnce(true);
+      prisma.simulationMessage.create.mockResolvedValue({});
+
+      await expect(service.startSession('user-1', 'dev_software')).resolves.toBeDefined();
+      expect(prisma.simulationSession.create).toHaveBeenCalled();
+    });
+
+    it('respeita SIMULATOR_MAX_SESSIONS_PER_DAY configurado via env var (limite customizado, não hardcoded)', async () => {
+      process.env.SIMULATOR_MAX_SESSIONS_PER_DAY = '2';
+      prisma.simulationSession.count.mockResolvedValue(2);
+
+      await expect(service.startSession('user-1', 'dev_software')).rejects.toMatchObject({
+        message: expect.stringContaining('limite diário de sessões do simulador (2 por dia)'),
+      });
+    });
+
+    it('ignora valor de env var inválido (não numérico) e cai pro default (10), em vez de desabilitar o teto silenciosamente', async () => {
+      process.env.SIMULATOR_MAX_SESSIONS_PER_DAY = 'not-a-number';
+      prisma.simulationSession.count.mockResolvedValue(10);
+
+      await expect(service.startSession('user-1', 'dev_software')).rejects.toMatchObject({
+        message: expect.stringContaining('limite diário de sessões do simulador (10 por dia)'),
+      });
+    });
+
+    it('conta a partir da meia-noite UTC do dia corrente (gte no filtro passado pro Prisma)', async () => {
+      jest.useFakeTimers().setSystemTime(new Date('2026-08-18T15:30:00.000Z'));
+      delete process.env.SIMULATOR_MAX_SESSIONS_PER_DAY;
+      prisma.simulationSession.count.mockResolvedValue(0);
+      prisma.simulationSession.create.mockResolvedValue({ id: 'session-1', userId: 'user-1' });
+      mockSonnetOnce(okScene());
+      mockHaikuOnce(true);
+      prisma.simulationMessage.create.mockResolvedValue({});
+
+      await service.startSession('user-1', 'dev_software');
+
+      expect(prisma.simulationSession.count).toHaveBeenCalledWith({
+        where: { userId: 'user-1', startedAt: { gte: new Date('2026-08-18T00:00:00.000Z') } },
+      });
+    });
+
+    it('reseta a janela depois da virada do dia UTC — sessão bloqueada às 23:59 UTC é permitida de novo à 00:01 UTC do dia seguinte', async () => {
+      delete process.env.SIMULATOR_MAX_SESSIONS_PER_DAY;
+
+      // Fim do dia 18: já bateu o teto (10 sessões contadas na janela do dia 18).
+      jest.useFakeTimers().setSystemTime(new Date('2026-08-18T23:59:00.000Z'));
+      prisma.simulationSession.count.mockResolvedValueOnce(10);
+      await expect(service.startSession('user-1', 'dev_software')).rejects.toBeInstanceOf(ForbiddenException);
+
+      // Início do dia 19 (nova janela UTC): contagem reseta a 0, sessão permitida de novo.
+      jest.setSystemTime(new Date('2026-08-19T00:01:00.000Z'));
+      prisma.simulationSession.count.mockResolvedValueOnce(0);
+      prisma.simulationSession.create.mockResolvedValue({ id: 'session-novo-dia', userId: 'user-1' });
+      mockSonnetOnce(okScene());
+      mockHaikuOnce(true);
+      prisma.simulationMessage.create.mockResolvedValue({});
+
+      await expect(service.startSession('user-1', 'dev_software')).resolves.toBeDefined();
+      expect(prisma.simulationSession.count).toHaveBeenLastCalledWith({
+        where: { userId: 'user-1', startedAt: { gte: new Date('2026-08-19T00:00:00.000Z') } },
+      });
     });
   });
 
