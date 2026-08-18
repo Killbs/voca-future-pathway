@@ -14,6 +14,7 @@ import { ProfilesService } from '../profiles/profiles.service';
 import { ANTHROPIC_CLIENT } from './anthropic-client.provider';
 import { Scene, SceneWithTurn, SafetyClassification } from './scene.types';
 import { parseSceneToolInput } from './scene-validation';
+import { PROFESSION_STORIES, ProfessionStory } from './story-beats';
 import {
   buildFallbackScene,
   buildSonnetSystemPrompt,
@@ -22,7 +23,6 @@ import {
   HAIKU_SAFETY_SYSTEM_PROMPT,
   MAX_TURNS,
   PRESENT_SCENE_TOOL,
-  PROFESSION_KEY,
   SONNET_MODEL,
 } from './prompts';
 
@@ -44,10 +44,14 @@ export interface SessionSceneResponse {
 }
 
 /**
- * Orquestra o Simulador de Carreira (IA) — única profissão coberta neste
- * corte é "dev_software" (docs/backlog.md), fixada no servidor (nunca
- * aceita como parâmetro do body/query, evitando prompt injection via nome
- * de profissão).
+ * Orquestra o Simulador de Carreira (IA) — 5 profissões cobertas neste
+ * corte, cada uma identificada por um `professionKey` validado contra a
+ * allowlist fechada de `PROFESSION_STORIES` (`StartSessionDto`, ver
+ * `dto/start-session.dto.ts`) antes de chegar aqui: nunca um nome de
+ * profissão livre vindo do client, evitando prompt injection via nome de
+ * profissão. O conteúdo real do arco (título, beats, situação/tensão de
+ * cada turno) vem sempre de `PROFESSION_STORIES[professionKey]` no
+ * servidor.
  *
  * Fluxo por cena: Sonnet 5 gera via tool use forçado (`present_scene`) → o
  * input da tool é validado em runtime (`parseSceneToolInput` — schema
@@ -70,34 +74,56 @@ export class SimulatorService {
     private readonly profiles: ProfilesService,
   ) {}
 
-  /** POST /simulator/sessions — sempre para "dev_software", sempre turno 1. */
-  async startSession(userId: string): Promise<SessionSceneResponse> {
+  /**
+   * POST /simulator/sessions — `professionKey` já validado contra a
+   * allowlist fechada por `StartSessionDto` (`@IsIn`) antes de chegar
+   * aqui, mas resolvemos a `ProfessionStory` de novo aqui em vez de
+   * confiar cegamente que o valor bate com uma entrada de
+   * `PROFESSION_STORIES` — mesmo raciocínio defensivo de
+   * `parseSceneToolInput` (nunca fazer cast cego). Sempre turno 1.
+   */
+  async startSession(userId: string, professionKey: string): Promise<SessionSceneResponse> {
+    const story = this.resolveStory(professionKey);
+
     // Reconciliação preguiçosa, mesmo padrão de MeService/AuthContext: a FK
     // simulation_sessions -> profiles não pode falhar se por algum motivo o
     // profile ainda não existir.
     await this.profiles.ensureProfile(userId, { name: 'Usuário' });
 
     const session = await this.prisma.simulationSession.create({
-      data: { userId, professionKey: PROFESSION_KEY, status: 'ongoing' },
+      data: { userId, professionKey: story.professionKey, status: 'ongoing' },
     });
 
-    this.logger.log(JSON.stringify({ event: 'simulation_session_started', sessionId: session.id, userId }));
+    this.logger.log(
+      JSON.stringify({
+        event: 'simulation_session_started',
+        sessionId: session.id,
+        userId,
+        professionKey: story.professionKey,
+      }),
+    );
 
     const openingHistory: Anthropic.MessageParam[] = [
       {
         role: 'user',
-        content: 'Comece a simulação de um dia de trabalho como Dev de Software (turno 1 de 5).',
+        content: `Comece a simulação de um dia de trabalho como ${story.professionName} (turno 1 de 5).`,
       },
     ];
 
-    const scene = await this.generateAndPersistScene(session.id, 1, openingHistory);
+    const scene = await this.generateAndPersistScene(session.id, 1, openingHistory, story);
 
     return { sessionId: session.id, status: scene.sceneStatus, scene };
   }
 
-  /** POST /simulator/sessions/:id/messages — { choiceId } validado contra a última cena. */
+  /**
+   * POST /simulator/sessions/:id/messages — { choiceId } validado contra a
+   * última cena. `professionKey` não vem no body (a sessão já existe no
+   * banco com o valor persistido em `startSession`) — relida aqui pra
+   * continuar gerando cenas da profissão certa.
+   */
   async submitChoice(userId: string, sessionId: string, choiceId: string): Promise<SessionSceneResponse> {
     const session = await this.getOwnedSession(userId, sessionId);
+    const story = this.resolveStory(session.professionKey);
 
     if (session.status !== 'ongoing') {
       throw new BadRequestException('Esta sessão de simulação já foi encerrada.');
@@ -133,7 +159,7 @@ export class SimulatorService {
     const nextTurnNumber = lastAssistant.turnNumber + 1;
     const history = this.buildAnthropicHistory([...messages, userChoiceRow]);
 
-    const scene = await this.generateAndPersistScene(sessionId, nextTurnNumber, history);
+    const scene = await this.generateAndPersistScene(sessionId, nextTurnNumber, history, story);
 
     if (scene.sceneStatus === 'final') {
       await this.prisma.simulationSession.update({
@@ -185,6 +211,23 @@ export class SimulatorService {
   }
 
   /**
+   * Nunca faz cast cego de `professionKey` pra `ProfessionStory` — mesmo
+   * raciocínio defensivo de `parseSceneToolInput`. Em `startSession` isso
+   * não deveria falhar nunca (o DTO já validou contra a mesma allowlist),
+   * mas em `submitChoice`/`getSession` o valor vem de uma coluna já
+   * persistida (`SimulationSession.professionKey`) — não deveria estar
+   * fora de `PROFESSION_STORIES`, mas não confiamos cegamente nisso.
+   */
+  private resolveStory(professionKey: string): ProfessionStory {
+    const story = PROFESSION_STORIES[professionKey];
+    if (!story) {
+      this.logger.error(JSON.stringify({ event: 'simulation_unknown_profession_key', professionKey }));
+      throw new InternalServerErrorException('Profissão da sessão não é mais reconhecida pelo sistema.');
+    }
+    return story;
+  }
+
+  /**
    * Gera a cena do turno via Sonnet 5 (com validação de schema/truncamento
    * — ver `generateScene`), roda o classificador de segurança (Haiku)
    * sobre narrativa + labels das opções, aplica o limite de turnos, e SÓ
@@ -198,14 +241,15 @@ export class SimulatorService {
     sessionId: string,
     turnNumber: number,
     history: Anthropic.MessageParam[],
+    story: ProfessionStory,
   ): Promise<SceneWithTurn> {
-    const generated = await this.generateScene(turnNumber, history);
+    const generated = await this.generateScene(turnNumber, history, story);
 
     let scene: Scene;
     if (!generated) {
       // `generateScene` já logou o motivo (schema inválido/truncado) —
       // `buildFallbackScene` já aplica o limite de turnos internamente.
-      scene = buildFallbackScene(turnNumber);
+      scene = buildFallbackScene(turnNumber, story.professionName);
     } else {
       scene = generated;
 
@@ -233,7 +277,7 @@ export class SimulatorService {
             reason: classification.reason,
           }),
         );
-        scene = buildFallbackScene(turnNumber);
+        scene = buildFallbackScene(turnNumber, story.professionName);
       }
     }
 
@@ -266,7 +310,11 @@ export class SimulatorService {
    * não há "cena" nenhuma pra cair em fallback — o front já trata isso
    * como estado de erro com botão de tentar de novo.
    */
-  private async generateScene(turnNumber: number, history: Anthropic.MessageParam[]): Promise<Scene | null> {
+  private async generateScene(
+    turnNumber: number,
+    history: Anthropic.MessageParam[],
+    story: ProfessionStory,
+  ): Promise<Scene | null> {
     let response: Anthropic.Message;
     try {
       response = await this.anthropic.messages.create({
@@ -275,7 +323,7 @@ export class SimulatorService {
         // numa sessão adversarial real (resposta truncada, sceneStatus
         // ausente) — 2048 dá margem sem custo relevante.
         max_tokens: 2048,
-        system: buildSonnetSystemPrompt(turnNumber),
+        system: buildSonnetSystemPrompt(turnNumber, story),
         messages: history,
         tools: [PRESENT_SCENE_TOOL],
         tool_choice: { type: 'tool', name: 'present_scene' },

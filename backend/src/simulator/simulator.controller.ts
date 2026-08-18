@@ -6,6 +6,7 @@ import { CurrentUser } from '../auth/current-user.decorator';
 import { SupabaseJwtPayload } from '../auth/jwt.strategy';
 import { SimulatorService } from './simulator.service';
 import { SubmitChoiceDto } from './dto/submit-choice.dto';
+import { StartSessionDto } from './dto/start-session.dto';
 
 /**
  * Simulador de carreira (IA) — feature sensível (decisão de produto já
@@ -24,13 +25,15 @@ export class SimulatorController {
   constructor(private readonly simulator: SimulatorService) {}
 
   /**
-   * Inicia uma sessão nova — sempre para "dev_software", fixado no
-   * servidor (nunca vem como string livre do body, evita prompt injection
-   * via nome de profissão). Devolve a primeira cena já gerada.
+   * Inicia uma sessão nova — `professionKey` é uma das 5 chaves fechadas
+   * validadas por `StartSessionDto` (400 antes de qualquer chamada à
+   * Anthropic se estiver fora da allowlist), nunca texto livre interpretado
+   * (evita prompt injection via nome de profissão). Devolve a primeira
+   * cena já gerada.
    */
   @Post('sessions')
-  startSession(@CurrentUser() user: SupabaseJwtPayload) {
-    return this.simulator.startSession(user.sub);
+  startSession(@CurrentUser() user: SupabaseJwtPayload, @Body() dto: StartSessionDto) {
+    return this.simulator.startSession(user.sub, dto.professionKey);
   }
 
   /**
