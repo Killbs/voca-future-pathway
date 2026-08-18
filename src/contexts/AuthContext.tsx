@@ -16,6 +16,13 @@ export interface User extends MockUserExtras {
   plan: 'Gratuito' | 'Premium';
   status?: 'Ensino Médio' | 'Universidade' | 'Transição de Carreira' | 'Já no mercado';
   isMinor: boolean;
+  /**
+   * `null` enquanto o responsável não confirmou (ou o usuário não é
+   * menor/não precisa disso). Usado por `RequiresGuardianConsent` para
+   * bloquear simulador/mentorias/comunidades — ver docs/backlog.md, item
+   * P0 "Gating de features para menor + consentimento do responsável".
+   */
+  guardianConsentAt: string | null;
   areasOfInterest?: string[];
   targetProfession?: string;
   country?: string;
@@ -123,6 +130,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       plan: (meQuery.data.plan as User['plan']) ?? 'Gratuito',
       status: (meQuery.data.status as User['status']) ?? undefined,
       isMinor: meQuery.data.isMinor,
+      guardianConsentAt: meQuery.data.guardianConsentAt ?? null,
       ...preferences,
       ...extras,
       enneagramResult,
@@ -157,7 +165,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       } else if ((MOCK_EXTRA_KEYS as readonly string[]).includes(key)) {
         (mockPatch as Record<string, unknown>)[key] = value;
       }
-      // demais chaves (id, email, plan, isMinor) são geridas pelo backend/Supabase e ignoradas aqui.
+      // demais chaves (id, email, plan, isMinor, guardianConsentAt) são geridas pelo backend/Supabase e ignoradas aqui.
     }
 
     if (Object.keys(mockPatch).length > 0) {

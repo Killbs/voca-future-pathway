@@ -4,7 +4,7 @@ NestJS + Prisma sobre Postgres/Supabase. Ver `docs/architecture.md` na raiz do r
 
 ## Escopo deste corte
 
-Auth real: signup, login/logout/sessão via Supabase, perfil (`GET/PATCH /me`), consentimentos (`POST /me/consents`) e exclusão de conta (`DELETE /me`).
+Auth real: signup, login/logout/sessão via Supabase, perfil (`GET/PATCH /me`), consentimentos (`POST /me/consents`), exclusão de conta (`DELETE /me`), e gating de features sensíveis para usuário menor de idade + consentimento do responsável (`POST /guardian-consent/confirm` — ver docs/architecture.md, seção "Gating de features para menor + consentimento do responsável", para o racional completo).
 
 ## Setup local (passo a passo — nada disso foi provisionado automaticamente)
 
@@ -35,11 +35,11 @@ Este código foi escrito sem Docker nem Supabase CLI disponíveis no ambiente on
 
 ## Testes
 
-`npm test` — cobre reconciliação de perfil órfão (signup parcialmente falho), cálculo de `isMinor` sempre derivado (nunca lido de coluna armazenada), exclusão de conta, e rejeição de token ausente/inválido/expirado pelo guard JWT. Unitário, com Prisma e o client Supabase mockados — não prova RLS (um mock não sabe o que é uma policy do Postgres).
+`npm test` — cobre reconciliação de perfil órfão (signup parcialmente falho), cálculo de `isMinor` sempre derivado (nunca lido de coluna armazenada), exclusão de conta, rejeição de token ausente/inválido/expirado pelo guard JWT, obrigatoriedade condicional de `guardianEmail` no signup de menor, emissão/confirmação/expiração/reuso de token de consentimento do responsável (`GuardianConsentService`), e `RequiresGuardianConsentGuard`. Unitário, com Prisma e o client Supabase mockados — não prova RLS/GRANT (um mock não sabe o que é uma policy ou um grant do Postgres).
 
 ### Testes de integração (RLS)
 
-`npm run test:integration` — suíte separada (`test/rls.integration-spec.ts`), deliberadamente fora de `npm test`/`src/**/*.spec.ts`, que prova de verdade as policies de RLS descritas em `prisma/migrations/00000000000000_init/migration.sql` (`profiles`, `sensitive_data`, `consents`).
+`npm run test:integration` — suíte separada (`test/rls.integration-spec.ts` + `test/guardian-consent.integration-spec.ts`), deliberadamente fora de `npm test`/`src/**/*.spec.ts`, que prova de verdade as policies de RLS/GRANTs descritas em `prisma/migrations/00000000000000_init/migration.sql` (`profiles`, `sensitive_data`, `consents`) e em `prisma/migrations/20260817120000_guardian_consent_tokens/migration.sql` (`guardian_consent_tokens`). O segundo arquivo também exercita `GuardianConsentService` de ponta a ponta contra o Postgres real (emissão de token, confirmação, expiração forçada no banco, reuso), e confirma que `guardian_consent_tokens` não é acessível via PostgREST por `anon`/`authenticated` (deny-all por ausência de GRANT/policy).
 
 **Por que uma suíte separada, e por que não passa pelo Prisma do backend**: o `PrismaService` conecta como a role `postgres` (via `DATABASE_URL`), que tem `BYPASSRLS` — é assim que o backend faz operações privilegiadas (signup, `DELETE /me`), mas por isso não serve para testar RLS. Em vez disso, a suíte autentica como um usuário real e bate direto no PostgREST do Supabase (`SUPABASE_URL/rest/v1/...`, via `@supabase/supabase-js`, headers `apikey: <anon key>` + `Authorization: Bearer <jwt do usuário>`) — é exatamente assim que o front (Supabase JS SDK) ou qualquer client real consultaria essas tabelas, e é o role `authenticated`/`anon` do Postgres, que respeita RLS.
 

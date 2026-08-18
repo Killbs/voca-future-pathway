@@ -1,0 +1,64 @@
+import { ReactNode } from 'react';
+import { ShieldAlert } from 'lucide-react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useAuth } from '@/hooks/useAuth';
+
+/**
+ * Wrapper reutilizável (análogo a `ProtectedRoute`) para features
+ * sensíveis — decisão de produto já tomada (docs/backlog.md, item P0
+ * "Gating de features para menor + consentimento do responsável"):
+ * simulador de carreira com IA e mentorias/comunidades (contato com adulto
+ * desconhecido) ficam bloqueados para usuário menor de idade sem
+ * consentimento do responsável confirmado. Cadastro, teste vocacional e
+ * relatório básico NÃO usam este wrapper.
+ *
+ * Bloqueia acesso direto pela URL, não só o menu — envolve a rota inteira
+ * (ver src/App.tsx: `/simulador`, `/dashboard/simulador`,
+ * `/dashboard/mentorias`), então digitar a URL direto também cai aqui.
+ *
+ * Deslogado NÃO é gating de menor — é o fluxo normal (rota pública, como
+ * `/simulador`, ou `ProtectedRoute` já teria redirecionado pra /login
+ * antes de este componente ser alcançado em rotas do dashboard).
+ */
+const RequiresGuardianConsent = ({ children }: { children: ReactNode }) => {
+  const { isAuthenticated, isLoading, user } = useAuth();
+
+  // Sessão ainda hidratando — evita mostrar o conteúdo sensível por um
+  // instante antes de sabermos se o usuário é menor sem consentimento
+  // (mesmo motivo do estado de loading em ProtectedRoute).
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen" role="status" aria-label="Carregando">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated || !user) {
+    return <>{children}</>;
+  }
+
+  if (user.isMinor && !user.guardianConsentAt) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-background p-4">
+        <Card className="w-full max-w-md text-center">
+          <CardHeader>
+            <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-amber-600 dark:bg-amber-950 dark:text-amber-400">
+              <ShieldAlert className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <CardTitle>Autorização do responsável necessária</CardTitle>
+            <CardDescription>Essa funcionalidade precisa da autorização do seu responsável.</CardDescription>
+          </CardHeader>
+          <CardContent className="text-sm text-muted-foreground">
+            Enviamos um link de confirmação para o e-mail do responsável informado no cadastro. Assim que
+            ele confirmar, esta área é liberada automaticamente — não é preciso fazer nada aqui.
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  return <>{children}</>;
+};
+
+export default RequiresGuardianConsent;

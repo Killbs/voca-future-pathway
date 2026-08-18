@@ -64,11 +64,27 @@ export interface SignupPayload {
   /** ISO (YYYY-MM-DD). */
   birthDate: string;
   acceptedTerms: boolean;
+  /** Obrigatório (o backend valida de verdade) quando birthDate indica menor de idade. */
+  guardianEmail?: string;
 }
 
 export interface SignupResponse {
   userId: string;
   email: string;
+  /**
+   * Só presente quando o titular do cadastro é menor de idade — ver
+   * AuthService.signup no backend. `confirmUrl`/`expiresAt` podem vir
+   * `null` se a emissão do token falhar (signup em si não é desfeito).
+   *
+   * FURO TEMPORÁRIO documentado (sem infra de e-mail real — ver
+   * docs/architecture.md): o link de confirmação do responsável vem aqui
+   * na resposta em vez de ser só enviado por e-mail.
+   */
+  guardianConsent?: {
+    required: true;
+    confirmUrl: string | null;
+    expiresAt: string | null;
+  };
 }
 
 export const api = {
@@ -118,5 +134,22 @@ export const api = {
       body: JSON.stringify({ resultTypeId, answers }),
     });
     return res.json();
+  },
+  /**
+   * Chamada pública (sem token) — quem confirma é o responsável clicando
+   * no link, não o titular da conta (que pode nem estar logado nesse
+   * navegador). Ver GuardianConsentController no backend.
+   */
+  confirmGuardianConsent: async (token: string): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/guardian-consent/confirm`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token }),
+    });
+
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      throw new ApiError(body.message ?? `Erro ${response.status}`, response.status);
+    }
   },
 };

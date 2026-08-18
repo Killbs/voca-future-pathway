@@ -152,6 +152,51 @@ describe('ProfilesService', () => {
       expect(result).toEqual({ id: 'user-1', name: 'Ana' });
     });
 
+    it('grava guardianEmail em sensitive_data quando informado (usuário menor)', async () => {
+      const tx = {
+        profile: { create: jest.fn().mockResolvedValue({ id: 'user-1', name: 'Bia' }) },
+        sensitiveData: { upsert: jest.fn().mockResolvedValue({ userId: 'user-1' }) },
+        consent: { createMany: jest.fn().mockResolvedValue({ count: 2 }) },
+      };
+      (prisma.$transaction as jest.Mock).mockImplementation((callback: (tx: unknown) => unknown) => callback(tx));
+
+      const birthDate = new Date('2015-01-01');
+      await service.createProfileWithConsents('user-1', {
+        name: 'Bia',
+        birthDate,
+        guardianEmail: 'responsavel@example.com',
+        consents: [{ consentType: 'terms_of_service', version: '1.0' }],
+      });
+
+      expect(tx.sensitiveData.upsert).toHaveBeenCalledWith({
+        where: { userId: 'user-1' },
+        create: { userId: 'user-1', birthDate, guardianEmail: 'responsavel@example.com' },
+        update: { birthDate, guardianEmail: 'responsavel@example.com' },
+      });
+    });
+
+    it('não escreve guardianEmail (fica undefined) quando não informado (usuário adulto)', async () => {
+      const tx = {
+        profile: { create: jest.fn().mockResolvedValue({ id: 'user-1', name: 'Ana' }) },
+        sensitiveData: { upsert: jest.fn().mockResolvedValue({ userId: 'user-1' }) },
+        consent: { createMany: jest.fn().mockResolvedValue({ count: 2 }) },
+      };
+      (prisma.$transaction as jest.Mock).mockImplementation((callback: (tx: unknown) => unknown) => callback(tx));
+
+      const birthDate = new Date('2000-01-01');
+      await service.createProfileWithConsents('user-1', {
+        name: 'Ana',
+        birthDate,
+        consents: [{ consentType: 'terms_of_service', version: '1.0' }],
+      });
+
+      expect(tx.sensitiveData.upsert).toHaveBeenCalledWith({
+        where: { userId: 'user-1' },
+        create: { userId: 'user-1', birthDate, guardianEmail: undefined },
+        update: { birthDate, guardianEmail: undefined },
+      });
+    });
+
     it('propaga o erro (e portanto reverte a transação) se qualquer escrita falhar', async () => {
       const tx = {
         profile: { create: jest.fn().mockResolvedValue({ id: 'user-1', name: 'Ana' }) },

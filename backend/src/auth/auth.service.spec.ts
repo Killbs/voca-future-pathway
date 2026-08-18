@@ -2,12 +2,14 @@ import { BadRequestException, InternalServerErrorException } from '@nestjs/commo
 import { AuthService } from './auth.service';
 import { SupabaseAdminService } from './supabase-admin.service';
 import { ProfilesService } from '../profiles/profiles.service';
+import { GuardianConsentService } from '../guardian-consent/guardian-consent.service';
 
 describe('AuthService.signup', () => {
   let supabaseAdmin: {
     client: { auth: { admin: { createUser: jest.Mock; deleteUser: jest.Mock } } };
   };
   let profiles: jest.Mocked<Pick<ProfilesService, 'createProfileWithConsents'>>;
+  let guardianConsent: jest.Mocked<Pick<GuardianConsentService, 'issueToken'>>;
   let service: AuthService;
 
   const validDto = {
@@ -18,6 +20,12 @@ describe('AuthService.signup', () => {
     acceptedTerms: true,
   };
 
+  const minorDto = {
+    ...validDto,
+    birthDate: '2015-01-01',
+    guardianEmail: 'responsavel@example.com',
+  };
+
   beforeEach(() => {
     supabaseAdmin = {
       client: { auth: { admin: { createUser: jest.fn(), deleteUser: jest.fn() } } },
@@ -25,9 +33,13 @@ describe('AuthService.signup', () => {
     profiles = {
       createProfileWithConsents: jest.fn(),
     };
+    guardianConsent = {
+      issueToken: jest.fn(),
+    };
     service = new AuthService(
       supabaseAdmin as unknown as SupabaseAdminService,
       profiles as unknown as ProfilesService,
+      guardianConsent as unknown as GuardianConsentService,
     );
   });
 
@@ -113,5 +125,75 @@ describe('AuthService.signup', () => {
     supabaseAdmin.client.auth.admin.deleteUser.mockResolvedValue({ error: { message: 'boom' } });
 
     await expect(service.signup(validDto)).rejects.toBeInstanceOf(InternalServerErrorException);
+  });
+
+  describe('menor de idade — guardianEmail e emissão do token de consentimento', () => {
+    it('grava guardianEmail dentro da mesma transação de createProfileWithConsents', async () => {
+      supabaseAdmin.client.auth.admin.createUser.mockResolvedValue({
+        data: { user: { id: 'user-1', email: 'a@a.com' } },
+        error: null,
+      });
+      profiles.createProfileWithConsents.mockResolvedValue({ id: 'user-1' } as any);
+      guardianConsent.issueToken.mockResolvedValue({ token: 'raw-token', expiresAt: new Date('2026-08-24') });
+
+      await service.signup(minorDto);
+
+      expect(profiles.createProfileWithConsents).toHaveBeenCalledWith(
+        'user-1',
+        expect.objectContaining({ guardianEmail: 'responsavel@example.com' }),
+      );
+    });
+
+    it('emite o token de consentimento do responsável e devolve confirmUrl/expiresAt na resposta', async () => {
+      supabaseAdmin.client.auth.admin.createUser.mockResolvedValue({
+        data: { user: { id: 'user-1', email: 'a@a.com' } },
+        error: null,
+      });
+      profiles.createProfileWithConsents.mockResolvedValue({ id: 'user-1' } as any);
+      guardianConsent.issueToken.mockResolvedValue({ token: 'raw-token', expiresAt: new Date('2026-08-24T00:00:00.000Z') });
+
+      const result = await service.signup(minorDto);
+
+      expect(guardianConsent.issueToken).toHaveBeenCalledWith('user-1');
+      expect(result).toEqual({
+        userId: 'user-1',
+        email: 'a@a.com',
+        guardianConsent: {
+          required: true,
+          confirmUrl: expect.stringContaining('token=raw-token'),
+          expiresAt: '2026-08-24T00:00:00.000Z',
+        },
+      });
+    });
+
+    it('não emite token nem inclui guardianConsent na resposta para usuário adulto', async () => {
+      supabaseAdmin.client.auth.admin.createUser.mockResolvedValue({
+        data: { user: { id: 'user-1', email: 'a@a.com' } },
+        error: null,
+      });
+      profiles.createProfileWithConsents.mockResolvedValue({ id: 'user-1' } as any);
+
+      const result = await service.signup(validDto);
+
+      expect(guardianConsent.issueToken).not.toHaveBeenCalled();
+      expect(result).toEqual({ userId: 'user-1', email: 'a@a.com' });
+    });
+
+    it('não falha o signup se a emissão do token falhar — profile/consents já commitados', async () => {
+      supabaseAdmin.client.auth.admin.createUser.mockResolvedValue({
+        data: { user: { id: 'user-1', email: 'a@a.com' } },
+        error: null,
+      });
+      profiles.createProfileWithConsents.mockResolvedValue({ id: 'user-1' } as any);
+      guardianConsent.issueToken.mockRejectedValue(new Error('db indisponível'));
+
+      const result = await service.signup(minorDto);
+
+      expect(result).toEqual({
+        userId: 'user-1',
+        email: 'a@a.com',
+        guardianConsent: { required: true, confirmUrl: null, expiresAt: null },
+      });
+    });
   });
 });

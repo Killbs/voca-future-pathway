@@ -32,3 +32,38 @@ describe('SignupDto — birthDate', () => {
     expect(await validateBirthDate('not-a-date')).toBeDefined();
   });
 });
+
+describe('SignupDto — guardianEmail (obrigatório só para menor de idade)', () => {
+  async function validateGuardianEmail(birthDate: string, guardianEmail?: string) {
+    const dto = plainToInstance(SignupDto, {
+      email: 'a@a.com',
+      password: 'senha1234',
+      name: 'Ana',
+      acceptedTerms: true,
+      birthDate,
+      ...(guardianEmail !== undefined ? { guardianEmail } : {}),
+    });
+    const errors = await validate(dto);
+    return errors.find((e) => e.property === 'guardianEmail');
+  }
+
+  it('rejeita (400) menor de idade sem guardianEmail', async () => {
+    expect(await validateGuardianEmail('2015-01-01')).toBeDefined();
+  });
+
+  it('rejeita menor de idade com guardianEmail em formato inválido', async () => {
+    expect(await validateGuardianEmail('2015-01-01', 'não-é-um-email')).toBeDefined();
+  });
+
+  it('aceita menor de idade com guardianEmail válido', async () => {
+    expect(await validateGuardianEmail('2015-01-01', 'responsavel@example.com')).toBeUndefined();
+  });
+
+  it('não exige guardianEmail para usuário adulto', async () => {
+    expect(await validateGuardianEmail('2000-01-01')).toBeUndefined();
+  });
+
+  it('aceita guardianEmail opcionalmente informado por um usuário adulto', async () => {
+    expect(await validateGuardianEmail('2000-01-01', 'alguem@example.com')).toBeUndefined();
+  });
+});

@@ -19,6 +19,8 @@ import ProfilePage from "./pages/dashboard/ProfilePage";
 import PathsPage from "./pages/dashboard/PathsPage";
 import { AuthProvider } from "./contexts/AuthContext";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
+import RequiresGuardianConsent from "./components/auth/RequiresGuardianConsent";
+import GuardianConsentPage from "./pages/GuardianConsentPage";
 import MentorshipPage from "./pages/dashboard/MentorshipPage";
 import OpportunitiesPage from "./pages/dashboard/OpportunitiesPage";
 import ReportsPage from "./pages/dashboard/ReportsPage";
@@ -46,12 +48,20 @@ const App = () => (
               <Route path="/login" element={<LoginPage />} />
               <Route path="/cadastro" element={<SignupPage />} />
               <Route path="/termos" element={<TermsPlaceholderPage />} />
+              <Route path="/consentimento-responsavel" element={<GuardianConsentPage />} />
               <Route path="/beneficios" element={<BenefitsPage />} />
               <Route path="/como-funciona" element={<HowItWorksPage />} />
               <Route path="/planos" element={<PricingPage />} />
               <Route path="/faq" element={<FAQPage />} />
               <Route path="/teste" element={<TestePage />} />
-              <Route path="/simulador" element={<CareerSimulatorPage />} />
+              <Route
+                path="/simulador"
+                element={
+                  <RequiresGuardianConsent>
+                    <CareerSimulatorPage />
+                  </RequiresGuardianConsent>
+                }
+              />
               <Route path="/proposito" element={<PurposePage />} />
               
               <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
@@ -59,11 +69,29 @@ const App = () => (
               <Route path="/dashboard/proposito" element={<ProtectedRoute><PurposeDiscoveryPage /></ProtectedRoute>} />
               <Route path="/dashboard/proposito/jornada" element={<ProtectedRoute><PurposeJourneyPage /></ProtectedRoute>} />
               <Route path="/dashboard/trilhas" element={<ProtectedRoute><PathsPage /></ProtectedRoute>} />
-              <Route path="/dashboard/mentorias" element={<ProtectedRoute><MentorshipPage /></ProtectedRoute>} />
+              <Route
+                path="/dashboard/mentorias"
+                element={
+                  <ProtectedRoute>
+                    <RequiresGuardianConsent>
+                      <MentorshipPage />
+                    </RequiresGuardianConsent>
+                  </ProtectedRoute>
+                }
+              />
               <Route path="/dashboard/vagas" element={<ProtectedRoute><OpportunitiesPage /></ProtectedRoute>} />
               <Route path="/dashboard/relatorios" element={<ProtectedRoute><ReportsPage /></ProtectedRoute>} />
               <Route path="/dashboard/configuracoes" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
-              <Route path="/dashboard/simulador" element={<ProtectedRoute><SimulatorPage /></ProtectedRoute>} />
+              <Route
+                path="/dashboard/simulador"
+                element={
+                  <ProtectedRoute>
+                    <RequiresGuardianConsent>
+                      <SimulatorPage />
+                    </RequiresGuardianConsent>
+                  </ProtectedRoute>
+                }
+              />
               <Route path="/dashboard/futuro" element={<ProtectedRoute><FutureVisionPage /></ProtectedRoute>} />
               
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
