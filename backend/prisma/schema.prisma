@@ -147,6 +147,13 @@ model TestResult {
   profile Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, completedAt])
+  /// Suporta a query real de "último resultado por tipo"
+  /// (`MeService.getLatestTestResult`, `WHERE user_id = ? AND test_type = ?
+  /// ORDER BY completed_at DESC`) — sem este índice composto, essa query
+  /// (que passou a ser o caminho comum depois que test_results ganhou mais
+  /// de um testType) cairia num full scan filtrado por user_id só depois
+  /// ordenado, em vez de usar o índice direto.
+  @@index([userId, testType, completedAt])
   @@map("test_results")
 }
 

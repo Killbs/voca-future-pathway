@@ -60,10 +60,23 @@ export class MeService {
   }
 
   /**
-   * Resultado "atual" do usuário = tentativa mais recente por `completedAt`
-   * (ver racional de histórico vs. upsert no schema.prisma). `null` quando o
-   * usuário ainda não fez o teste — o front usa isso para mostrar o estado
-   * "Faça o teste".
+   * Resultado "atual" do usuário = tentativa mais recente **daquele
+   * `testType`** por `completedAt` (ver racional de histórico vs. upsert no
+   * schema.prisma). `null` quando o usuário ainda não fez aquele teste — o
+   * front usa isso para mostrar o estado "Faça o teste".
+   *
+   * `testType` default `"enneagram"` — é isso que alimenta `GET /me` e
+   * `GET /me/test-result` sem query param, ou seja, é o que
+   * `AuthContext.tsx`/`ReportsPage.tsx`/`DashboardPage.tsx` etc. consomem
+   * hoje. Filtrar por `testType` aqui é obrigatório, não cosmético: sem
+   * isso, um usuário que já fez o Eneagrama e depois faz o RIASEC (2ª etapa
+   * opcional, decisão de produto — RIASEC é sempre *depois* do Eneagrama)
+   * faria `findFirst` (sem filtro) devolver a linha RIASEC mais recente —
+   * `resultTypeId: null` — e todo consumidor de Eneagrama regrediria pro
+   * estado "faça o teste" mesmo já tendo um resultado válido. Bug real
+   * encontrado em revisão (2026-08-18), coberto pelo teste
+   * "não perde o resultado de Eneagrama quando existe um RIASEC mais
+   * recente do mesmo usuário" em me.service.spec.ts.
    *
    * Formato de retorno: `resultTypeId`/`answers`/`completedAt` continuam
    * exatamente como antes (mesmo shape que o front já consome hoje,
@@ -72,9 +85,9 @@ export class MeService {
    * (nunca substituindo os antigos), para não quebrar consumidores
    * existentes de Eneagrama v1.
    */
-  async getLatestTestResult(userId: string) {
+  async getLatestTestResult(userId: string, testType: string = 'enneagram') {
     const latest = await this.prisma.testResult.findFirst({
-      where: { userId },
+      where: { userId, testType },
       orderBy: { completedAt: 'desc' },
     });
 
@@ -100,24 +113,14 @@ export class MeService {
 
     const testType = dto.testType ?? 'enneagram';
     const algorithmVersion = dto.algorithmVersion ?? 'v1';
-
-    // `dto.resultPayload` chega como instância de classe (class-transformer,
-    // ver CreateTestResultDto/RiasecResultPayloadDto) — Prisma exige um
-    // valor JSON "puro" (com index signature de string), não uma instância;
-    // o round-trip por JSON garante um objeto plano equivalente.
-    const resultPayload: Prisma.InputJsonValue | undefined = dto.resultPayload
-      ? (JSON.parse(JSON.stringify(dto.resultPayload)) as Prisma.InputJsonValue)
-      : undefined;
+    const { resultTypeId, answers, resultPayload } = this.computePersistedTestFields(
+      testType,
+      algorithmVersion,
+      dto,
+    );
 
     const created = await this.prisma.testResult.create({
-      data: {
-        userId,
-        testType,
-        algorithmVersion,
-        resultTypeId: dto.resultTypeId ?? null,
-        answers: dto.answers ?? [],
-        resultPayload,
-      },
+      data: { userId, testType, algorithmVersion, resultTypeId, answers, resultPayload },
     });
 
     this.logger.log(
@@ -131,6 +134,67 @@ export class MeService {
     );
 
     return this.toTestResultResponse(created);
+  }
+
+  /**
+   * `CreateTestResultDto` só valida o *shape* do que veio no body — o
+   * `ValidationPipe` global usa `whitelist: true` **sem**
+   * `forbidNonWhitelisted`, então um campo que tem decorator na DTO (mesmo
+   * que `@ValidateIf` o desligue para o `testType` enviado, ex.
+   * `resultTypeId`/`answers` num body `testType: "riasec"`) sobrevive ao
+   * whitelist — ele só remove chaves que não têm decorator nenhum. Sem esta
+   * função, esses campos "sobreviventes" eram gravados como vieram no body
+   * (bug real: `{ testType: 'riasec', resultTypeId: 999, answers: [42, -7] }`
+   * gravava `result_type_id = 999`, fora do range 1-9 de Eneagrama).
+   *
+   * Aqui é onde a persistência de fato decide "o que este testType usa":
+   *   - `enneagram`: `resultTypeId`/`answers` vêm do body como enviados
+   *     (já validados pela DTO); `resultPayload` só é persistido para
+   *     `algorithmVersion !== "v1"` (hoje, "v2") — a v1 nunca usou esse
+   *     campo, então qualquer `resultPayload` enviado com `testType:
+   *     "enneagram"`+`algorithmVersion: "v1"` (que a DTO não valida, já que
+   *     não há decorator de shape para esse caso) é descartado aqui, nunca
+   *     persistido.
+   *   - `riasec`: `resultTypeId`/`answers` são sempre forçados para
+   *     `null`/`[]`, **independente do que veio no body** — RIASEC não usa
+   *     essas colunas; `resultPayload` (já validado como obrigatório pela
+   *     DTO) é o que é persistido.
+   *   - qualquer outro valor (não deveria chegar aqui — `CreateTestResultDto
+   *     .testType` já rejeita via `@IsIn` — mas defensivo): não persiste
+   *     nenhum campo específico de teste.
+   */
+  private computePersistedTestFields(
+    testType: string,
+    algorithmVersion: string,
+    dto: CreateTestResultDto,
+  ): { resultTypeId: number | null; answers: number[]; resultPayload: Prisma.InputJsonValue | undefined } {
+    if (testType === 'enneagram') {
+      return {
+        resultTypeId: dto.resultTypeId ?? null,
+        answers: dto.answers ?? [],
+        resultPayload: algorithmVersion !== 'v1' ? this.toJsonValue(dto.resultPayload) : undefined,
+      };
+    }
+
+    if (testType === 'riasec') {
+      return {
+        resultTypeId: null,
+        answers: [],
+        resultPayload: this.toJsonValue(dto.resultPayload),
+      };
+    }
+
+    return { resultTypeId: null, answers: [], resultPayload: undefined };
+  }
+
+  /**
+   * `dto.resultPayload` chega como instância de classe (class-transformer,
+   * ver CreateTestResultDto/RiasecResultPayloadDto) — Prisma exige um valor
+   * JSON "puro" (com index signature de string), não uma instância; o
+   * round-trip por JSON garante um objeto plano equivalente.
+   */
+  private toJsonValue(value: unknown): Prisma.InputJsonValue | undefined {
+    return value != null ? (JSON.parse(JSON.stringify(value)) as Prisma.InputJsonValue) : undefined;
   }
 
   private toTestResultResponse(row: {
