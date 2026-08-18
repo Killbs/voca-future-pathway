@@ -1,4 +1,14 @@
 
+/**
+ * Bloco 1 do Eneagrama endurecido (v2) — 12 perguntas de escolha forçada.
+ * Ver docs/eneagrama-teste-completo.md, seção 3: os 9 tipos são organizados
+ * como uma grade 3×3 e as 12 perguntas correspondem às 12 "linhas" de um
+ * plano afim de ordem 3 (mesma estrutura combinatória do jogo SET) — cada
+ * par de tipos compete exatamente uma vez em todo o teste, e cada tipo
+ * aparece em exatamente 4 perguntas. Texto exato do documento — não
+ * parafrasear.
+ */
+
 export interface Question {
   id: number;
   text: string;
@@ -38,56 +48,83 @@ export const enneagramQuestions: Question[] = [
   },
   {
     id: 4,
-    text: "O que mais te frustra no trabalho?",
+    text: "O que te motiva a fazer um trabalho bem-feito?",
     options: [
-      { text: "Trabalho malfeito ou falta de atenção aos detalhes.", typeId: 1 },
-      { text: "Sentir que meus esforços não são apreciados ou que sou descartável.", typeId: 2 },
-      { text: "Falhar em um projeto importante ou ter minha imagem prejudicada.", typeId: 3 },
+      { text: "Fazer certo, sem erros, seguindo o padrão correto.", typeId: 1 },
+      { text: "Que o resultado seja uma expressão autêntica e única minha.", typeId: 4 },
+      { text: "A emoção de experimentar algo novo enquanto faço.", typeId: 7 },
     ],
   },
   {
     id: 5,
-    text: "Qual é sua maior fonte de satisfação profissional?",
+    text: "Como você reage quando alguém pede sua ajuda no meio de uma tarefa importante?",
     options: [
-      { text: "Criar algo que seja uma autêntica expressão de quem eu sou.", typeId: 4 },
-      { text: "Dominar um campo de conhecimento e ser visto como um especialista.", typeId: 5 },
-      { text: "Fazer parte de uma equipe leal e confiável.", typeId: 6 },
+      { text: "Largo o que eu faço pra ajudar — é importante me sentir útil.", typeId: 2 },
+      { text: "Ajudo se for rápido, mas preciso proteger meu tempo de foco.", typeId: 5 },
+      { text: "Ajudo se fizer sentido, mas quero manter o controle da situação.", typeId: 8 },
     ],
   },
   {
     id: 6,
-    text: "Ao iniciar um novo projeto, qual sua primeira reação?",
+    text: "O que faz você se sentir seguro(a) no trabalho?",
     options: [
-      { text: "Ficar animado com as novas possibilidades e ideias que surgem.", typeId: 7 },
-      { text: "Tomar a liderança e definir a direção que devemos seguir.", typeId: 8 },
-      { text: "Ouvir todas as opiniões para construir um consenso antes de agir.", typeId: 9 },
+      { text: "Saber que estou entregando resultados visíveis e reconhecidos.", typeId: 3 },
+      { text: "Ter um time e uma liderança em quem eu possa confiar.", typeId: 6 },
+      { text: "Um ambiente estável, sem tensão ou conflito constante.", typeId: 9 },
     ],
   },
   {
     id: 7,
-    text: "Como você prefere resolver um problema?",
+    text: "Diante de uma regra ou processo que parece falho, o que você faz?",
     options: [
-      { text: "Analisando-o logicamente para encontrar a solução mais justa e correta.", typeId: 1 },
-      { text: "Conversando com as pessoas envolvidas para entender suas necessidades.", typeId: 2 },
-      { text: "Focando na solução mais eficiente para atingir o resultado desejado rapidamente.", typeId: 3 },
+      { text: "Aponto o erro e busco corrigir, mesmo que gere atrito.", typeId: 1 },
+      { text: "Analiso a fundo antes de dizer qualquer coisa — quero entender por completo.", typeId: 5 },
+      { text: "Tento entender os dois lados antes de sugerir qualquer mudança, sem gerar conflito.", typeId: 9 },
     ],
   },
   {
     id: 8,
-    text: "O que te deixa mais desconfortável?",
+    text: "O que te deixaria mais confortável ao entrar num time novo?",
     options: [
-      { text: "Ter que seguir padrões e ser visto como alguém comum.", typeId: 4 },
-      { text: "Sentir-me sobrecarregado por demandas sociais que me tiram do meu foco.", typeId: 5 },
-      { text: "Incerteza e não ter um plano claro a seguir.", typeId: 6 },
+      { text: "Sentir que as pessoas gostam de mim e que sou útil pra elas.", typeId: 2 },
+      { text: "Entender rápido as regras e expectativas do grupo, pra saber onde eu me encaixo.", typeId: 6 },
+      { text: "Explorar livremente, sem muitas regras travando minhas ideias.", typeId: 7 },
     ],
   },
   {
     id: 9,
-    text: "Qual seu maior objetivo de carreira?",
+    text: "O que mais te incomoda em um ambiente de trabalho?",
     options: [
-      { text: "Ter liberdade e flexibilidade para buscar sempre novas e excitantes aventuras.", typeId: 7 },
-      { text: "Construir algo grandioso e deixar um legado de impacto.", typeId: 8 },
-      { text: "Ter um trabalho estável e harmonioso, que me traga paz de espírito.", typeId: 9 },
+      { text: "Ser visto como alguém que não entrega resultado.", typeId: 3 },
+      { text: "Ser tratado como só mais um, sem reconhecerem o que me torna único.", typeId: 4 },
+      { text: "Não ter controle sobre as decisões que afetam meu trabalho.", typeId: 8 },
+    ],
+  },
+  {
+    id: 10,
+    text: "Como você toma decisões importantes?",
+    options: [
+      { text: "Sigo princípios claros do que é certo, mesmo sob pressão.", typeId: 1 },
+      { text: "Busco conselho de pessoas de confiança antes de decidir.", typeId: 6 },
+      { text: "Decido rápido e assumo a responsabilidade sozinho(a).", typeId: 8 },
+    ],
+  },
+  {
+    id: 11,
+    text: "O que te faz sentir que um dia de trabalho valeu a pena?",
+    options: [
+      { text: "Ter feito diferença real na vida de alguém.", typeId: 2 },
+      { text: "Ter criado ou expressado algo genuinamente meu.", typeId: 4 },
+      { text: "Ter passado o dia sem grandes conflitos, em harmonia com todos.", typeId: 9 },
+    ],
+  },
+  {
+    id: 12,
+    text: "Qual destas ideias de carreira soa mais empolgante pra você?",
+    options: [
+      { text: "Uma em que meu sucesso seja visível e reconhecido rapidamente.", typeId: 3 },
+      { text: "Uma em que eu possa me tornar especialista profundo em um tema.", typeId: 5 },
+      { text: "Uma que me dê liberdade pra experimentar coisas diferentes o tempo todo.", typeId: 7 },
     ],
   },
 ];
