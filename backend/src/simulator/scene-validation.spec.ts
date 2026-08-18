@@ -33,6 +33,11 @@ describe('parseSceneToolInput', () => {
     expect(parseSceneToolInput({ ...validOngoing, sceneStatus: 'in_progress' })).toBeNull();
   });
 
+  it('aceita sceneStatus embrulhado em aspas literais (artefato real do Sonnet em ~10% das cenas)', () => {
+    expect(parseSceneToolInput({ ...validOngoing, sceneStatus: '"ongoing"' })).toEqual(validOngoing);
+    expect(parseSceneToolInput({ ...validOngoing, sceneStatus: ' "ongoing" ' })).toEqual(validOngoing);
+  });
+
   it('rejeita "ongoing" com menos de 2 choices', () => {
     expect(parseSceneToolInput({ ...validOngoing, choices: [{ id: 'a', label: 'Só uma' }] })).toBeNull();
   });

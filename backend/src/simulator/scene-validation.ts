@@ -29,16 +29,32 @@ function isValidChoice(value: unknown): value is SceneChoice {
  * cai no mesmo caminho de fallback seguro usado quando o classificador de
  * segurança marca a cena como insegura.
  */
+/**
+ * Em ~10% das cenas reais o Sonnet devolveu `sceneStatus` embrulhado em
+ * aspas literais (ex: `"\"ongoing\""` em vez de `"ongoing"`) — um artefato
+ * de serialização do próprio modelo, não um valor semanticamente diferente.
+ * Sem normalizar, uma cena boa (narrativa e opções corretas) era descartada
+ * e trocada pelo fallback genérico só por causa desse valor — desperdício
+ * de conteúdo pago e degradação real do produto, mesmo com a falha sendo
+ * segura (fail-closed). Só `sceneStatus` é normalizado; `narrative`/`choices`
+ * são conteúdo visível ao usuário e não devem ser mutados silenciosamente.
+ */
+function normalizeSceneStatus(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  return value.trim().replace(/^"+|"+$/g, '');
+}
+
 export function parseSceneToolInput(input: unknown): Scene | null {
   if (typeof input !== 'object' || input === null) return null;
 
   const candidate = input as Record<string, unknown>;
+  const sceneStatusRaw = normalizeSceneStatus(candidate.sceneStatus);
 
   if (!isNonEmptyString(candidate.narrative)) return null;
-  if (candidate.sceneStatus !== 'ongoing' && candidate.sceneStatus !== 'final') return null;
+  if (sceneStatusRaw !== 'ongoing' && sceneStatusRaw !== 'final') return null;
   if (!Array.isArray(candidate.choices) || !candidate.choices.every(isValidChoice)) return null;
 
-  const sceneStatus = candidate.sceneStatus;
+  const sceneStatus = sceneStatusRaw;
   const choices = candidate.choices as SceneChoice[];
 
   // "ongoing" sem pelo menos 2 opções reais deixaria o usuário sem como
