@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Inject,
   Injectable,
   InternalServerErrorException,
@@ -25,6 +26,7 @@ import {
   PRESENT_SCENE_TOOL,
   SONNET_MODEL,
 } from './prompts';
+import { DEFAULT_SIMULATOR_MAX_SESSIONS_PER_DAY } from '../common/rate-limit.constants';
 
 interface AssistantContent {
   narrative: string;
@@ -84,6 +86,15 @@ export class SimulatorService {
    */
   async startSession(userId: string, professionKey: string): Promise<SessionSceneResponse> {
     const story = this.resolveStory(professionKey);
+
+    // Teto de sessões NOVAS por usuário/dia — regra de negócio persistida,
+    // não throttler (o rate limit de req/min já é aplicado antes disso, no
+    // guard da rota — ver SimulatorController/SimulatorUserThrottlerGuard).
+    // Guard-clause simples, mesmo padrão de resolveStory/getOwnedSession
+    // nesta classe: não é reaproveitável fora desta ação de negócio, então
+    // não vira um Guard do Nest. `GET /simulator/sessions/:id` continua
+    // liberado mesmo depois do teto — só criar sessão NOVA é bloqueado.
+    await this.assertUnderDailySessionCap(userId);
 
     // Reconciliação preguiçosa, mesmo padrão de MeService/AuthContext: a FK
     // simulation_sessions -> profiles não pode falhar se por algum motivo o
@@ -199,6 +210,53 @@ export class SimulatorService {
         createdAt: message.createdAt,
       })),
     };
+  }
+
+  /**
+   * `SIMULATOR_MAX_SESSIONS_PER_DAY` (default 10 se a env var não estiver
+   * setada/for inválida — ver `.env.example`) sessões NOVAS por usuário,
+   * por dia UTC. Conta a partir da meia-noite UTC do dia corrente
+   * (`SimulationSession.startedAt`, que já tem índice `(user_id,
+   * started_at)` — ver prisma/schema.prisma) até agora; não é uma janela
+   * deslizante de 24h, é o dia calendário UTC, reiniciando à meia-noite UTC.
+   * `GET /simulator/sessions/:id` nunca passa por aqui — sessão já existente
+   * continua acessível mesmo depois do teto batido, só criar sessão nova é
+   * que é bloqueado.
+   */
+  private async assertUnderDailySessionCap(userId: string): Promise<void> {
+    const maxPerDay = this.getMaxSessionsPerDay();
+    const startOfTodayUtc = this.startOfUtcDay(new Date());
+
+    const sessionsToday = await this.prisma.simulationSession.count({
+      where: { userId, startedAt: { gte: startOfTodayUtc } },
+    });
+
+    if (sessionsToday >= maxPerDay) {
+      this.logger.warn(
+        JSON.stringify({ event: 'simulation_daily_session_cap_reached', userId, maxPerDay, sessionsToday }),
+      );
+      throw new ForbiddenException(
+        `Você atingiu o limite diário de sessões do simulador (${maxPerDay} por dia). ` +
+          'Volte amanhã ou continue uma sessão já em andamento (GET /simulator/sessions/:id).',
+      );
+    }
+  }
+
+  /**
+   * Lido diretamente de `process.env` (mesmo padrão de
+   * `AuthService`/`FRONTEND_BASE_URL`, não injeção de `ConfigService`) —
+   * qualquer valor ausente/não numérico/≤0 cai no default documentado em
+   * `.env.example`, em vez de desabilitar o teto silenciosamente (`NaN`/`0`
+   * feito limite literal travaria ou liberaria tudo, dependendo do sinal).
+   */
+  private getMaxSessionsPerDay(): number {
+    const raw = process.env.SIMULATOR_MAX_SESSIONS_PER_DAY;
+    const parsed = raw ? Number(raw) : NaN;
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_SIMULATOR_MAX_SESSIONS_PER_DAY;
+  }
+
+  private startOfUtcDay(now: Date): Date {
+    return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   }
 
   private async getOwnedSession(userId: string, sessionId: string) {
