@@ -1,9 +1,10 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import type Anthropic from '@anthropic-ai/sdk';
 import { SimulatorService } from './simulator.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { ProfilesService } from '../profiles/profiles.service';
 import { MAX_TURNS, SONNET_MODEL, HAIKU_MODEL } from './prompts';
+import { PROFESSION_STORIES } from './story-beats';
 
 // SimulatorService recebe o client da Anthropic mockado/stubado no
 // construtor (mesmo padrão de PrismaService/ProfilesService mockados nos
@@ -70,7 +71,7 @@ describe('SimulatorService', () => {
       mockHaikuOnce(true);
       prisma.simulationMessage.create.mockResolvedValue({});
 
-      const result = await service.startSession('user-1');
+      const result = await service.startSession('user-1', 'dev_software');
 
       expect(profiles.ensureProfile).toHaveBeenCalledWith('user-1', { name: 'Usuário' });
       expect(prisma.simulationSession.create).toHaveBeenCalledWith({
@@ -88,7 +89,7 @@ describe('SimulatorService', () => {
       mockHaikuOnce(false, 'fora do tema');
       prisma.simulationMessage.create.mockResolvedValue({});
 
-      const result = await service.startSession('user-1');
+      const result = await service.startSession('user-1', 'dev_software');
 
       expect(result.scene.narrative).not.toBe('conteúdo problemático');
       expect(result.scene.sceneStatus).toBe('ongoing');
@@ -104,11 +105,58 @@ describe('SimulatorService', () => {
       });
       prisma.simulationMessage.create.mockResolvedValue({});
 
-      const result = await service.startSession('user-1');
+      const result = await service.startSession('user-1', 'dev_software');
 
       // Fallback do turno 1 é "ongoing" (ver prompts.buildFallbackScene).
       expect(result.status).toBe('ongoing');
       expect(result.scene.choices.length).toBeGreaterThan(0);
+    });
+  });
+
+  describe('startSession — generalização pra 5 profissões', () => {
+    it.each(Object.keys(PROFESSION_STORIES))(
+      'persiste o professionKey certo e usa a professionName certa no prompt de abertura pra "%s"',
+      async (professionKey) => {
+        const story = PROFESSION_STORIES[professionKey];
+        prisma.simulationSession.create.mockResolvedValue({ id: 'session-1', userId: 'user-1' });
+        mockSonnetOnce(okScene());
+        mockHaikuOnce(true);
+        prisma.simulationMessage.create.mockResolvedValue({});
+
+        await service.startSession('user-1', professionKey);
+
+        expect(prisma.simulationSession.create).toHaveBeenCalledWith({
+          data: { userId: 'user-1', professionKey, status: 'ongoing' },
+        });
+
+        const [sonnetCall] = anthropic.messages.create.mock.calls;
+        const [sonnetParams] = sonnetCall as [{ system: string; messages: { content: string }[] }];
+        expect(sonnetParams.system).toContain(story.professionName);
+        expect(sonnetParams.messages[0].content).toContain(story.professionName);
+      },
+    );
+
+    it('nunca vaza situação/tensão de outra profissão no system prompt — só a da professionKey escolhida', async () => {
+      prisma.simulationSession.create.mockResolvedValue({ id: 'session-1', userId: 'user-1' });
+      mockSonnetOnce(okScene());
+      mockHaikuOnce(true);
+      prisma.simulationMessage.create.mockResolvedValue({});
+
+      await service.startSession('user-1', 'hr_manager');
+
+      const [sonnetCall] = anthropic.messages.create.mock.calls;
+      const [sonnetParams] = sonnetCall as [{ system: string }];
+      expect(sonnetParams.system).toContain(PROFESSION_STORIES.hr_manager.beats[0].situacao);
+      expect(sonnetParams.system).not.toContain(PROFESSION_STORIES.dev_software.beats[0].situacao);
+      expect(sonnetParams.system).not.toContain(PROFESSION_STORIES.product_manager.beats[0].situacao);
+    });
+
+    it('rejeita (defensivamente, 500) professionKey desconhecido sem chamar a Anthropic — nunca confia cegamente no valor', async () => {
+      await expect(service.startSession('user-1', 'profissao_inexistente')).rejects.toBeInstanceOf(
+        InternalServerErrorException,
+      );
+      expect(anthropic.messages.create).not.toHaveBeenCalled();
+      expect(prisma.simulationSession.create).not.toHaveBeenCalled();
     });
   });
 
@@ -132,7 +180,7 @@ describe('SimulatorService', () => {
       });
       prisma.simulationMessage.create.mockResolvedValue({});
 
-      await service.startSession('user-1');
+      await service.startSession('user-1', 'dev_software');
 
       expect(typeof haikuContent).toBe('string');
       expect(haikuContent as string).toContain('Narrativa benigna sobre a sprint.');
@@ -153,7 +201,7 @@ describe('SimulatorService', () => {
       mockHaikuOnce(false, 'uma das opções descreve agressão física');
       prisma.simulationMessage.create.mockResolvedValue({});
 
-      const result = await service.startSession('user-1');
+      const result = await service.startSession('user-1', 'dev_software');
 
       expect(result.scene.choices.some((choice) => choice.label.includes('Agredir'))).toBe(false);
       const [persistedCall] = prisma.simulationMessage.create.mock.calls;
@@ -170,7 +218,7 @@ describe('SimulatorService', () => {
       });
       prisma.simulationMessage.create.mockResolvedValue({});
 
-      const result = await service.startSession('user-1');
+      const result = await service.startSession('user-1', 'dev_software');
 
       expect(result.status).toBe('ongoing');
       expect(Array.isArray(result.scene.choices)).toBe(true);
@@ -187,7 +235,7 @@ describe('SimulatorService', () => {
       );
       prisma.simulationMessage.create.mockResolvedValue({});
 
-      const result = await service.startSession('user-1');
+      const result = await service.startSession('user-1', 'dev_software');
 
       expect(result.status).toBe('ongoing');
       expect(anthropic.messages.create).toHaveBeenCalledTimes(1);
@@ -201,7 +249,7 @@ describe('SimulatorService', () => {
       });
       prisma.simulationMessage.create.mockResolvedValue({});
 
-      const result = await service.startSession('user-1');
+      const result = await service.startSession('user-1', 'dev_software');
 
       expect(result.status).toBe('ongoing');
       expect(anthropic.messages.create).toHaveBeenCalledTimes(1);
@@ -212,7 +260,7 @@ describe('SimulatorService', () => {
       anthropic.messages.create.mockImplementationOnce(async () => ({ content: [{ type: 'text', text: 'oops, texto livre' }] }));
       prisma.simulationMessage.create.mockResolvedValue({});
 
-      const result = await service.startSession('user-1');
+      const result = await service.startSession('user-1', 'dev_software');
 
       expect(result.status).toBe('ongoing');
     });
@@ -225,13 +273,18 @@ describe('SimulatorService', () => {
       );
       prisma.simulationMessage.create.mockResolvedValueOnce({});
 
-      const startResult = await service.startSession('user-1');
+      const startResult = await service.startSession('user-1', 'dev_software');
       expect(Array.isArray(startResult.scene.choices)).toBe(true);
       const fallbackChoiceId = startResult.scene.choices[0].id;
 
       // Turno 2: usuário escolhe uma opção do fallback — precisa funcionar
       // normalmente, sem TypeError (`choices.find is not a function`) nem 500.
-      prisma.simulationSession.findUnique.mockResolvedValue({ id: 'session-1', userId: 'user-1', status: 'ongoing' });
+      prisma.simulationSession.findUnique.mockResolvedValue({
+        id: 'session-1',
+        userId: 'user-1',
+        status: 'ongoing',
+        professionKey: 'dev_software',
+      });
       prisma.simulationMessage.findMany.mockResolvedValue([
         { id: 'm1', role: 'assistant', content: startResult.scene, turnNumber: 1, createdAt: new Date() },
       ]);
@@ -264,7 +317,12 @@ describe('SimulatorService', () => {
 
     it('rejeita choiceId que não corresponde a nenhuma opção da última cena', async () => {
       const scene = okScene();
-      prisma.simulationSession.findUnique.mockResolvedValue({ id: 'session-1', userId: 'user-1', status: 'ongoing' });
+      prisma.simulationSession.findUnique.mockResolvedValue({
+        id: 'session-1',
+        userId: 'user-1',
+        status: 'ongoing',
+        professionKey: 'dev_software',
+      });
       prisma.simulationMessage.findMany.mockResolvedValue([lastAssistantRow(scene)]);
 
       await expect(service.submitChoice('user-1', 'session-1', 'nao-existe')).rejects.toBeInstanceOf(BadRequestException);
@@ -272,14 +330,24 @@ describe('SimulatorService', () => {
     });
 
     it('rejeita submeter escolha numa sessão já encerrada', async () => {
-      prisma.simulationSession.findUnique.mockResolvedValue({ id: 'session-1', userId: 'user-1', status: 'final' });
+      prisma.simulationSession.findUnique.mockResolvedValue({
+        id: 'session-1',
+        userId: 'user-1',
+        status: 'final',
+        professionKey: 'dev_software',
+      });
 
       await expect(service.submitChoice('user-1', 'session-1', 'a')).rejects.toBeInstanceOf(BadRequestException);
     });
 
     it('persiste a escolha do usuário e gera a próxima cena com turnNumber incrementado', async () => {
       const scene = okScene();
-      prisma.simulationSession.findUnique.mockResolvedValue({ id: 'session-1', userId: 'user-1', status: 'ongoing' });
+      prisma.simulationSession.findUnique.mockResolvedValue({
+        id: 'session-1',
+        userId: 'user-1',
+        status: 'ongoing',
+        professionKey: 'dev_software',
+      });
       prisma.simulationMessage.findMany.mockResolvedValue([lastAssistantRow(scene, 1)]);
       prisma.simulationMessage.create.mockResolvedValueOnce({
         id: 'msg-2',
@@ -307,7 +375,12 @@ describe('SimulatorService', () => {
 
     it('força sceneStatus "final" no turno MAX_TURNS mesmo se o modelo devolver "ongoing", e encerra a sessão', async () => {
       const scene = okScene();
-      prisma.simulationSession.findUnique.mockResolvedValue({ id: 'session-1', userId: 'user-1', status: 'ongoing' });
+      prisma.simulationSession.findUnique.mockResolvedValue({
+        id: 'session-1',
+        userId: 'user-1',
+        status: 'ongoing',
+        professionKey: 'dev_software',
+      });
       prisma.simulationMessage.findMany.mockResolvedValue([lastAssistantRow(scene, MAX_TURNS - 1)]);
       prisma.simulationMessage.create.mockResolvedValueOnce({
         id: 'msg-x',
@@ -332,6 +405,53 @@ describe('SimulatorService', () => {
         where: { id: 'session-1' },
         data: { status: 'final', endedAt: expect.any(Date) },
       });
+    });
+
+    it('continua usando a profissão certa (ex.: product_manager) em turnos seguintes, mesmo sem o client reenviar professionKey', async () => {
+      const scene = okScene();
+      prisma.simulationSession.findUnique.mockResolvedValue({
+        id: 'session-1',
+        userId: 'user-1',
+        status: 'ongoing',
+        professionKey: 'product_manager',
+      });
+      prisma.simulationMessage.findMany.mockResolvedValue([lastAssistantRow(scene, 1)]);
+      prisma.simulationMessage.create.mockResolvedValueOnce({
+        id: 'msg-2',
+        sessionId: 'session-1',
+        role: 'user',
+        content: { choiceId: 'a', label: 'Revisar o board da sprint' },
+        turnNumber: 1,
+        createdAt: new Date(),
+      });
+      mockSonnetOnce(okScene({ narrative: 'Novo dia de Gerente de Produto.' }));
+      mockHaikuOnce(true);
+      prisma.simulationMessage.create.mockResolvedValueOnce({});
+
+      // submitChoice não recebe professionKey — só id da sessão + choiceId
+      // (assinatura inalterada, ver `SimulatorService.submitChoice`).
+      await service.submitChoice('user-1', 'session-1', 'a');
+
+      const sonnetCall = anthropic.messages.create.mock.calls.find(
+        (call) => (call[0] as { model: string }).model === SONNET_MODEL,
+      );
+      const [sonnetParams] = sonnetCall as [{ system: string }];
+      expect(sonnetParams.system).toContain(PROFESSION_STORIES.product_manager.professionName);
+      expect(sonnetParams.system).not.toContain(PROFESSION_STORIES.dev_software.professionName);
+    });
+
+    it('rejeita (defensivamente, 500) se a sessão persistida tiver um professionKey que não existe mais em PROFESSION_STORIES', async () => {
+      prisma.simulationSession.findUnique.mockResolvedValue({
+        id: 'session-1',
+        userId: 'user-1',
+        status: 'ongoing',
+        professionKey: 'profissao_removida',
+      });
+
+      await expect(service.submitChoice('user-1', 'session-1', 'a')).rejects.toBeInstanceOf(
+        InternalServerErrorException,
+      );
+      expect(anthropic.messages.create).not.toHaveBeenCalled();
     });
   });
 

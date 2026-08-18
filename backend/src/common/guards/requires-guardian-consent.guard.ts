@@ -29,7 +29,7 @@ interface MinorFlagRow {
  * backend (só mock no front — ver `src/pages/dashboard/MentorshipPage.tsx`).
  * O bloqueio no front (`src/components/auth/RequiresGuardianConsent.tsx`,
  * rotas `/simulador`, `/dashboard/simulador`,
- * `/dashboard/simulador/dev-software/:sessionId?`, `/dashboard/mentorias`)
+ * `/dashboard/simulador/:professionKey/:sessionId?`, `/dashboard/mentorias`)
  * continua valendo em paralelo — defesa em profundidade, não substitui
  * este guard no backend.
  */

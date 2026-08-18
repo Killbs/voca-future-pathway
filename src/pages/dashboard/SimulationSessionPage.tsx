@@ -1,27 +1,42 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
-import { AlertTriangle, Code, Loader2, PartyPopper } from 'lucide-react';
+import { AlertTriangle, Loader2, PartyPopper } from 'lucide-react';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { api, ApiError, SceneDto } from '@/lib/api';
 import { useTypewriter } from '@/hooks/useTypewriter';
+import { professionsData } from '@/components/sections/simulator/ProfessionCards';
 
 /**
- * Simulador de Carreira (IA) — única profissão coberta neste corte é "Dev
- * de Software" (docs/backlog.md), sempre iniciada no backend
- * (`POST /simulator/sessions`, sem nome de profissão no body — fixado no
- * servidor). Rota atrás de `ProtectedRoute` + `RequiresGuardianConsent`
- * (ver src/App.tsx), então esta página nunca é alcançada por usuário
- * deslogado ou menor sem consentimento do responsável confirmado.
+ * Simulador de Carreira (IA) — 5 profissões cobertas neste corte
+ * (docs/backlog.md, backend/src/simulator/story-beats/), sempre iniciada
+ * no backend (`POST /simulator/sessions`, `professionKey` validado contra
+ * uma allowlist fechada no servidor — nunca texto livre interpretado).
+ * Rota atrás de `ProtectedRoute` + `RequiresGuardianConsent` (ver
+ * src/App.tsx), então esta página nunca é alcançada por usuário deslogado
+ * ou menor sem consentimento do responsável confirmado.
  *
  * Sem sessionId na URL: inicia uma sessão nova e troca a URL (replace) pra
  * incluir o id devolvido — assim um F5 no meio da simulação recarrega o
  * estado via GET /simulator/sessions/:id em vez de começar tudo de novo.
+ *
+ * Cabeçalho/ícone: resolvidos a partir de `professionsData`
+ * (`ProfessionCards.tsx`), casando por `simulationRoute` — não duplica um
+ * segundo catálogo de nomes de profissão no front. `professionKey` que não
+ * bate com nenhuma entrada conhecida (usuário digitando URL à mão)
+ * redireciona pra `/dashboard/simulador` em vez de quebrar a tela.
  */
 const SimulationSessionPage = () => {
-  const { sessionId: sessionIdParam } = useParams<{ sessionId?: string }>();
+  const { professionKey: professionKeyParam, sessionId: sessionIdParam } = useParams<{
+    professionKey?: string;
+    sessionId?: string;
+  }>();
   const navigate = useNavigate();
+
+  const profession = professionsData.find(
+    (p) => p.simulationRoute === `/dashboard/simulador/${professionKeyParam}`,
+  );
 
   const [sessionId, setSessionId] = useState<string | null>(sessionIdParam ?? null);
   const [scene, setScene] = useState<SceneDto | null>(null);
@@ -39,14 +54,15 @@ const SimulationSessionPage = () => {
   const skipNextParamEffect = useRef(false);
 
   const startNewSession = useCallback(async () => {
+    if (!professionKeyParam) return;
     setLoading(true);
     setError(null);
     try {
-      const result = await api.startSimulation();
+      const result = await api.startSimulation(professionKeyParam);
       setSessionId(result.sessionId);
       setScene(result.scene);
       skipNextParamEffect.current = true;
-      navigate(`/dashboard/simulador/dev-software/${result.sessionId}`, { replace: true });
+      navigate(`/dashboard/simulador/${professionKeyParam}/${result.sessionId}`, { replace: true });
     } catch (err) {
       setError(
         err instanceof ApiError
@@ -56,7 +72,7 @@ const SimulationSessionPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [navigate]);
+  }, [navigate, professionKeyParam]);
 
   const loadExistingSession = useCallback(async (id: string) => {
     setLoading(true);
@@ -76,7 +92,20 @@ const SimulationSessionPage = () => {
     }
   }, []);
 
+  // `professionKey` que não bate com nenhuma entrada conhecida de
+  // `professionsData` (ex.: usuário digitando a URL à mão) — redireciona
+  // pra `/dashboard/simulador` em vez de tentar iniciar/carregar uma
+  // simulação com profissão desconhecida.
   useEffect(() => {
+    if (!profession) {
+      navigate('/dashboard/simulador', { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profession]);
+
+  useEffect(() => {
+    if (!profession) return;
+
     if (skipNextParamEffect.current) {
       skipNextParamEffect.current = false;
       return;
@@ -90,7 +119,7 @@ const SimulationSessionPage = () => {
     // Só na montagem / troca real do parâmetro de rota — startNewSession e
     // loadExistingSession não devem re-disparar a cada re-render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionIdParam]);
+  }, [sessionIdParam, profession]);
 
   const { displayedText, isTyping, skip } = useTypewriter(scene?.narrative ?? '');
 
@@ -120,15 +149,17 @@ const SimulationSessionPage = () => {
     }
   };
 
+  // Redirect em andamento (professionKey desconhecido) — ver effect acima;
+  // evita renderizar a tela com cabeçalho/estado indefinidos por um frame.
+  if (!profession) return null;
+
   return (
     <DashboardLayout>
       <div className="flex flex-col gap-8 max-w-3xl mx-auto">
         <div className="flex items-center gap-4 animate-fade-in">
-          <div className="bg-primary/10 text-primary p-3 rounded-lg">
-            <Code className="h-6 w-6" />
-          </div>
+          <div className="bg-muted p-3 rounded-lg">{profession.icon}</div>
           <div>
-            <h1 className="text-2xl font-bold">Um dia na vida de um Dev de Software</h1>
+            <h1 className="text-2xl font-bold">{profession.title}</h1>
             <p className="text-muted-foreground">Simulação gerada por IA — suas escolhas moldam o dia.</p>
           </div>
         </div>

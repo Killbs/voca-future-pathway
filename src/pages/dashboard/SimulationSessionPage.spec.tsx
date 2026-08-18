@@ -59,11 +59,12 @@ const finalScene = {
   turnNumber: 5,
 };
 
-function renderPage(path = '/dashboard/simulador/dev-software') {
+function renderPage(path = '/dashboard/simulador/dev_software') {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route path="/dashboard/simulador/dev-software/:sessionId?" element={<SimulationSessionPage />} />
+        <Route path="/dashboard/simulador" element={<div>Catálogo de simulações</div>} />
+        <Route path="/dashboard/simulador/:professionKey/:sessionId?" element={<SimulationSessionPage />} />
       </Routes>
     </MemoryRouter>,
   );
@@ -84,7 +85,7 @@ describe('SimulationSessionPage', () => {
   it('sem sessionId na URL: inicia uma sessão nova e mostra a primeira cena', async () => {
     mockStartSimulation.mockResolvedValue({ sessionId: 'session-1', status: 'ongoing', scene: ongoingScene });
 
-    renderPage('/dashboard/simulador/dev-software');
+    renderPage('/dashboard/simulador/dev_software');
 
     await waitFor(() => expect(mockStartSimulation).toHaveBeenCalled());
     expect(mockGetSimulationSession).not.toHaveBeenCalled();
@@ -92,6 +93,23 @@ describe('SimulationSessionPage', () => {
     await skipTypewriter();
     await waitFor(() => expect(screen.getByText('Revisar o board')).toBeInTheDocument());
     expect(screen.getByText('Ir direto pro daily')).toBeInTheDocument();
+  });
+
+  it('chama startSimulation com o professionKey da URL (profissão diferente de Dev de Software)', async () => {
+    mockStartSimulation.mockResolvedValue({ sessionId: 'session-1', status: 'ongoing', scene: ongoingScene });
+
+    renderPage('/dashboard/simulador/ux_ui_designer');
+
+    await waitFor(() => expect(mockStartSimulation).toHaveBeenCalledWith('ux_ui_designer'));
+    expect(await screen.findByText('Viva como um Designer UX/UI')).toBeInTheDocument();
+  });
+
+  it('professionKey desconhecido: nunca chama a API e redireciona pra /dashboard/simulador', async () => {
+    renderPage('/dashboard/simulador/profissao-que-nao-existe');
+
+    await waitFor(() => expect(screen.getByText('Catálogo de simulações')).toBeInTheDocument());
+    expect(mockStartSimulation).not.toHaveBeenCalled();
+    expect(mockGetSimulationSession).not.toHaveBeenCalled();
   });
 
   it('com sessionId na URL: recarrega o estado via getSimulationSession em vez de iniciar sessão nova', async () => {
@@ -105,7 +123,7 @@ describe('SimulationSessionPage', () => {
       messages: [],
     });
 
-    renderPage('/dashboard/simulador/dev-software/session-2');
+    renderPage('/dashboard/simulador/dev_software/session-2');
 
     await waitFor(() => expect(mockGetSimulationSession).toHaveBeenCalledWith('session-2'));
     expect(mockStartSimulation).not.toHaveBeenCalled();
@@ -122,7 +140,7 @@ describe('SimulationSessionPage', () => {
       scene: { ...ongoingScene, narrative: 'Um bug crítico aparece no board.', turnNumber: 2 },
     });
 
-    renderPage('/dashboard/simulador/dev-software');
+    renderPage('/dashboard/simulador/dev_software');
 
     await skipTypewriter();
     fireEvent.click(await screen.findByText('Revisar o board'));
@@ -136,7 +154,7 @@ describe('SimulationSessionPage', () => {
   it('mostra a tela de fechamento quando sceneStatus é "final", sem opções de escolha', async () => {
     mockStartSimulation.mockResolvedValue({ sessionId: 'session-1', status: 'final', scene: finalScene });
 
-    renderPage('/dashboard/simulador/dev-software');
+    renderPage('/dashboard/simulador/dev_software');
 
     await waitFor(() => expect(screen.getByText('Fim da simulação')).toBeInTheDocument());
     expect(screen.getByRole('link', { name: /voltar para o simulador/i })).toBeInTheDocument();
@@ -147,7 +165,7 @@ describe('SimulationSessionPage', () => {
     mockStartSimulation.mockRejectedValueOnce(new Error('Serviço indisponível'));
     mockStartSimulation.mockResolvedValueOnce({ sessionId: 'session-1', status: 'ongoing', scene: ongoingScene });
 
-    renderPage('/dashboard/simulador/dev-software');
+    renderPage('/dashboard/simulador/dev_software');
 
     await waitFor(() => expect(screen.getByText('Algo deu errado')).toBeInTheDocument());
 

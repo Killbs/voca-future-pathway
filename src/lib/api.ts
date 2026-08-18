@@ -194,15 +194,20 @@ export const api = {
     }
   },
   /**
-   * Simulador de Carreira (IA) — única profissão coberta neste corte é
-   * "Dev de Software", fixada no servidor (nunca enviada no body — evita
-   * prompt injection via nome de profissão). Atrás de
+   * Simulador de Carreira (IA) — `professionKey` é uma das 5 chaves com
+   * simulação real (docs/backlog.md, backend/src/simulator/story-beats/),
+   * validada no backend contra uma allowlist fechada (`StartSessionDto`)
+   * antes de qualquer chamada à Anthropic — nunca texto livre interpretado,
+   * evitando prompt injection via nome de profissão. Atrás de
    * `JwtAuthGuard`+`RequiresGuardianConsentGuard` no backend: usuário
    * deslogado ou menor sem consentimento do responsável recebe 401/403
    * (ver SimulationSessionPage, que trata esses erros).
    */
-  startSimulation: async (): Promise<SessionSceneResponse> => {
-    const res = await authedFetch('/simulator/sessions', { method: 'POST' });
+  startSimulation: async (professionKey: string): Promise<SessionSceneResponse> => {
+    const res = await authedFetch('/simulator/sessions', {
+      method: 'POST',
+      body: JSON.stringify({ professionKey }),
+    });
     return res.json();
   },
   /** `choiceId` precisa ser uma das `choices` da última cena — o backend valida. */

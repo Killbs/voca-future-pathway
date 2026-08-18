@@ -28,11 +28,12 @@ export interface Profession {
   actionText: string;
   tags: string[];
   /**
-   * Presente só na entrada "Dev de Software" — única profissão com
-   * simulação real (com IA) neste corte (docs/backlog.md). Quando
-   * definido, o botão de ação navega pra cá em vez de ficar sem `onClick`
-   * (as outras 19 profissões continuam mock, decisão consciente do dono
-   * do produto — ver contexto da tarefa).
+   * Presente só nas 5 entradas com simulação real (com IA) neste corte —
+   * `dev_software`, `ux_ui_designer`, `product_manager`, `hr_manager`,
+   * `project_manager` (docs/backlog.md, `backend/src/simulator/story-beats/`).
+   * Quando definido, o botão de ação navega pra cá em vez de ficar sem
+   * `onClick` (as outras 15 profissões continuam mock, decisão consciente
+   * do dono do produto — ver contexto da tarefa).
    */
   simulationRoute?: string;
 }
@@ -45,7 +46,7 @@ export const professionsData: Profession[] = [
     description: "Desenvolva um novo app, corrija bugs críticos e participe de uma sprint com sua equipe de devs.",
     actionText: "Simular dia de Dev",
     tags: ["engenharia de software", "desenvolvimento de software", "programador", "dev", "análise de sistemas", "pesquisa"],
-    simulationRoute: "/dashboard/simulador/dev-software",
+    simulationRoute: "/dashboard/simulador/dev_software",
   },
   {
     icon: <Cpu className="h-10 w-10 text-blue-400" />,
@@ -60,6 +61,7 @@ export const professionsData: Profession[] = [
     description: "Defina a visão e o roadmap de um produto digital, priorize features e alinhe stakeholders para o lançamento.",
     actionText: "Simular dia de PM",
     tags: ["gestão de produto", "gerente de produto", "product manager", "inovação de produtos", "liderança"],
+    simulationRoute: "/dashboard/simulador/product_manager",
   },
   // Creative
   {
@@ -68,6 +70,7 @@ export const professionsData: Profession[] = [
     description: "Resolva problemas de usabilidade, crie interfaces incríveis e colabore em um time de produto.",
     actionText: "Simular dia de UX/UI",
     tags: ["designer", "ux design", "ui design", "product design", "ux", "ui", "artes", "música", "escrita criativa"],
+    simulationRoute: "/dashboard/simulador/ux_ui_designer",
   },
   {
     icon: <Building2 className="h-10 w-10 text-indigo-500" />,
@@ -156,6 +159,7 @@ export const professionsData: Profession[] = [
     description: "Conduza entrevistas, desenvolva talentos e crie um ambiente de trabalho positivo e produtivo.",
     actionText: "Simular dia de Gestor(a) de RH",
     tags: ["recursos humanos", "rh", "coaching", "mediação de conflitos"],
+    simulationRoute: "/dashboard/simulador/hr_manager",
   },
   {
     icon: <ClipboardList className="h-10 w-10 text-yellow-500" />,
@@ -163,6 +167,7 @@ export const professionsData: Profession[] = [
     description: "Planeje sprints, gerencie backlogs e lidere uma equipe para entregar valor contínuo e dentro do prazo.",
     actionText: "Simular dia de Gerente de Projetos",
     tags: ["gestão de projetos", "gerente de projetos", "agile", "scrum"],
+    simulationRoute: "/dashboard/simulador/project_manager",
   },
   {
     icon: <TrendingUp className="h-10 w-10 text-amber-500" />,
@@ -221,9 +226,10 @@ const ProfessionCards = ({ isPreview = false, professions: professionsProp, titl
         </Button>
       );
     }
-    // Única profissão com simulação real neste corte ("Dev de Software" —
-    // ver docs/backlog.md). As outras 19 continuam sem `onClick`, decisão
-    // consciente do dono do produto (fora de escopo mexer nelas agora).
+    // 5 profissões com simulação real neste corte (ver docs/backlog.md e
+    // backend/src/simulator/story-beats/). As outras 15 continuam sem
+    // `onClick`, decisão consciente do dono do produto (fora de escopo
+    // mexer nelas agora).
     if (profession.simulationRoute) {
       return (
         <Button variant="outline" className="w-full mt-4 group" asChild>

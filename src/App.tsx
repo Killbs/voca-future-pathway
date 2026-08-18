@@ -94,14 +94,17 @@ const App = () => (
                 }
               />
               {/*
-                Simulador de Carreira (IA) — única profissão coberta neste
-                corte ("Dev de Software", docs/backlog.md). Rota com e sem
-                sessionId: sem id inicia sessão nova (POST /simulator/sessions)
-                e troca a URL via `replace`; com id, recarrega o estado via
+                Simulador de Carreira (IA) — 5 profissões cobertas neste
+                corte (docs/backlog.md, backend/src/simulator/story-beats/).
+                `professionKey` na URL identifica qual delas (validado no
+                backend contra a allowlist fechada de PROFESSION_STORIES —
+                nunca texto livre). Rota com e sem sessionId: sem id inicia
+                sessão nova (POST /simulator/sessions) e troca a URL via
+                `replace`; com id, recarrega o estado via
                 GET /simulator/sessions/:id (F5 no meio da simulação).
               */}
               <Route
-                path="/dashboard/simulador/dev-software/:sessionId?"
+                path="/dashboard/simulador/:professionKey/:sessionId?"
                 element={
                   <ProtectedRoute>
                     <RequiresGuardianConsent>
