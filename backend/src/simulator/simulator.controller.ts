@@ -67,12 +67,21 @@ export class SimulatorController {
   /**
    * Útil pro front recarregar o estado se o usuário atualizar a página no
    * meio da simulação. Leitura pura, sem custo de IA — não tem guard de
-   * rate limit dedicado, só o `default` global (60 req/min via `APP_GUARD`,
-   * rastreado por IP; ver docs/architecture.md — o rastreio por usuário não
-   * é viável aqui sem tornar `JwtAuthGuard` global, porque guards globais
-   * rodam ANTES dos guards de controller/rota no Nest, então `request.user`
-   * ainda não existiria no momento em que o throttler global avaliasse o
-   * tracker).
+   * rate limit dedicado, só o `default` global (60 req/min via `APP_GUARD`).
+   *
+   * Por que não aplicamos o mesmo `@SkipThrottle()` + `SimulatorUserThrottlerGuard`
+   * usado nos 2 endpoints POST acima: o limite configurado nesse guard é
+   * 6 req/min, pensado pro custo de 2 chamadas à Anthropic por request —
+   * apertado demais pra uma leitura pura que o front pode disparar várias
+   * vezes seguidas (F5, reconexão, polling de estado). Dar essa rota o
+   * mesmo guard exigiria um throttler nomeado à parte com um limite maior,
+   * só por usuário — não fizemos essa terceira variante neste corte por não
+   * valer a complexidade extra pra um endpoint de baixo risco/custo.
+   * Consequência aceita (não bloqueante, mas real — confirmado batendo
+   * requests de usuários diferentes atrás do mesmo IP): como o `default`
+   * global rastreia por IP, essa rota acaba efetivamente compartilhando
+   * cota entre usuários diferentes atrás do mesmo IP/NAT — diferente das
+   * rotas POST, que são isoladas por usuário. Ver docs/architecture.md.
    */
   @Get('sessions/:id')
   getSession(@CurrentUser() user: SupabaseJwtPayload, @Param('id') id: string) {

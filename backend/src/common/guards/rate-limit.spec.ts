@@ -4,6 +4,14 @@ import { Test } from '@nestjs/testing';
 import { Throttle, ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import request from 'supertest';
 import { SimulatorUserThrottlerGuard } from './simulator-user-throttler.guard';
+import { RequiresGuardianConsentGuard } from './requires-guardian-consent.guard';
+import { AuthController } from '../../auth/auth.controller';
+import { AuthService } from '../../auth/auth.service';
+import { JwtAuthGuard } from '../../auth/jwt-auth.guard';
+import { GuardianConsentController } from '../../guardian-consent/guardian-consent.controller';
+import { GuardianConsentService } from '../../guardian-consent/guardian-consent.service';
+import { SimulatorController } from '../../simulator/simulator.controller';
+import { SimulatorService } from '../../simulator/simulator.service';
 import {
   DEFAULT_THROTTLE,
   GUARDIAN_CONSENT_CONFIRM_THROTTLE,
@@ -173,5 +181,107 @@ describe('Rate limit — HTTP real (supertest, sem mockar o storage do throttler
       const res = await request(server).post('/test/default');
       expect(res.status).toBe(201);
     });
+  });
+});
+
+/**
+ * Lacuna que os testes acima não cobrem: `RateLimitTestController` é
+ * sintético — usa os MESMOS objetos de limite/guard de produção, mas nunca
+ * toca `AuthController`/`GuardianConsentController`/`SimulatorController`
+ * de verdade. Se alguém remover `@Throttle`/`@SkipThrottle`/`@UseGuards`
+ * desses controllers reais por engano (ex. num refactor), a suíte acima
+ * continua 100% verde e o CI não pega. Este segundo bloco monta os
+ * controllers de PRODUÇÃO de verdade (services reais mockados, guards de
+ * auth/consentimento sobrescritos por stubs que sempre autorizam — o que
+ * está sob teste aqui é throttling, não autenticação) e prova o mesmo
+ * comportamento de 429 neles diretamente.
+ */
+describe('Rate limit — decorators aplicados nos controllers reais de produção', () => {
+  let app: INestApplication;
+
+  const authServiceMock = { signup: jest.fn().mockResolvedValue({ userId: 'user-1', email: 'a@a.com' }) };
+  const guardianConsentServiceMock = { confirm: jest.fn().mockResolvedValue({ userId: 'user-1' }) };
+  const simulatorServiceMock = {
+    startSession: jest.fn().mockResolvedValue({ sessionId: 's1', status: 'ongoing', scene: {} }),
+    submitChoice: jest.fn().mockResolvedValue({ sessionId: 's1', status: 'ongoing', scene: {} }),
+  };
+
+  const allowAllGuard: CanActivate = {
+    canActivate: (context: ExecutionContext) => {
+      const req = context.switchToHttp().getRequest();
+      req.user = { sub: 'user-real-1' };
+      return true;
+    },
+  };
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [
+        ThrottlerModule.forRoot({
+          throttlers: [DEFAULT_THROTTLE],
+          errorMessage: RATE_LIMIT_ERROR_MESSAGE,
+        }),
+      ],
+      controllers: [AuthController, GuardianConsentController, SimulatorController],
+      providers: [
+        { provide: APP_GUARD, useClass: ThrottlerGuard },
+        SimulatorUserThrottlerGuard,
+        { provide: AuthService, useValue: authServiceMock },
+        { provide: GuardianConsentService, useValue: guardianConsentServiceMock },
+        { provide: SimulatorService, useValue: simulatorServiceMock },
+      ],
+    })
+      .overrideGuard(JwtAuthGuard)
+      .useValue(allowAllGuard)
+      .overrideGuard(RequiresGuardianConsentGuard)
+      .useValue(allowAllGuard)
+      .compile();
+
+    app = moduleRef.createNestApplication();
+    await app.init();
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it('AuthController.signup real: 5 passam, 6ª 429 em PT-BR — prova que @Throttle não foi removido do controller de produção', async () => {
+    const server = app.getHttpServer();
+    const body = { email: 'teste@seufuturo.local', password: 'SenhaForte123!', name: 'Teste', birthDate: '1990-01-01', acceptedTerms: true };
+
+    for (let i = 0; i < 5; i++) {
+      const res = await request(server).post('/auth/signup').send(body);
+      expect(res.status).toBe(201);
+    }
+
+    const sixth = await request(server).post('/auth/signup').send(body);
+    expect(sixth.status).toBe(429);
+    expect(sixth.body.message).toBe(RATE_LIMIT_ERROR_MESSAGE);
+  });
+
+  it('GuardianConsentController.confirm real: 10 passam, 11ª 429 — prova que @Throttle não foi removido do controller de produção', async () => {
+    const server = app.getHttpServer();
+
+    for (let i = 0; i < 10; i++) {
+      const res = await request(server).post('/guardian-consent/confirm').send({ token: 'token-de-teste' });
+      expect(res.status).toBe(201);
+    }
+
+    const eleventh = await request(server).post('/guardian-consent/confirm').send({ token: 'token-de-teste' });
+    expect(eleventh.status).toBe(429);
+    expect(eleventh.body.message).toBe(RATE_LIMIT_ERROR_MESSAGE);
+  });
+
+  it('SimulatorController.startSession real: 6 passam, 7ª 429 — prova que @SkipThrottle()+@UseGuards(SimulatorUserThrottlerGuard) não foram removidos', async () => {
+    const server = app.getHttpServer();
+
+    for (let i = 0; i < 6; i++) {
+      const res = await request(server).post('/simulator/sessions').send({ professionKey: 'dev_software' });
+      expect(res.status).toBe(201);
+    }
+
+    const seventh = await request(server).post('/simulator/sessions').send({ professionKey: 'dev_software' });
+    expect(seventh.status).toBe(429);
+    expect(seventh.body.message).toBe(RATE_LIMIT_ERROR_MESSAGE);
   });
 });
