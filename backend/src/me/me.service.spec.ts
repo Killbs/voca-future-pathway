@@ -144,8 +144,11 @@ describe('MeService', () => {
       prisma.testResult.findFirst.mockResolvedValue({
         id: 'tr-1',
         userId: 'user-1',
+        testType: 'enneagram',
+        algorithmVersion: 'v1',
         resultTypeId: 5,
         answers: [5, 5, 6, 5, 5, 7, 1, 5, 6],
+        resultPayload: null,
         completedAt,
       });
 
@@ -155,19 +158,54 @@ describe('MeService', () => {
         where: { userId: 'user-1' },
         orderBy: { completedAt: 'desc' },
       });
-      expect(result).toEqual({ resultTypeId: 5, answers: [5, 5, 6, 5, 5, 7, 1, 5, 6], completedAt });
+      expect(result).toEqual({
+        resultTypeId: 5,
+        answers: [5, 5, 6, 5, 5, 7, 1, 5, 6],
+        completedAt,
+        testType: 'enneagram',
+        algorithmVersion: 'v1',
+        resultPayload: null,
+      });
+    });
+
+    it('devolve um resultado RIASEC (resultTypeId null, resultPayload com code/dimensionScores)', async () => {
+      const completedAt = new Date('2026-08-18T12:00:00Z');
+      prisma.testResult.findFirst.mockResolvedValue({
+        id: 'tr-riasec-1',
+        userId: 'user-1',
+        testType: 'riasec',
+        algorithmVersion: 'v1',
+        resultTypeId: null,
+        answers: [],
+        resultPayload: { code: 'RIA', dimensionScores: { R: 80, I: 70, A: 60, S: 30, E: 20, C: 10 } },
+        completedAt,
+      });
+
+      const result = await service.getLatestTestResult('user-1');
+
+      expect(result).toEqual({
+        resultTypeId: null,
+        answers: [],
+        completedAt,
+        testType: 'riasec',
+        algorithmVersion: 'v1',
+        resultPayload: { code: 'RIA', dimensionScores: { R: 80, I: 70, A: 60, S: 30, E: 20, C: 10 } },
+      });
     });
   });
 
   describe('addTestResult — histórico (uma linha por tentativa, nunca upsert)', () => {
-    it('cria uma nova linha em vez de sobrescrever a tentativa anterior', async () => {
+    it('cria uma nova linha em vez de sobrescrever a tentativa anterior (formato antigo, sem testType/algorithmVersion no body)', async () => {
       profiles.ensureProfile.mockResolvedValue({ id: 'user-1' } as any);
       const completedAt = new Date('2026-08-17T12:00:00Z');
       prisma.testResult.create.mockResolvedValue({
         id: 'tr-2',
         userId: 'user-1',
+        testType: 'enneagram',
+        algorithmVersion: 'v1',
         resultTypeId: 8,
         answers: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+        resultPayload: null,
         completedAt,
       });
 
@@ -176,10 +214,26 @@ describe('MeService', () => {
         answers: [1, 2, 3, 4, 5, 6, 7, 8, 9],
       });
 
+      // testType/algorithmVersion ausentes no DTO -> default "enneagram"/"v1",
+      // exatamente como uma linha gravada antes desta generalização existir.
       expect(prisma.testResult.create).toHaveBeenCalledWith({
-        data: { userId: 'user-1', resultTypeId: 8, answers: [1, 2, 3, 4, 5, 6, 7, 8, 9] },
+        data: {
+          userId: 'user-1',
+          testType: 'enneagram',
+          algorithmVersion: 'v1',
+          resultTypeId: 8,
+          answers: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+          resultPayload: undefined,
+        },
       });
-      expect(result).toEqual({ resultTypeId: 8, answers: [1, 2, 3, 4, 5, 6, 7, 8, 9], completedAt });
+      expect(result).toEqual({
+        resultTypeId: 8,
+        answers: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+        completedAt,
+        testType: 'enneagram',
+        algorithmVersion: 'v1',
+        resultPayload: null,
+      });
     });
 
     it('reconcilia o profile antes de gravar, como os demais writes de MeService', async () => {
@@ -187,14 +241,57 @@ describe('MeService', () => {
       prisma.testResult.create.mockResolvedValue({
         id: 'tr-3',
         userId: 'user-1',
+        testType: 'enneagram',
+        algorithmVersion: 'v1',
         resultTypeId: 3,
         answers: [3, 3, 3, 3, 3, 3, 3, 3, 3],
+        resultPayload: null,
         completedAt: new Date(),
       });
 
       await service.addTestResult('user-1', { resultTypeId: 3, answers: [3, 3, 3, 3, 3, 3, 3, 3, 3] });
 
       expect(profiles.ensureProfile).toHaveBeenCalledWith('user-1', { name: 'Usuário' });
+    });
+
+    it('grava um resultado RIASEC (testType explícito, resultPayload com code/dimensionScores, sem resultTypeId/answers)', async () => {
+      profiles.ensureProfile.mockResolvedValue({ id: 'user-1' } as any);
+      const completedAt = new Date('2026-08-18T12:00:00Z');
+      const resultPayload = { code: 'RIA', dimensionScores: { R: 80, I: 70, A: 60, S: 30, E: 20, C: 10 } };
+      prisma.testResult.create.mockResolvedValue({
+        id: 'tr-riasec-1',
+        userId: 'user-1',
+        testType: 'riasec',
+        algorithmVersion: 'v1',
+        resultTypeId: null,
+        answers: [],
+        resultPayload,
+        completedAt,
+      });
+
+      const result = await service.addTestResult('user-1', {
+        testType: 'riasec',
+        resultPayload,
+      });
+
+      expect(prisma.testResult.create).toHaveBeenCalledWith({
+        data: {
+          userId: 'user-1',
+          testType: 'riasec',
+          algorithmVersion: 'v1',
+          resultTypeId: null,
+          answers: [],
+          resultPayload,
+        },
+      });
+      expect(result).toEqual({
+        resultTypeId: null,
+        answers: [],
+        completedAt,
+        testType: 'riasec',
+        algorithmVersion: 'v1',
+        resultPayload,
+      });
     });
   });
 
@@ -230,14 +327,24 @@ describe('MeService', () => {
       prisma.testResult.findFirst.mockResolvedValue({
         id: 'tr-1',
         userId: 'user-1',
+        testType: 'enneagram',
+        algorithmVersion: 'v1',
         resultTypeId: 5,
         answers: [5, 5, 6, 5, 5, 7, 1, 5, 6],
+        resultPayload: null,
         completedAt,
       });
 
       const result = await service.getMe('user-1', 'bia@example.com');
 
-      expect(result.testResult).toEqual({ resultTypeId: 5, answers: [5, 5, 6, 5, 5, 7, 1, 5, 6], completedAt });
+      expect(result.testResult).toEqual({
+        resultTypeId: 5,
+        answers: [5, 5, 6, 5, 5, 7, 1, 5, 6],
+        completedAt,
+        testType: 'enneagram',
+        algorithmVersion: 'v1',
+        resultPayload: null,
+      });
     });
   });
 });

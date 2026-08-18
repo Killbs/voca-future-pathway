@@ -39,10 +39,33 @@ async function authedFetch(path: string, init?: RequestInit): Promise<Response> 
   return response;
 }
 
+/**
+ * Discriminador do teste vocacional. `resultPayload` guarda o formato de
+ * resultado que não cabe em `resultTypeId`/`answers` — ex. um RIASEC
+ * (`{ code, dimensionScores }`) ou um Eneagrama v2 (asa/consistência/
+ * empate — ver docs/eneagrama-teste-completo.md). Nenhum componente
+ * existente precisa ler `testType`/`algorithmVersion`/`resultPayload` hoje;
+ * eles existem só para os dois testes novos (Eneagrama v2, RIASEC),
+ * implementados em paralelo por outros agentes — ver
+ * docs/architecture.md, seção "Generalização de test_results".
+ */
+export type TestType = 'enneagram' | 'riasec';
+
 export interface TestResultResponse {
-  resultTypeId: number;
+  /**
+   * 1-9 (Eneagrama). `null` quando o resultado não tem um único tipo
+   * dominante (RIASEC, ou um Eneagrama v2 com empate real — ver
+   * `resultPayload` nesses casos). Componentes que só lidam com Eneagrama
+   * v1 (`ReportsPage.tsx`, `DashboardPage.tsx` etc.) continuam funcionando
+   * sem mudança: para eles `resultTypeId` nunca é `null` na prática, já que
+   * só gravam nesse formato.
+   */
+  resultTypeId: number | null;
   answers: number[];
   completedAt: string;
+  testType: TestType;
+  algorithmVersion: string;
+  resultPayload: Record<string, unknown> | null;
 }
 
 export interface MeResponse {
@@ -128,6 +151,21 @@ export interface SimulationSessionDetail {
   messages: SimulationMessageDto[];
 }
 
+/**
+ * Payload de POST /me/test-result — espelha `CreateTestResultDto` no
+ * backend. `testType` omitido = `"enneagram"` (compatibilidade com o
+ * formato antigo, `{ resultTypeId, answers }`); `"riasec"` exige
+ * `resultPayload` no formato `{ code, dimensionScores }`. Ver
+ * `MeService.addTestResult` no backend para a validação completa.
+ */
+export interface CreateTestResultPayload {
+  testType?: TestType;
+  algorithmVersion?: string;
+  resultTypeId?: number;
+  answers?: number[];
+  resultPayload?: Record<string, unknown>;
+}
+
 export const api = {
   /**
    * Chamada pública (sem token) — não há sessão ainda nesse ponto do fluxo.
@@ -169,12 +207,31 @@ export const api = {
   addConsent: async (consentType: string, version: string): Promise<void> => {
     await authedFetch('/me/consents', { method: 'POST', body: JSON.stringify({ consentType, version }) });
   },
-  addTestResult: async (resultTypeId: number, answers: number[]): Promise<TestResultResponse> => {
+  /**
+   * Duas formas de chamar, para não quebrar nenhum caller existente:
+   *   - `addTestResult(resultTypeId, answers)` — assinatura antiga, ainda
+   *     usada por `AuthContext.saveTestResult` (Eneagrama v1). Equivale a
+   *     `{ resultTypeId, answers }` (testType/algorithmVersion default no
+   *     backend).
+   *   - `addTestResult(payload)` — forma genérica, para os testes novos
+   *     (RIASEC, Eneagrama v2) que outros agentes vão consumir depois desta
+   *     tarefa.
+   */
+  addTestResult: (async (
+    arg1: number | CreateTestResultPayload,
+    arg2?: number[],
+  ): Promise<TestResultResponse> => {
+    const payload: CreateTestResultPayload =
+      typeof arg1 === 'number' ? { resultTypeId: arg1, answers: arg2 ?? [] } : arg1;
+
     const res = await authedFetch('/me/test-result', {
       method: 'POST',
-      body: JSON.stringify({ resultTypeId, answers }),
+      body: JSON.stringify(payload),
     });
     return res.json();
+  }) as {
+    (resultTypeId: number, answers: number[]): Promise<TestResultResponse>;
+    (payload: CreateTestResultPayload): Promise<TestResultResponse>;
   },
   /**
    * Chamada pública (sem token) — quem confirma é o responsável clicando

@@ -71,8 +71,14 @@ model Consent {
   @@map("consents")
 }
 
-/// Resultado de uma resposta ao teste vocacional (Eneagrama, 9 perguntas —
-/// ver src/data/enneagramQuestions.ts no front).
+/// Resultado de uma resposta a um teste vocacional. Cobre hoje o Eneagrama
+/// v1 (9 perguntas — ver src/data/enneagramQuestions.ts no front) e serve de
+/// base para dois testes futuros implementados em paralelo por outros
+/// agentes: Eneagrama v2 "endurecido" (docs/eneagrama-teste-completo.md —
+/// asa, sinal de inconsistência, possível empate/resultado duplo) e RIASEC
+/// (forma curta, código de 3 letras + score por dimensão). Ver
+/// `docs/architecture.md`, seção "Generalização de test_results", para o
+/// racional completo desta migração.
 ///
 /// Decisão: histórico completo (uma linha por tentativa), não upsert. A UI
 /// já tem "refazer teste" (`handleRetake` em EnneagramTest.tsx), e manter as
@@ -86,14 +92,57 @@ model Consent {
 /// própria linha, sem policy de INSERT/UPDATE/DELETE — grava só o backend
 /// com service role.
 model TestResult {
-  id           String   @id @default(uuid()) @db.Uuid
-  userId       String   @map("user_id") @db.Uuid
-  /// 1-9, compatível com o `id` de src/data/enneagramTypes.ts.
-  resultTypeId Int      @map("result_type_id")
-  /// Respostas brutas (um typeId 1-9 por pergunta), na ordem em que foram
-  /// dadas — útil para auditoria/reprocessamento se o algoritmo mudar.
-  answers      Int[]
-  completedAt  DateTime @default(now()) @map("completed_at")
+  id     String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+
+  /// Discriminador do teste — `"enneagram"` (default, compatibilidade com
+  /// todas as linhas gravadas antes desta coluna existir) | `"riasec"`,
+  /// extensível para outros testes futuros. Nunca inferido implicitamente a
+  /// partir de outras colunas — sempre gravado explicitamente pelo backend.
+  testType String @default("enneagram") @map("test_type")
+
+  /// Versão do algoritmo de cálculo que gerou esta linha, não do teste em
+  /// si — existe para não confundir resultados calculados por regras
+  /// diferentes (ex.: Eneagrama v1, com a regra de desempate silenciosa
+  /// atual, vs. v2 endurecido, com asa/consistência/empate explícito).
+  /// Default "v1": todas as linhas existentes (Eneagrama, cálculo atual)
+  /// ficam corretamente rotuladas sem precisar de backfill manual.
+  algorithmVersion String @default("v1") @map("algorithm_version")
+
+  /// 1-9, compatível com o `id` de src/data/enneagramTypes.ts. Opcional:
+  /// RIASEC não usa esta coluna (usa `resultPayload.code`/`dimensionScores`
+  /// abaixo), e um Eneagrama v2 com empate real no topo não tem um único
+  /// tipo vencedor — nesse caso o resultado vive em `resultPayload`
+  /// (`tiedTypeIds`), não aqui. Continua sendo a coluna usada por Eneagrama
+  /// v1 (sempre) e por Eneagrama v2 quando há um único tipo dominante claro
+  /// (sem empate) — mantém `GET /me`/`GET /me/test-result` funcionando sem
+  /// mudança nenhuma para o front nesses casos.
+  resultTypeId Int? @map("result_type_id")
+
+  /// Respostas brutas do Eneagrama (um typeId 1-9 por pergunta), na ordem em
+  /// que foram dadas — útil para auditoria/reprocessamento se o algoritmo
+  /// mudar. Só usado por `testType = "enneagram"`; RIASEC guarda suas
+  /// respostas (se precisar) dentro de `resultPayload`, já que o formato de
+  /// resposta não é "um typeId por pergunta". `@default([])` (em vez de
+  /// tornar a coluna nullable) para que testes que não usam esta coluna
+  /// (RIASEC) não precisem passar um valor — Prisma não suporta list types
+  /// opcionais (`Int[]?` é inválido), e um array vazio é semanticamente
+  /// equivalente a "não aplicável" aqui.
+  answers Int[] @default([])
+
+  /// Catch-all para o resultado computado que não cabe nas colunas acima —
+  /// existe justamente para não forçar cada teste novo a inventar um
+  /// workaround incompatível com os outros. Formato depende de
+  /// `testType`+`algorithmVersion`, nunca validado pelo Postgres (validação
+  /// de shape acontece no DTO, ver CreateTestResultDto):
+  ///   - enneagram v2 (docs/eneagrama-teste-completo.md): `{ wing,
+  ///     secondaryTendency, isTie, tiedTypeIds, inconsistentTypeIds }`.
+  ///   - riasec: `{ code: "RIA", dimensionScores: { R, I, A, S, E, C } }`.
+  /// `null` para todas as linhas de enneagram v1 (formato antigo, sem
+  /// mudança de shape).
+  resultPayload Json? @map("result_payload")
+
+  completedAt DateTime @default(now()) @map("completed_at")
 
   profile Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
 
