@@ -30,7 +30,6 @@ Nenhum item aberto no momento — os 4 anteriores (`birth_date`, consentimento L
 - Aprofundar a área de relatórios — depende da persistência da persona (já resolvida).
 - Evoluir o teste vocacional para estruturar uma persona mais detalhada — agora que o resultado é persistido de verdade, mudanças no instrumento exigem plano de migração dos dados já salvos em `test_results`.
 - Evoluir o teste motivacional, para compreender os motivadores da persona.
-- **Pipeline de CI** `[gap]` — não existe `.github/`; os testes (front, back, integração de RLS) só rodam se alguém lembrar de rodar manualmente, apesar do `CLAUDE.md` exigir testes por padrão.
 
 ### P2 — importante, não urgente
 - **Limpar dívida de lint pré-existente** `[gap]` — 20 erros reais (`no-explicit-any` em specs do backend, alguns componentes/config do front) impedem que o job `fast-checks` da CI seja promovido a obrigatório sem quebrar todo PR. Achado pela implementação da CI.
