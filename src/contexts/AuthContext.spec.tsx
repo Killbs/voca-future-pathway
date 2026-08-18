@@ -65,10 +65,32 @@ function Probe() {
       <span data-testid="name">{auth.user?.name ?? ''}</span>
       <span data-testid="journeyObjective">{auth.user?.journeyObjective ?? ''}</span>
       <span data-testid="enneagram">{auth.user?.enneagramResult?.id ?? ''}</span>
+      <span data-testid="enneagram-wing">{auth.user?.enneagramV2?.wing ? JSON.stringify(auth.user.enneagramV2.wing) : ''}</span>
+      <span data-testid="enneagram-secondary">{auth.user?.enneagramV2?.secondaryTendencyTypeId ?? ''}</span>
+      <span data-testid="enneagram-is-tie">{String(auth.user?.enneagramV2?.isTie ?? false)}</span>
+      <span data-testid="enneagram-tied-ids">{auth.user?.enneagramV2?.tiedTypeIds?.join(',') ?? ''}</span>
       <button onClick={() => auth.login('ana@example.com', 'senha1234')}>login</button>
       <button onClick={() => auth.logout()}>logout</button>
       <button onClick={() => auth.deleteAccount()}>delete</button>
       <button onClick={() => auth.saveTestResult(5, [5, 5, 6, 5, 5, 7, 1, 5, 6])}>save-test-result</button>
+      <button
+        onClick={() =>
+          auth.saveTestResult({
+            algorithmVersion: 'v2',
+            resultTypeId: 6,
+            answers: [1, 2, 3, 4, 1, 2, 3, 4, 1, 2, 3, 4],
+            resultPayload: {
+              wing: { kind: 'single', dominantTypeId: 6, wingTypeId: 5 },
+              secondaryTendency: null,
+              isTie: false,
+              tiedTypeIds: null,
+              inconsistentTypeIds: [],
+            },
+          })
+        }
+      >
+        save-test-result-v2
+      </button>
       <button
         onClick={() =>
           auth.updateUser({
@@ -145,6 +167,67 @@ describe('AuthContext', () => {
     expect(screen.getByTestId('enneagram').textContent).toBe('5');
   });
 
+  it('enneagramV2: resultado v2 sem empate expõe asa e tendência secundária, enneagramResult resolve pro tipo dominante', async () => {
+    mockGetSession.mockResolvedValue({ data: { session: fakeSession } });
+    mockGetMe.mockResolvedValue({
+      ...fakeProfile,
+      testResult: {
+        resultTypeId: 6,
+        answers: [1, 2, 3, 4, 1, 2, 3, 4, 1, 2, 3, 4],
+        completedAt: '2026-08-17T12:00:00Z',
+        testType: 'enneagram',
+        algorithmVersion: 'v2',
+        resultPayload: {
+          wing: { kind: 'single', dominantTypeId: 6, wingTypeId: 5 },
+          secondaryTendency: 3,
+          isTie: false,
+          tiedTypeIds: null,
+          inconsistentTypeIds: [],
+        },
+      },
+    });
+
+    renderAuth();
+
+    await waitFor(() => expect(screen.getByTestId('authenticated').textContent).toBe('true'));
+    expect(screen.getByTestId('enneagram').textContent).toBe('6');
+    expect(screen.getByTestId('enneagram-wing').textContent).toBe(
+      JSON.stringify({ kind: 'single', dominantTypeId: 6, wingTypeId: 5 }),
+    );
+    expect(screen.getByTestId('enneagram-secondary').textContent).toBe('3');
+    expect(screen.getByTestId('enneagram-is-tie').textContent).toBe('false');
+  });
+
+  it('enneagramV2: empate real (resultTypeId ausente) expõe tiedTypeIds e ainda assim resolve enneagramResult pro de menor id, pra não quebrar Reports/Dashboard', async () => {
+    mockGetSession.mockResolvedValue({ data: { session: fakeSession } });
+    mockGetMe.mockResolvedValue({
+      ...fakeProfile,
+      testResult: {
+        resultTypeId: null,
+        answers: [1, 2, 3, 4, 1, 2, 3, 4, 1, 2, 3, 4],
+        completedAt: '2026-08-17T12:00:00Z',
+        testType: 'enneagram',
+        algorithmVersion: 'v2',
+        resultPayload: {
+          wing: null,
+          secondaryTendency: null,
+          isTie: true,
+          tiedTypeIds: [6, 3],
+          inconsistentTypeIds: [],
+        },
+      },
+    });
+
+    renderAuth();
+
+    await waitFor(() => expect(screen.getByTestId('authenticated').textContent).toBe('true'));
+    // menor id entre os empatados (3), não null — Reports/Dashboard continuam funcionando.
+    expect(screen.getByTestId('enneagram').textContent).toBe('3');
+    expect(screen.getByTestId('enneagram-is-tie').textContent).toBe('true');
+    // ordenado, independente da ordem em que veio do backend.
+    expect(screen.getByTestId('enneagram-tied-ids').textContent).toBe('3,6');
+  });
+
   it('saveTestResult chama POST /me/test-result e invalida o cache de /me', async () => {
     mockGetSession.mockResolvedValue({ data: { session: fakeSession } });
     mockGetMe.mockResolvedValue(fakeProfile);
@@ -164,6 +247,32 @@ describe('AuthContext', () => {
     );
     // getMe é chamado de novo (hidratação inicial + invalidação pós-save).
     await waitFor(() => expect(mockGetMe).toHaveBeenCalledTimes(2));
+  });
+
+  it('saveTestResult (forma genérica, usada pelo Eneagrama v2) repassa o payload direto pra api.addTestResult', async () => {
+    mockGetSession.mockResolvedValue({ data: { session: fakeSession } });
+    mockGetMe.mockResolvedValue(fakeProfile);
+    mockAddTestResult.mockResolvedValue({});
+
+    renderAuth();
+    await waitFor(() => expect(screen.getByTestId('authenticated').textContent).toBe('true'));
+
+    screen.getByText('save-test-result-v2').click();
+
+    await waitFor(() =>
+      expect(mockAddTestResult).toHaveBeenCalledWith({
+        algorithmVersion: 'v2',
+        resultTypeId: 6,
+        answers: [1, 2, 3, 4, 1, 2, 3, 4, 1, 2, 3, 4],
+        resultPayload: {
+          wing: { kind: 'single', dominantTypeId: 6, wingTypeId: 5 },
+          secondaryTendency: null,
+          isTie: false,
+          tiedTypeIds: null,
+          inconsistentTypeIds: [],
+        },
+      }),
+    );
   });
 
   it('expiração/logout de sessão (onAuthStateChange emitindo null) derruba isAuthenticated', async () => {

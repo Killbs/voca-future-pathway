@@ -1,11 +1,29 @@
 
 import { enneagramTypes, EnneagramType } from "@/data/enneagramTypes";
+import { WingResult, ENNEAGRAM_TRANSPARENCY_NOTE, ENNEAGRAM_INCONSISTENCY_NOTE } from "@/utils/enneagramCalculator";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Award, BrainCircuit, Briefcase, Laptop, Check } from "lucide-react";
+import { Award, BrainCircuit, Briefcase, Laptop, Check, Info, AlertTriangle } from "lucide-react";
+
+/**
+ * Shape normalizado que os dois consumidores (EnneagramTest.tsx, logo após
+ * calcular o resultado; ProfilePage.tsx, a partir do resultado persistido em
+ * `user.enneagramV2`) conseguem montar sem TestResults precisar saber de
+ * onde veio o dado. `isTie`/`tiedTypeIds`/`secondaryTendencyTypeId`/`wing`
+ * vêm `false`/`null`/`[]` para resultado v1 (sem essa camada) — mantém a
+ * tela igual à de antes desta tarefa nesse caso.
+ */
+export interface EnneagramResultSummary {
+  primaryTypeId: number | null;
+  isTie: boolean;
+  tiedTypeIds: number[] | null;
+  secondaryTendencyTypeId: number | null;
+  wing: WingResult | null;
+  inconsistentTypeIds: number[];
+}
 
 interface TestResultsProps {
-  resultTypeId: number;
+  result: EnneagramResultSummary;
   onRetake: () => void;
 }
 
@@ -30,8 +48,93 @@ const InfoCard = ({ title, icon, items }: { title: string, icon: React.ReactNode
     </Card>
 );
 
-const TestResults = ({ resultTypeId, onRetake }: TestResultsProps) => {
-  const resultType = enneagramTypes.find(t => t.id === resultTypeId) as EnneagramType;
+const wingLabel = (wing: WingResult): string => {
+  if (wing.kind === "single") {
+    return `Asa: ${wing.dominantTypeId}w${wing.wingTypeId}`;
+  }
+  return `Influência combinada dos tipos ${wing.candidateTypeIds[0]} e ${wing.candidateTypeIds[1]}`;
+};
+
+const TransparencyNote = () => (
+  <div className="flex items-start gap-3 bg-muted/50 border rounded-lg p-4 text-sm text-muted-foreground">
+    <Info className="h-5 w-5 shrink-0 mt-0.5 text-primary" />
+    <p>{ENNEAGRAM_TRANSPARENCY_NOTE}</p>
+  </div>
+);
+
+const PersonaCard = ({ resultType }: { resultType: EnneagramType }) => (
+  <>
+    <div>
+      <h3 className="text-xl font-bold mb-2">Perfil Profissional</h3>
+      <p className="text-muted-foreground">{resultType.description}</p>
+    </div>
+    <div className="grid md:grid-cols-3 gap-6">
+      <InfoCard title="Competências" icon={<BrainCircuit className="h-6 w-6 text-primary"/>} items={resultType.keyCompetencies} />
+      <InfoCard title="Áreas de Afinidade" icon={<Briefcase className="h-6 w-6 text-primary"/>} items={resultType.careers} />
+      <InfoCard title="Estilo de Trabalho" icon={<Laptop className="h-6 w-6 text-primary"/>} items={resultType.workStyle} />
+    </div>
+  </>
+);
+
+const TestResults = ({ result, onRetake }: TestResultsProps) => {
+  const { primaryTypeId, isTie, tiedTypeIds, secondaryTendencyTypeId, wing, inconsistentTypeIds } = result;
+  const hasInconsistencyNote = inconsistentTypeIds.length > 0;
+
+  if (isTie && tiedTypeIds && tiedTypeIds.length > 1) {
+    const tiedTypes = tiedTypeIds
+      .map((typeId) => enneagramTypes.find((type) => type.id === typeId))
+      .filter((type): type is EnneagramType => !!type);
+
+    return (
+      <div className="container mx-auto px-4 md:px-0 py-12 animate-[fade-in-up_0.5s]">
+        <Card className="max-w-5xl mx-auto overflow-hidden">
+          <CardHeader className="bg-gradient-to-br from-primary/90 to-primary/70 text-primary-foreground p-8">
+            <div className="flex items-center gap-4">
+              <Award className="h-16 w-16" />
+              <div>
+                <p className="text-sm font-medium opacity-80">Sua Persona Profissional</p>
+                <CardTitle className="text-3xl font-extrabold tracking-tighter">
+                  Combinação entre {tiedTypes.map((t) => t.name).join(" e ")}
+                </CardTitle>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="p-8 space-y-8">
+            <p className="text-muted-foreground">
+              Seu teste indicou uma combinação forte entre {tiedTypes.map((t) => `${t.id} — ${t.name}`).join(" e ")}. Em
+              vez de forçar um único resultado, veja como os dois se manifestam em você.
+            </p>
+            <div className="grid md:grid-cols-2 gap-8">
+              {tiedTypes.map((resultType) => (
+                <div key={resultType.id} className="space-y-6 border rounded-lg p-6">
+                  <h3 className="text-2xl font-bold text-primary">{resultType.professionalTitle}</h3>
+                  <PersonaCard resultType={resultType} />
+                </div>
+              ))}
+            </div>
+            {hasInconsistencyNote && (
+              <div className="flex items-start gap-3 bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-sm">
+                <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5 text-amber-600" />
+                <p>{ENNEAGRAM_INCONSISTENCY_NOTE}</p>
+              </div>
+            )}
+            <TransparencyNote />
+            <div className="text-center mt-8">
+              <Button variant="outline" size="lg" onClick={onRetake}>
+                Recalcular minha persona
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  const resultType = primaryTypeId != null ? enneagramTypes.find((t) => t.id === primaryTypeId) : undefined;
+  if (!resultType) return null;
+
+  const secondaryType =
+    secondaryTendencyTypeId != null ? enneagramTypes.find((t) => t.id === secondaryTendencyTypeId) : undefined;
 
   return (
     <div className="container mx-auto px-4 md:px-0 py-12 animate-[fade-in-up_0.5s]">
@@ -48,17 +151,30 @@ const TestResults = ({ resultTypeId, onRetake }: TestResultsProps) => {
             </div>
         </CardHeader>
         <CardContent className="p-8 space-y-8">
-          <div>
-            <h3 className="text-xl font-bold mb-2">Perfil Profissional</h3>
-            <p className="text-muted-foreground">{resultType.description}</p>
-          </div>
-          
-          <div className="grid md:grid-cols-3 gap-6">
-             <InfoCard title="Competências" icon={<BrainCircuit className="h-6 w-6 text-primary"/>} items={resultType.keyCompetencies} />
-             <InfoCard title="Áreas de Afinidade" icon={<Briefcase className="h-6 w-6 text-primary"/>} items={resultType.careers} />
-             <InfoCard title="Estilo de Trabalho" icon={<Laptop className="h-6 w-6 text-primary"/>} items={resultType.workStyle} />
-          </div>
-          
+          {(wing || secondaryType) && (
+            <div className="flex flex-wrap gap-3 text-sm">
+              {wing && (
+                <span className="bg-primary/10 text-primary rounded-full px-3 py-1 font-medium">{wingLabel(wing)}</span>
+              )}
+              {secondaryType && (
+                <span className="bg-secondary rounded-full px-3 py-1 font-medium">
+                  Forte tendência ao tipo {secondaryType.id} — {secondaryType.name}
+                </span>
+              )}
+            </div>
+          )}
+
+          <PersonaCard resultType={resultType} />
+
+          {hasInconsistencyNote && (
+            <div className="flex items-start gap-3 bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-sm">
+              <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5 text-amber-600" />
+              <p>{ENNEAGRAM_INCONSISTENCY_NOTE}</p>
+            </div>
+          )}
+
+          <TransparencyNote />
+
           <div className="text-center mt-8">
             <Button variant="outline" size="lg" onClick={onRetake}>
               Recalcular minha persona

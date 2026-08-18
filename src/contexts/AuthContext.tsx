@@ -2,13 +2,40 @@ import React, { createContext, useState, useEffect, useMemo, ReactNode } from 'r
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabaseClient';
-import { api } from '@/lib/api';
+import { api, CreateTestResultPayload } from '@/lib/api';
 import { getOrCreateMockExtras, updateMockExtras, clearMockExtras, MockUserExtras } from '@/lib/mockUserExtras';
 import { EnneagramType, enneagramTypes } from '@/data/enneagramTypes';
+import { WingResult } from '@/utils/enneagramCalculator';
+
+/**
+ * Metadados extras do Eneagrama v2 endurecido (docs/eneagrama-teste-completo.md,
+ * seções 5-7) — `null` para resultados v1 ou quando não há teste feito.
+ * `tiedTypeIds` só é não-nulo em caso de empate real (seção 7.2): nesse caso
+ * `enneagramResult` (abaixo) já resolve para o tipo de menor id entre os
+ * empatados, só para que telas que assumem um único resultado (Reports,
+ * Dashboard) continuem funcionando sem mudança — a tela de resultado do
+ * teste (`TestResults.tsx`) é que usa `tiedTypeIds` para exibir o resultado
+ * duplo de verdade, em vez de esconder o empate.
+ */
+export interface EnneagramV2Meta {
+  wing: WingResult | null;
+  secondaryTendencyTypeId: number | null;
+  inconsistentTypeIds: number[];
+  isTie: boolean;
+  tiedTypeIds: number[] | null;
+}
 
 export interface User extends MockUserExtras {
-  /** Vem do resultado real do teste vocacional persistido no backend (`GET /me` → `testResult`), não do mock — ver `saveTestResult`. */
+  /**
+   * Vem do resultado real do teste vocacional persistido no backend
+   * (`GET /me` → `testResult`), não do mock — ver `saveTestResult`. Em caso
+   * de empate real no Eneagrama v2 (ver `enneagramV2.isTie`), resolve para o
+   * tipo de menor id entre os empatados — nunca `null` só por causa do
+   * empate, pra não quebrar quem só lê `enneagramResult` (Reports, Dashboard).
+   */
   enneagramResult: EnneagramType | null;
+  /** `null` para resultado v1 ou ausente — ver `EnneagramV2Meta`. */
+  enneagramV2: EnneagramV2Meta | null;
   id: string;
   email: string;
   name: string;
@@ -59,9 +86,15 @@ interface AuthContextType {
    * Persiste o resultado de uma tentativa do teste vocacional via
    * POST /me/test-result e atualiza `user.enneagramResult`. No-op se não
    * houver sessão (usuário anônimo em /teste continua vendo o resultado só
-   * localmente, ver EnneagramTest.tsx).
+   * localmente, ver EnneagramTest.tsx). Duas formas, mesmo racional de
+   * `api.addTestResult`: `(resultTypeId, answers)` — formato antigo (v1),
+   * `(payload)` — forma genérica usada pelo Eneagrama v2 (asa, tendência
+   * secundária, consistência, empate — ver `resultPayload`).
    */
-  saveTestResult: (resultTypeId: number, answers: number[]) => Promise<void>;
+  saveTestResult: {
+    (resultTypeId: number, answers: number[]): Promise<void>;
+    (payload: CreateTestResultPayload): Promise<void>;
+  };
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -118,9 +151,41 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     const extras = getOrCreateMockExtras(session.user.id);
     const preferences = (meQuery.data.preferences ?? {}) as Partial<User>;
-    const enneagramResult = meQuery.data.testResult
-      ? (enneagramTypes.find((type) => type.id === meQuery.data.testResult?.resultTypeId) ?? null)
-      : null;
+    const testResult = meQuery.data.testResult;
+
+    let enneagramResult: EnneagramType | null = null;
+    let enneagramV2: EnneagramV2Meta | null = null;
+
+    if (testResult && (testResult.testType ?? 'enneagram') === 'enneagram') {
+      if (testResult.algorithmVersion === 'v2') {
+        const payload = (testResult.resultPayload ?? {}) as {
+          wing?: WingResult | null;
+          secondaryTendency?: number | null;
+          isTie?: boolean;
+          tiedTypeIds?: number[] | null;
+          inconsistentTypeIds?: number[];
+        };
+        const isTie = Boolean(payload.isTie);
+        const tiedTypeIds = isTie && payload.tiedTypeIds && payload.tiedTypeIds.length > 0
+          ? [...payload.tiedTypeIds].sort((a, b) => a - b)
+          : null;
+        // Reports/Dashboard leem só `enneagramResult` — em empate real, usa
+        // o de menor id como "principal" pra não quebrar essas telas (ver
+        // comentário em EnneagramV2Meta). O resultado duplo de verdade só
+        // aparece via `enneagramV2.tiedTypeIds` (TestResults.tsx).
+        const primaryTypeId = testResult.resultTypeId ?? tiedTypeIds?.[0] ?? null;
+        enneagramResult = primaryTypeId != null ? (enneagramTypes.find((type) => type.id === primaryTypeId) ?? null) : null;
+        enneagramV2 = {
+          wing: payload.wing ?? null,
+          secondaryTendencyTypeId: payload.secondaryTendency ?? null,
+          inconsistentTypeIds: payload.inconsistentTypeIds ?? [],
+          isTie,
+          tiedTypeIds,
+        };
+      } else {
+        enneagramResult = testResult.resultTypeId != null ? (enneagramTypes.find((type) => type.id === testResult.resultTypeId) ?? null) : null;
+      }
+    }
 
     return {
       id: meQuery.data.id,
@@ -134,6 +199,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       ...preferences,
       ...extras,
       enneagramResult,
+      enneagramV2,
     };
   }, [session, meQuery.data]);
 
@@ -182,11 +248,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     await queryClient.invalidateQueries({ queryKey: ['me'] });
   };
 
-  const saveTestResult = async (resultTypeId: number, answers: number[]) => {
+  const saveTestResult = (async (arg1: number | CreateTestResultPayload, arg2?: number[]) => {
     if (!session) return;
-    await api.addTestResult(resultTypeId, answers);
+    if (typeof arg1 === 'number') {
+      await api.addTestResult(arg1, arg2 ?? []);
+    } else {
+      await api.addTestResult(arg1);
+    }
     await queryClient.invalidateQueries({ queryKey: ['me'] });
-  };
+  }) as AuthContextType['saveTestResult'];
 
   const deleteAccount = async () => {
     if (!session) return;

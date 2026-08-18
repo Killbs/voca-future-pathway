@@ -111,7 +111,17 @@ const ProfilePage = () => {
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="p-0 sm:p-0">
-                           <TestResults resultTypeId={user.enneagramResult.id} onRetake={handleRetake} />
+                           <TestResults
+                             result={{
+                               primaryTypeId: user.enneagramResult.id,
+                               isTie: user.enneagramV2?.isTie ?? false,
+                               tiedTypeIds: user.enneagramV2?.tiedTypeIds ?? null,
+                               secondaryTendencyTypeId: user.enneagramV2?.secondaryTendencyTypeId ?? null,
+                               wing: user.enneagramV2?.wing ?? null,
+                               inconsistentTypeIds: user.enneagramV2?.inconsistentTypeIds ?? [],
+                             }}
+                             onRetake={handleRetake}
+                           />
                         </CardContent>
                     </Card>
                 </div>
