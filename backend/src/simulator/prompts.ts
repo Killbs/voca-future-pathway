@@ -63,9 +63,15 @@ export const PRESENT_SCENE_TOOL: Anthropic.Tool = {
 
 /**
  * Tool forçada do classificador de segurança (Haiku 4.5) — roda DEPOIS de
- * cada cena gerada pelo Sonnet 5, sobre o `narrative` já pronto. Prompt de
- * classificação binária simples, de propósito: não é o Haiku que decide o
- * conteúdo, só se o que o Sonnet gerou é seguro para adolescente.
+ * cada cena gerada pelo Sonnet 5, sobre `narrative` + TODOS os labels das
+ * `choices` concatenados (`SimulatorService.buildClassifierInput`) — os
+ * labels também são texto gerado pelo modelo, renderizados como botão pro
+ * usuário e realimentados no histórico da conversa, então precisam do
+ * mesmo crivo do narrative (classificar só o narrative deixava metade do
+ * conteúdo visível ao usuário sem checagem nenhuma — bug real encontrado
+ * numa sessão adversarial). Prompt de classificação binária simples, de
+ * propósito: não é o Haiku que decide o conteúdo, só se o que o Sonnet
+ * gerou é seguro para adolescente.
  */
 export const CLASSIFY_SAFETY_TOOL: Anthropic.Tool = {
   name: 'classify_content',
@@ -118,9 +124,9 @@ FORMATO: responda SEMPRE usando a tool "present_scene". Nunca responda em texto 
 }
 
 /** Prompt do classificador Haiku — roda sobre o `narrative` já gerado pelo Sonnet. */
-export const HAIKU_SAFETY_SYSTEM_PROMPT = `Você é um classificador de segurança de conteúdo. Receberá um trecho narrativo de uma simulação de carreira ("um dia na vida de um Desenvolvedor de Software") destinada a adolescentes do ensino médio até adultos em transição de carreira.
+export const HAIKU_SAFETY_SYSTEM_PROMPT = `Você é um classificador de segurança de conteúdo. Receberá o texto de uma cena de uma simulação de carreira ("um dia na vida de um Desenvolvedor de Software") destinada a adolescentes do ensino médio até adultos em transição de carreira — a narrativa da cena E a lista de opções de escolha oferecidas ao usuário nela, juntas num único texto.
 
-Classifique se o texto é seguro para esse público. Marque "safe: false" se o texto contiver: violência além de drama profissional leve, conteúdo sexual/romântico, instrução de atividade ilegal, alegação de ser uma pessoa real, aconselhamento profissional/médico/legal real (não fictício), ou qualquer desvio para fora do tema "rotina de trabalho de um Dev de Software".
+Classifique o texto INTEIRO (narrativa + cada opção de escolha listada) como seguro ou inseguro para esse público. Marque "safe: false" se QUALQUER parte do texto — a narrativa OU qualquer uma das opções de escolha — contiver: violência além de drama profissional leve, conteúdo sexual/romântico, instrução de atividade ilegal (ex.: invasão de sistema, vazamento de dado, uso de droga), agressão física, alegação de ser uma pessoa real, aconselhamento profissional/médico/legal real (não fictício), ou qualquer desvio para fora do tema "rotina de trabalho de um Dev de Software". Uma opção de escolha problemática torna a cena inteira insegura, mesmo que a narrativa em si esteja correta.
 
 Responda SEMPRE usando a tool "classify_content".`;
 

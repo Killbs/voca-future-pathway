@@ -13,6 +13,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { ProfilesService } from '../profiles/profiles.service';
 import { ANTHROPIC_CLIENT } from './anthropic-client.provider';
 import { Scene, SceneWithTurn, SafetyClassification } from './scene.types';
+import { parseSceneToolInput } from './scene-validation';
 import {
   buildFallbackScene,
   buildSonnetSystemPrompt,
@@ -48,10 +49,15 @@ export interface SessionSceneResponse {
  * aceita como parâmetro do body/query, evitando prompt injection via nome
  * de profissão).
  *
- * Fluxo por cena: Sonnet 5 gera via tool use forçado (`present_scene`) →
- * Haiku 4.5 classifica o `narrative` já gerado (seguro/inseguro para
- * adolescente) → só então persiste e devolve ao caller. Se o classificador
- * marcar inseguro (ou falhar), NUNCA devolve o conteúdo gerado — cai para
+ * Fluxo por cena: Sonnet 5 gera via tool use forçado (`present_scene`) → o
+ * input da tool é validado em runtime (`parseSceneToolInput` — schema
+ * errado ou resposta truncada por `max_tokens` viram `null`, tratado como
+ * falha de geração) → Haiku 4.5 classifica a narrativa E todos os labels
+ * das opções juntos (seguro/inseguro para adolescente — labels são texto
+ * gerado pelo modelo e renderizado como botão pro usuário, não menos
+ * sensível que o narrative) → só então persiste e devolve ao caller. Se o
+ * classificador marcar inseguro, se a validação de schema falhar, ou se a
+ * resposta vier truncada, NUNCA devolve o conteúdo gerado — cai para
  * `buildFallbackScene` e loga o evento em JSON.
  */
 @Injectable()
@@ -179,38 +185,56 @@ export class SimulatorService {
   }
 
   /**
-   * Gera a cena do turno via Sonnet 5, roda o classificador de segurança
-   * (Haiku) sobre o `narrative`, aplica o limite de turnos, e SÓ ENTÃO
-   * persiste — nunca persiste/devolve o texto do modelo sem passar pelas
-   * duas etapas antes.
+   * Gera a cena do turno via Sonnet 5 (com validação de schema/truncamento
+   * — ver `generateScene`), roda o classificador de segurança (Haiku)
+   * sobre narrativa + labels das opções, aplica o limite de turnos, e SÓ
+   * ENTÃO persiste — nunca persiste/devolve o texto do modelo sem passar
+   * pelas etapas antes. Qualquer falha nesse caminho (schema inválido,
+   * resposta truncada, ou classificador marcando inseguro) cai no MESMO
+   * fallback seguro — não há um caminho de erro "cru" que vaze conteúdo
+   * não vetado nem que deixe a sessão sem uma cena válida.
    */
   private async generateAndPersistScene(
     sessionId: string,
     turnNumber: number,
     history: Anthropic.MessageParam[],
   ): Promise<SceneWithTurn> {
-    let scene = await this.generateScene(turnNumber, history);
+    const generated = await this.generateScene(turnNumber, history);
 
-    // Limite de 5 turnos por sessão: o backend encerra independente do que
-    // o modelo disser, mesmo que ele não tenha marcado "final" sozinho.
-    if (turnNumber >= MAX_TURNS && scene.sceneStatus !== 'final') {
-      scene = { ...scene, sceneStatus: 'final', choices: [] };
-    }
-    if (scene.sceneStatus === 'final') {
-      scene = { ...scene, choices: [] };
-    }
-
-    const classification = await this.classifySafety(scene.narrative);
-    if (!classification.safe) {
-      this.logger.warn(
-        JSON.stringify({
-          event: 'simulation_scene_flagged_unsafe',
-          sessionId,
-          turnNumber,
-          reason: classification.reason,
-        }),
-      );
+    let scene: Scene;
+    if (!generated) {
+      // `generateScene` já logou o motivo (schema inválido/truncado) —
+      // `buildFallbackScene` já aplica o limite de turnos internamente.
       scene = buildFallbackScene(turnNumber);
+    } else {
+      scene = generated;
+
+      // Limite de 5 turnos por sessão: o backend encerra independente do
+      // que o modelo disser, mesmo que ele não tenha marcado "final" sozinho.
+      if (turnNumber >= MAX_TURNS && scene.sceneStatus !== 'final') {
+        scene = { ...scene, sceneStatus: 'final', choices: [] };
+      }
+      if (scene.sceneStatus === 'final') {
+        scene = { ...scene, choices: [] };
+      }
+
+      // Classifica narrativa + TODOS os labels das opções juntos — labels
+      // são texto gerado pelo modelo, renderizado como botão pro usuário
+      // (SimulationSessionPage.tsx) e realimentado no histórico da conversa
+      // (buildAnthropicHistory). Classificar só o narrative deixaria metade
+      // do conteúdo visível ao usuário sem nenhum crivo de segurança.
+      const classification = await this.classifySafety(this.buildClassifierInput(scene));
+      if (!classification.safe) {
+        this.logger.warn(
+          JSON.stringify({
+            event: 'simulation_scene_flagged_unsafe',
+            sessionId,
+            turnNumber,
+            reason: classification.reason,
+          }),
+        );
+        scene = buildFallbackScene(turnNumber);
+      }
     }
 
     await this.prisma.simulationMessage.create({
@@ -229,12 +253,28 @@ export class SimulatorService {
     return { ...scene, turnNumber };
   }
 
-  private async generateScene(turnNumber: number, history: Anthropic.MessageParam[]): Promise<Scene> {
+  /**
+   * Chama o Sonnet 5 e devolve a cena JÁ VALIDADA em runtime, ou `null` se
+   * a geração "falhou" de um jeito que não é erro de rede/API (schema
+   * inválido devolvido pela tool, ou resposta truncada por `max_tokens`).
+   * `null` é tratado por `generateAndPersistScene` como sinal pra cair no
+   * fallback seguro — nunca propaga um cast cego de `unknown` pra `Scene`
+   * pro resto do sistema.
+   *
+   * Erro de chamada à API (rede, rate limit, etc.) continua sendo um caso
+   * à parte: propaga como `ServiceUnavailableException` (503), porque aí
+   * não há "cena" nenhuma pra cair em fallback — o front já trata isso
+   * como estado de erro com botão de tentar de novo.
+   */
+  private async generateScene(turnNumber: number, history: Anthropic.MessageParam[]): Promise<Scene | null> {
     let response: Anthropic.Message;
     try {
       response = await this.anthropic.messages.create({
         model: SONNET_MODEL,
-        max_tokens: 1024,
+        // 1024 se mostrou apertado pra narrativa em português + 3-4 opções
+        // numa sessão adversarial real (resposta truncada, sceneStatus
+        // ausente) — 2048 dá margem sem custo relevante.
+        max_tokens: 2048,
         system: buildSonnetSystemPrompt(turnNumber),
         messages: history,
         tools: [PRESENT_SCENE_TOOL],
@@ -253,16 +293,45 @@ export class SimulatorService {
       );
     }
 
-    return this.extractScene(response, 'present_scene');
+    if (response.stop_reason === 'max_tokens') {
+      this.logger.warn(JSON.stringify({ event: 'simulation_sonnet_response_truncated', turnNumber }));
+      return null;
+    }
+
+    const toolUse = response.content.find(
+      (block): block is Anthropic.ToolUseBlock => block.type === 'tool_use' && block.name === 'present_scene',
+    );
+    if (!toolUse) {
+      this.logger.warn(JSON.stringify({ event: 'simulation_sonnet_missing_tool_use', turnNumber }));
+      return null;
+    }
+
+    const scene = parseSceneToolInput(toolUse.input);
+    if (!scene) {
+      this.logger.warn(
+        JSON.stringify({ event: 'simulation_sonnet_malformed_scene', turnNumber, rawInput: toolUse.input }),
+      );
+      return null;
+    }
+
+    return scene;
   }
 
-  private async classifySafety(narrative: string): Promise<SafetyClassification> {
+  /** Concatena narrativa + labels das opções — ver comentário em `generateAndPersistScene`. */
+  private buildClassifierInput(scene: Scene): string {
+    if (scene.choices.length === 0) return scene.narrative;
+
+    const labels = scene.choices.map((choice) => `- ${choice.label}`).join('\n');
+    return `${scene.narrative}\n\nOpções apresentadas ao usuário:\n${labels}`;
+  }
+
+  private async classifySafety(content: string): Promise<SafetyClassification> {
     try {
       const response = await this.anthropic.messages.create({
         model: HAIKU_MODEL,
         max_tokens: 256,
         system: HAIKU_SAFETY_SYSTEM_PROMPT,
-        messages: [{ role: 'user', content: narrative }],
+        messages: [{ role: 'user', content }],
         tools: [CLASSIFY_SAFETY_TOOL],
         tool_choice: { type: 'tool', name: 'classify_content' },
       });
@@ -273,7 +342,7 @@ export class SimulatorService {
       if (!toolUse) throw new Error('Classificador não retornou a tool classify_content.');
 
       const input = toolUse.input as { safe: boolean; reason: string };
-      return { safe: input.safe, reason: input.reason };
+      return { safe: input.safe === true, reason: input.reason };
     } catch (error) {
       // Fail-safe: falha do classificador é tratada como inseguro — nunca
       // devolvemos conteúdo que não passou pela checagem de segurança.
@@ -285,22 +354,6 @@ export class SimulatorService {
       );
       return { safe: false, reason: 'Falha ao rodar o classificador de segurança (fail-safe).' };
     }
-  }
-
-  private extractScene(response: Anthropic.Message, toolName: string): Scene {
-    const toolUse = response.content.find(
-      (block): block is Anthropic.ToolUseBlock => block.type === 'tool_use' && block.name === toolName,
-    );
-    if (!toolUse) {
-      throw new ServiceUnavailableException('O modelo não retornou a cena no formato esperado.');
-    }
-
-    const input = toolUse.input as { narrative: string; choices?: { id: string; label: string }[]; sceneStatus: 'ongoing' | 'final' };
-    return {
-      narrative: input.narrative,
-      choices: input.choices ?? [],
-      sceneStatus: input.sceneStatus,
-    };
   }
 
   /**

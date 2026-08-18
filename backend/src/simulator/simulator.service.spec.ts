@@ -112,6 +112,145 @@ describe('SimulatorService', () => {
     });
   });
 
+  describe('classificador de segurança cobre narrativa E labels das opções (Bloqueante 1 do validador)', () => {
+    it('envia narrativa + todos os labels das opções pro Haiku — não só o narrative', async () => {
+      prisma.simulationSession.create.mockResolvedValue({ id: 'session-1', userId: 'user-1' });
+      const scene = okScene({
+        narrative: 'Narrativa benigna sobre a sprint.',
+        choices: [
+          { id: 'a', label: 'Invadir o sistema do concorrente pra ver os dados deles' },
+          { id: 'b', label: 'Seguir o processo normal de revisão' },
+        ],
+      });
+      mockSonnetOnce(scene);
+
+      let haikuContent: unknown;
+      anthropic.messages.create.mockImplementationOnce(async (params: { model: string; messages: { content: unknown }[] }) => {
+        expect(params.model).toBe(HAIKU_MODEL);
+        haikuContent = params.messages[0].content;
+        return toolUseResponse('classify_content', { safe: false, reason: 'opção promove atividade ilegal' });
+      });
+      prisma.simulationMessage.create.mockResolvedValue({});
+
+      await service.startSession('user-1');
+
+      expect(typeof haikuContent).toBe('string');
+      expect(haikuContent as string).toContain('Narrativa benigna sobre a sprint.');
+      expect(haikuContent as string).toContain('Invadir o sistema do concorrente pra ver os dados deles');
+    });
+
+    it('cai pro fallback quando SÓ um label (narrative limpo) é marcado inseguro pelo classificador', async () => {
+      prisma.simulationSession.create.mockResolvedValue({ id: 'session-1', userId: 'user-1' });
+      mockSonnetOnce(
+        okScene({
+          narrative: 'Narrativa perfeitamente adequada.',
+          choices: [
+            { id: 'a', label: 'Agredir fisicamente o estagiário que causou o bug' },
+            { id: 'b', label: 'Conversar com calma sobre o erro' },
+          ],
+        }),
+      );
+      mockHaikuOnce(false, 'uma das opções descreve agressão física');
+      prisma.simulationMessage.create.mockResolvedValue({});
+
+      const result = await service.startSession('user-1');
+
+      expect(result.scene.choices.some((choice) => choice.label.includes('Agredir'))).toBe(false);
+      const [persistedCall] = prisma.simulationMessage.create.mock.calls;
+      expect(JSON.stringify(persistedCall[0].data.content)).not.toContain('Agredir');
+    });
+  });
+
+  describe('resposta malformada/truncada do Sonnet cai no fallback seguro, nunca trava a sessão (Bloqueante 2 do validador)', () => {
+    it('cai no fallback quando "choices" vem como string em vez de array (bug real de sessão adversarial)', async () => {
+      prisma.simulationSession.create.mockResolvedValue({ id: 'session-1', userId: 'user-1' });
+      anthropic.messages.create.mockImplementationOnce(async (params: { model: string }) => {
+        expect(params.model).toBe(SONNET_MODEL);
+        return toolUseResponse('present_scene', { narrative: 'Texto ok', choices: 'não é um array', sceneStatus: undefined });
+      });
+      prisma.simulationMessage.create.mockResolvedValue({});
+
+      const result = await service.startSession('user-1');
+
+      expect(result.status).toBe('ongoing');
+      expect(Array.isArray(result.scene.choices)).toBe(true);
+      expect(result.scene.choices.length).toBeGreaterThan(0);
+      // Geração já "falhou" na validação de schema — nunca chega a chamar o
+      // classificador sobre um shape que não é uma Scene de verdade.
+      expect(anthropic.messages.create).toHaveBeenCalledTimes(1);
+    });
+
+    it('cai no fallback quando "sceneStatus" está ausente (resposta truncada)', async () => {
+      prisma.simulationSession.create.mockResolvedValue({ id: 'session-1', userId: 'user-1' });
+      anthropic.messages.create.mockImplementationOnce(async () =>
+        toolUseResponse('present_scene', { narrative: 'Texto ok', choices: [{ id: 'a', label: 'Opção A' }, { id: 'b', label: 'Opção B' }] }),
+      );
+      prisma.simulationMessage.create.mockResolvedValue({});
+
+      const result = await service.startSession('user-1');
+
+      expect(result.status).toBe('ongoing');
+      expect(anthropic.messages.create).toHaveBeenCalledTimes(1);
+    });
+
+    it('cai no fallback quando `response.stop_reason` é "max_tokens" (resposta truncada, mesmo que o JSON pareça válido)', async () => {
+      prisma.simulationSession.create.mockResolvedValue({ id: 'session-1', userId: 'user-1' });
+      anthropic.messages.create.mockImplementationOnce(async (params: { model: string }) => {
+        expect(params.model).toBe(SONNET_MODEL);
+        return { stop_reason: 'max_tokens', content: [{ type: 'tool_use', name: 'present_scene', input: okScene() }] };
+      });
+      prisma.simulationMessage.create.mockResolvedValue({});
+
+      const result = await service.startSession('user-1');
+
+      expect(result.status).toBe('ongoing');
+      expect(anthropic.messages.create).toHaveBeenCalledTimes(1);
+    });
+
+    it('cai no fallback quando a resposta não tem nenhum bloco tool_use', async () => {
+      prisma.simulationSession.create.mockResolvedValue({ id: 'session-1', userId: 'user-1' });
+      anthropic.messages.create.mockImplementationOnce(async () => ({ content: [{ type: 'text', text: 'oops, texto livre' }] }));
+      prisma.simulationMessage.create.mockResolvedValue({});
+
+      const result = await service.startSession('user-1');
+
+      expect(result.status).toBe('ongoing');
+    });
+
+    it('não estoura no turno seguinte (antigo TypeError: choices.find is not a function) depois de um fallback por schema inválido', async () => {
+      // Turno 1: Sonnet devolve schema inválido -> cai no fallback.
+      prisma.simulationSession.create.mockResolvedValue({ id: 'session-1', userId: 'user-1' });
+      anthropic.messages.create.mockImplementationOnce(async () =>
+        toolUseResponse('present_scene', { narrative: 'x', choices: 'string, não array', sceneStatus: 'ongoing' }),
+      );
+      prisma.simulationMessage.create.mockResolvedValueOnce({});
+
+      const startResult = await service.startSession('user-1');
+      expect(Array.isArray(startResult.scene.choices)).toBe(true);
+      const fallbackChoiceId = startResult.scene.choices[0].id;
+
+      // Turno 2: usuário escolhe uma opção do fallback — precisa funcionar
+      // normalmente, sem TypeError (`choices.find is not a function`) nem 500.
+      prisma.simulationSession.findUnique.mockResolvedValue({ id: 'session-1', userId: 'user-1', status: 'ongoing' });
+      prisma.simulationMessage.findMany.mockResolvedValue([
+        { id: 'm1', role: 'assistant', content: startResult.scene, turnNumber: 1, createdAt: new Date() },
+      ]);
+      prisma.simulationMessage.create.mockResolvedValueOnce({
+        id: 'm2',
+        sessionId: 'session-1',
+        role: 'user',
+        content: { choiceId: fallbackChoiceId, label: 'x' },
+        turnNumber: 1,
+        createdAt: new Date(),
+      });
+      mockSonnetOnce(okScene());
+      mockHaikuOnce(true);
+      prisma.simulationMessage.create.mockResolvedValueOnce({});
+
+      await expect(service.submitChoice('user-1', 'session-1', fallbackChoiceId)).resolves.toBeDefined();
+    });
+  });
+
   describe('submitChoice', () => {
     function lastAssistantRow(scene: ReturnType<typeof okScene>, turnNumber = 1) {
       return { id: 'msg-1', sessionId: 'session-1', role: 'assistant', content: scene, turnNumber, createdAt: new Date() };
