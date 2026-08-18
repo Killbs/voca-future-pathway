@@ -31,6 +31,7 @@ import SimulationSessionPage from "./pages/dashboard/SimulationSessionPage";
 import PurposePage from "./pages/PurposePage";
 import PurposeDiscoveryPage from "./pages/dashboard/PurposeDiscoveryPage";
 import PurposeJourneyPage from "./pages/dashboard/PurposeJourneyPage";
+import RiasecTestPage from "./pages/dashboard/RiasecTestPage";
 import FutureVisionPage from "./pages/dashboard/FutureVisionPage";
 import { ThemeProvider } from "./components/theme-provider";
 
@@ -69,6 +70,15 @@ const App = () => (
               <Route path="/dashboard/perfil" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
               <Route path="/dashboard/proposito" element={<ProtectedRoute><PurposeDiscoveryPage /></ProtectedRoute>} />
               <Route path="/dashboard/proposito/jornada" element={<ProtectedRoute><PurposeJourneyPage /></ProtectedRoute>} />
+              {/*
+                RIASEC (Holland Code) — 2ª etapa opcional "aprofunde sua
+                persona" depois do Eneagrama (docs/architecture.md,
+                "Generalização de test_results"). Sem RequiresGuardianConsent:
+                teste vocacional continua liberado para menor sem consentimento
+                do responsável (só simulador/mentorias/comunidades são
+                bloqueados — ver "Gating de features para menor").
+              */}
+              <Route path="/dashboard/proposito/riasec" element={<ProtectedRoute><RiasecTestPage /></ProtectedRoute>} />
               <Route path="/dashboard/trilhas" element={<ProtectedRoute><PathsPage /></ProtectedRoute>} />
               <Route
                 path="/dashboard/mentorias"

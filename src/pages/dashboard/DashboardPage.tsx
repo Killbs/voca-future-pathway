@@ -1,6 +1,7 @@
 
 import DashboardLayout from "@/components/layout/DashboardLayout"
 import { useAuth } from "@/hooks/useAuth"
+import { useRiasecResult } from "@/hooks/useRiasecResult"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Link } from "react-router-dom"
@@ -12,6 +13,8 @@ import NewsFeed from "@/components/dashboard/NewsFeed"
 
 const DashboardPage = () => {
     const { user } = useAuth();
+    const { data: riasecResult, isLoading: isRiasecLoading } = useRiasecResult();
+    const showRiasecCta = !!user?.enneagramResult && !isRiasecLoading && !riasecResult;
 
     return (
         <DashboardLayout>
@@ -57,9 +60,16 @@ const DashboardPage = () => {
                         </CardHeader>
                         <CardContent>
                              {user?.enneagramResult ? (
-                                <Button asChild>
-                                    <Link to="/dashboard/perfil">Ver persona completa <ArrowRight className="ml-2 h-4 w-4" /></Link>
-                                </Button>
+                                <div className="flex flex-wrap gap-3">
+                                    <Button asChild>
+                                        <Link to="/dashboard/perfil">Ver persona completa <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                                    </Button>
+                                    {showRiasecCta && (
+                                        <Button asChild variant="outline">
+                                            <Link to="/dashboard/proposito/riasec">Aprofundar com RIASEC <Sparkles className="ml-2 h-4 w-4" /></Link>
+                                        </Button>
+                                    )}
+                                </div>
                              ) : (
                                 <Button asChild>
                                     <Link to="/teste">Fazer o teste <ArrowRight className="ml-2 h-4 w-4" /></Link>
