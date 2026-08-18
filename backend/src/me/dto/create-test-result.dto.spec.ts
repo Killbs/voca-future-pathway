@@ -64,7 +64,19 @@ describe('CreateTestResultDto — testType="enneagram", algorithmVersion="v1" (d
   });
 });
 
+/**
+ * Erro da validação cruzada `IsValidEnneagramV2ResultPayload` (shape de
+ * `resultPayload` pra Eneagrama v2) — aparece na propriedade dummy
+ * `enneagramV2PayloadShapeCheck`, mesmo racional de `shapeError` acima.
+ */
+function v2PayloadShapeError(errors: Awaited<ReturnType<typeof validateDto>>) {
+  return errors.find((e) => e.property === 'enneagramV2PayloadShapeCheck');
+}
+
 describe('CreateTestResultDto — testType="enneagram", algorithmVersion="v2" (Eneagrama endurecido, empate possível)', () => {
+  const validSingleWing = { kind: 'single', dominantTypeId: 6, wingTypeId: 5 };
+  const validCombinedWing = { kind: 'combined', dominantTypeId: 6, candidateTypeIds: [5, 7] };
+
   it('aceita resultTypeId presente (tipo único, sem empate) mesmo sem resultPayload', async () => {
     const errors = await validateDto({
       testType: 'enneagram',
@@ -75,12 +87,52 @@ describe('CreateTestResultDto — testType="enneagram", algorithmVersion="v2" (E
     expect(errors).toHaveLength(0);
   });
 
-  it('aceita resultTypeId ausente quando resultPayload está presente (empate real — ver tiedTypeIds)', async () => {
+  it('aceita resultTypeId + resultPayload completo (tipo único, com asa/tendência secundária persistidos para re-exibição)', async () => {
+    const errors = await validateDto({
+      testType: 'enneagram',
+      algorithmVersion: 'v2',
+      resultTypeId: 6,
+      answers: [1, 2, 3, 4, 1, 2, 3, 4, 1, 2, 3, 4],
+      resultPayload: {
+        wing: validSingleWing,
+        secondaryTendency: 3,
+        isTie: false,
+        tiedTypeIds: null,
+        inconsistentTypeIds: [],
+      },
+    });
+    expect(errors).toHaveLength(0);
+  });
+
+  it('aceita wing "combined" (empate entre as 2 asas candidatas)', async () => {
+    const errors = await validateDto({
+      testType: 'enneagram',
+      algorithmVersion: 'v2',
+      resultTypeId: 6,
+      answers: [1, 2, 3, 4, 1, 2, 3, 4, 1, 2, 3, 4],
+      resultPayload: {
+        wing: validCombinedWing,
+        secondaryTendency: null,
+        isTie: false,
+        tiedTypeIds: null,
+        inconsistentTypeIds: [1, 6],
+      },
+    });
+    expect(errors).toHaveLength(0);
+  });
+
+  it('aceita resultTypeId ausente quando resultPayload está presente e completo (empate real — ver tiedTypeIds)', async () => {
     const errors = await validateDto({
       testType: 'enneagram',
       algorithmVersion: 'v2',
       answers: [1, 2, 3, 4, 1, 2, 3, 4, 1, 2, 3, 4],
-      resultPayload: { isTie: true, tiedTypeIds: [3, 6] },
+      resultPayload: {
+        wing: null,
+        secondaryTendency: null,
+        isTie: true,
+        tiedTypeIds: [3, 6],
+        inconsistentTypeIds: [],
+      },
     });
     expect(errors).toHaveLength(0);
   });
@@ -94,14 +146,106 @@ describe('CreateTestResultDto — testType="enneagram", algorithmVersion="v2" (E
     expect(shapeError(errors)).toBeDefined();
   });
 
-  it('não valida o shape completo do resultPayload da v2 (fica pra tarefa que implementa o Eneagrama v2) — só não bloqueia a porta', async () => {
+  it('agora VALIDA o shape completo do resultPayload da v2 — rejeita objeto arbitrário sem os campos esperados', async () => {
     const errors = await validateDto({
       testType: 'enneagram',
       algorithmVersion: 'v2',
       answers: [1],
       resultPayload: { qualquerCoisa: true },
     });
-    expect(errors.find((e) => e.property === 'resultPayload')).toBeUndefined();
+    expect(v2PayloadShapeError(errors)).toBeDefined();
+  });
+
+  it('rejeita resultPayload com isTie=true mas tiedTypeIds ausente/null', async () => {
+    const errors = await validateDto({
+      testType: 'enneagram',
+      algorithmVersion: 'v2',
+      answers: [1],
+      resultPayload: { wing: null, secondaryTendency: null, isTie: true, tiedTypeIds: null, inconsistentTypeIds: [] },
+    });
+    expect(v2PayloadShapeError(errors)).toBeDefined();
+  });
+
+  it('rejeita resultPayload com tiedTypeIds com só 1 elemento (empate exige 2+)', async () => {
+    const errors = await validateDto({
+      testType: 'enneagram',
+      algorithmVersion: 'v2',
+      answers: [1],
+      resultPayload: { wing: null, secondaryTendency: null, isTie: true, tiedTypeIds: [3], inconsistentTypeIds: [] },
+    });
+    expect(v2PayloadShapeError(errors)).toBeDefined();
+  });
+
+  it('rejeita wing com kind="single" sem wingTypeId', async () => {
+    const errors = await validateDto({
+      testType: 'enneagram',
+      algorithmVersion: 'v2',
+      resultTypeId: 6,
+      answers: [1],
+      resultPayload: {
+        wing: { kind: 'single', dominantTypeId: 6 },
+        secondaryTendency: null,
+        isTie: false,
+        tiedTypeIds: null,
+        inconsistentTypeIds: [],
+      },
+    });
+    expect(v2PayloadShapeError(errors)).toBeDefined();
+  });
+
+  it('rejeita wing com kind="combined" sem candidateTypeIds', async () => {
+    const errors = await validateDto({
+      testType: 'enneagram',
+      algorithmVersion: 'v2',
+      resultTypeId: 6,
+      answers: [1],
+      resultPayload: {
+        wing: { kind: 'combined', dominantTypeId: 6 },
+        secondaryTendency: null,
+        isTie: false,
+        tiedTypeIds: null,
+        inconsistentTypeIds: [],
+      },
+    });
+    expect(v2PayloadShapeError(errors)).toBeDefined();
+  });
+
+  it('rejeita inconsistentTypeIds ausente (sempre deve ser array, mesmo vazio)', async () => {
+    const errors = await validateDto({
+      testType: 'enneagram',
+      algorithmVersion: 'v2',
+      resultTypeId: 6,
+      answers: [1],
+      resultPayload: { wing: validSingleWing, secondaryTendency: null, isTie: false, tiedTypeIds: null },
+    });
+    expect(v2PayloadShapeError(errors)).toBeDefined();
+  });
+
+  it('rejeita typeId fora do range 1-9 dentro de tiedTypeIds', async () => {
+    const errors = await validateDto({
+      testType: 'enneagram',
+      algorithmVersion: 'v2',
+      answers: [1],
+      resultPayload: {
+        wing: null,
+        secondaryTendency: null,
+        isTie: true,
+        tiedTypeIds: [3, 99],
+        inconsistentTypeIds: [],
+      },
+    });
+    expect(v2PayloadShapeError(errors)).toBeDefined();
+  });
+
+  it('não valida shape de resultPayload para algorithmVersion="v1" (comportamento antigo preservado)', async () => {
+    const errors = await validateDto({
+      testType: 'enneagram',
+      algorithmVersion: 'v1',
+      resultTypeId: 5,
+      answers: [1, 2, 3],
+      resultPayload: { anything: 'goes' },
+    });
+    expect(v2PayloadShapeError(errors)).toBeUndefined();
   });
 });
 
