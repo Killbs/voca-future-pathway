@@ -192,6 +192,18 @@ export const api = {
     const res = await authedFetch('/me');
     return res.json();
   },
+  /**
+   * `GET /me/test-result?testType=...` — resultado mais recente daquele
+   * teste, ou `null` se o usuário ainda não fez (200 com corpo `null`, não
+   * 404 — ver `MeService.getLatestTestResult` no backend). Omitir `testType`
+   * equivale a `"enneagram"` (mesmo comportamento de `getMe().testResult`),
+   * mas o uso real disso é buscar o RIASEC separadamente, sem interferir no
+   * que `GET /me` expõe para o Eneagrama.
+   */
+  getTestResult: async (testType: TestType = 'enneagram'): Promise<TestResultResponse | null> => {
+    const res = await authedFetch(`/me/test-result?testType=${testType}`);
+    return res.json();
+  },
   updateMe: async (patch: {
     name?: string;
     avatarUrl?: string;
