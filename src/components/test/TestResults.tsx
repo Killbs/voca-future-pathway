@@ -90,10 +90,10 @@ const TestResults = ({ result, onRetake }: TestResultsProps) => {
         <Card className="max-w-5xl mx-auto overflow-hidden">
           <CardHeader className="bg-gradient-to-br from-primary/90 to-primary/70 text-primary-foreground p-8">
             <div className="flex items-center gap-4">
-              <Award className="h-16 w-16" />
-              <div>
+              <Award className="h-16 w-16 shrink-0" />
+              <div className="min-w-0">
                 <p className="text-sm font-medium opacity-80">Sua Persona Profissional</p>
-                <CardTitle className="text-3xl font-extrabold tracking-tighter">
+                <CardTitle className="text-3xl font-extrabold leading-tight tracking-tighter break-words">
                   Combinação entre {tiedTypes.map((t) => t.name).join(" e ")}
                 </CardTitle>
               </div>
@@ -141,10 +141,10 @@ const TestResults = ({ result, onRetake }: TestResultsProps) => {
       <Card className="max-w-4xl mx-auto overflow-hidden">
         <CardHeader className="bg-gradient-to-br from-primary/90 to-primary/70 text-primary-foreground p-8">
             <div className="flex items-center gap-4">
-                <Award className="h-16 w-16" />
-                <div>
+                <Award className="h-16 w-16 shrink-0" />
+                <div className="min-w-0">
                     <p className="text-sm font-medium opacity-80">Sua Persona Profissional</p>
-                    <CardTitle className="text-4xl font-extrabold tracking-tighter">
+                    <CardTitle className="text-4xl font-extrabold leading-tight tracking-tighter break-words">
                         {resultType.professionalTitle}
                     </CardTitle>
                 </div>
