@@ -12,7 +12,7 @@ const levelStyles: Record<string, string> = {
   "Muito forte": "text-emerald-700 dark:text-emerald-400",
   "Forte": "text-primary",
   "Em desenvolvimento": "text-amber-700 dark:text-amber-400",
-  "Oportunidade de evolução": "text-slate-700 dark:text-slate-300",
+  "Oportunidade de evolução": "text-muted-foreground",
 };
 
 /**
@@ -37,7 +37,7 @@ const SoftSkillsPanel = ({ softSkills }: SoftSkillsPanelProps) => {
                 <span className="text-sm text-foreground/80 whitespace-nowrap">{skill.score}/100</span>
               </div>
               <span className={cn("text-sm font-medium", levelStyles[level])}>{level}</span>
-              <p className="text-sm text-slate-700 dark:text-slate-300 mt-1">{skill.insight}</p>
+              <p className="text-sm text-muted-foreground mt-1">{skill.insight}</p>
             </li>
           );
         })}

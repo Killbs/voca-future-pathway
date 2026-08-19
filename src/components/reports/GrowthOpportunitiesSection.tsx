@@ -16,7 +16,7 @@ const GrowthOpportunitiesSection = ({ growthOpportunities }: GrowthOpportunities
       <h4 className="font-semibold text-lg flex items-center gap-2 mb-1">
         <Compass className="h-5 w-5 text-primary" /> Oportunidades de evolução
       </h4>
-      <p className="text-sm text-slate-700 dark:text-slate-300 mb-4">
+      <p className="text-sm text-muted-foreground mb-4">
         Padrões que aparecem no seu jeito de trabalhar, cada um com um próximo passo concreto pra testar.
       </p>
       <ul className="space-y-4">

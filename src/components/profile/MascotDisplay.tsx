@@ -19,8 +19,8 @@ const MascotDisplay = ({ mascotId }) => {
     return (
         <ProfileCard icon={Bot} title="Seu Mascote: O Guia da Sua Jornada">
             <div className="flex flex-col items-center text-center gap-4">
-                <div className="p-4 bg-primary/10 rounded-full">
-                    <MascotIcon className="h-16 w-16 text-primary" />
+                <div className="p-4 rounded-full" style={{ backgroundColor: `hsl(${mascot.hsl} / 0.12)` }}>
+                    <MascotIcon className="h-16 w-16" style={{ color: `hsl(${mascot.hsl})` }} />
                 </div>
                 <div>
                     <h3 className="text-xl font-bold">{mascot.name}</h3>

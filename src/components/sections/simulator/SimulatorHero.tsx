@@ -10,7 +10,7 @@ const SimulatorHero = () => {
         <div className="absolute bottom-0 right-0 translate-x-1/2 translate-y-1/2 w-96 h-96 bg-secondary/10 rounded-full blur-3xl opacity-50"></div>
         
         <div className="relative z-10">
-          <h1 className="text-4xl md:text-6xl font-bold tracking-tighter bg-gradient-to-r from-primary to-purple-500 text-transparent bg-clip-text animate-fade-in">
+          <h1 className="text-4xl md:text-6xl font-bold tracking-tighter brand-gradient-text animate-fade-in">
             Viva um dia na profissão dos seus sonhos.
           </h1>
           <p className="mt-6 max-w-2xl mx-auto text-lg md:text-xl text-muted-foreground animate-fade-in" style={{ animationDelay: '200ms' }}>

@@ -115,7 +115,7 @@ const DashboardPage = () => {
                 <Card className="bg-card animate-fade-in" style={{ animationDelay: "250ms", animationFillMode: "backwards" }}>
                     <CardHeader>
                         <div className="flex items-center gap-2">
-                           <TrendingUp className="h-6 w-6 text-green-500" />
+                           <TrendingUp className="h-6 w-6 text-progress" />
                            <CardTitle>Sua Jornada de Desenvolvimento</CardTitle>
                         </div>
                     </CardHeader>
@@ -123,9 +123,9 @@ const DashboardPage = () => {
                         <div>
                             <div className="flex justify-between items-center mb-2">
                                 <p className="text-sm font-medium">Progresso da Trilha</p>
-                                <p className="text-sm font-bold text-primary">25%</p>
+                                <p className="text-sm font-bold text-progress">25%</p>
                             </div>
-                            <Progress value={25} className="w-full" />
+                            <Progress value={25} className="w-full [&>div]:bg-progress" />
                         </div>
                         
                         <div className="pt-4">

@@ -18,7 +18,7 @@ const Hero = () => {
         <h1 className="text-4xl md:text-7xl font-extrabold tracking-tighter mb-4 animate-[fade-in-up_0.5s] drop-shadow-lg">
           Sua jornada, suas regras.
           <br />
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-400">Descubra seu futuro.</span>
+          <span className="brand-gradient-text">Descubra seu futuro.</span>
         </h1>
         <p className="max-w-2xl mx-auto text-lg md:text-xl text-gray-200 mb-8 animate-[fade-in-up_0.7s] drop-shadow-md">
           A gente te ajuda a encontrar a carreira que é a sua cara. Sem complicação, direto ao ponto. Do seu jeito.

@@ -13,7 +13,7 @@ const discoveries = [
     description: "Como você pode usar seus talentos para contribuir com o mundo.",
   },
   {
-    icon: <Compass className="h-8 w-8 text-blue-400" />,
+    icon: <Compass className="h-8 w-8 text-primary" />,
     title: "O estilo de vida que combina com você",
     description: "Seja buscando segurança, liberdade, criatividade ou estabilidade.",
   },

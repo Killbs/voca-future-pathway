@@ -37,14 +37,14 @@ const CareerOptionsSection = ({ persona }: CareerOptionsSectionProps) => {
                                     </div>
                                     <div>
                                         <CardTitle className="text-xl">{career.name}</CardTitle>
-                                        <p className="text-sm text-slate-700 dark:text-slate-300 mt-1">{career.description}</p>
+                                        <p className="text-sm text-muted-foreground mt-1">{career.description}</p>
                                     </div>
                                 </div>
                             </CardHeader>
                             <CardContent className="flex-grow flex flex-col justify-between">
                                <div>
                                  <h4 className="font-semibold mb-2">Dia a dia da profissão:</h4>
-                                  <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-300">
+                                  <ul className="space-y-2 text-sm text-muted-foreground">
                                       {career.dayToDay.slice(0, 3).map(item => (
                                           <li key={item} className="flex items-start gap-2">
                                               <CheckCircle className="h-4 w-4 mt-0.5 text-primary shrink-0" />

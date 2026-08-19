@@ -24,7 +24,7 @@ const MarketAnalysisSection = ({ careerName }: MarketAnalysisSectionProps) => {
 
     if (!marketInfo) {
         return (
-            <p className="text-slate-700 dark:text-slate-300">
+            <p className="text-muted-foreground">
                 Ainda não temos dados de mercado detalhados para {careerName}. Estamos ampliando essa cobertura.
             </p>
         );
@@ -52,7 +52,7 @@ const MarketAnalysisSection = ({ careerName }: MarketAnalysisSectionProps) => {
                 </CardHeader>
                 <CardContent>
                     <div className="text-2xl font-bold">{marketInfo.demand}</div>
-                    <p className="text-sm text-slate-700 dark:text-slate-300">{marketInfo.growth}</p>
+                    <p className="text-sm text-muted-foreground">{marketInfo.growth}</p>
                 </CardContent>
             </Card>
             <Card>

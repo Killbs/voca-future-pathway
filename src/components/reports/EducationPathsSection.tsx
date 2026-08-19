@@ -12,7 +12,7 @@ const EducationPathsSection = ({ careerName }: EducationPathsSectionProps) => {
 
     if (!academicInfo) {
         return (
-            <p className="text-slate-700 dark:text-slate-300">
+            <p className="text-muted-foreground">
                 Ainda não temos um caminho de formação detalhado para {careerName}. Estamos ampliando essa cobertura.
             </p>
         );
@@ -28,7 +28,7 @@ const EducationPathsSection = ({ careerName }: EducationPathsSectionProps) => {
             </div>
             <div>
                 <h4 className="font-semibold text-lg flex items-center gap-2 mb-3"><Laptop className="h-5 w-5 text-primary" /> Cursos Online e Plataformas</h4>
-                <ul className="list-disc list-inside text-slate-700 dark:text-slate-300 space-y-1">
+                <ul className="list-disc list-inside text-muted-foreground space-y-1">
                     {academicInfo.onlineCourses.map(course => <li key={course.course}><strong className="text-foreground">{course.platform}:</strong> {course.course}</li>)}
                 </ul>
             </div>

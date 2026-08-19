@@ -4,7 +4,7 @@ import { Lightbulb, Target, Map } from "lucide-react";
 
 const steps = [
   {
-    icon: <Lightbulb className="h-10 w-10 text-blue-400" />,
+    icon: <Lightbulb className="h-10 w-10 text-primary" />,
     title: "1. Reflexão Guiada",
     description: "A IA faz perguntas sobre sua vida, sonhos, valores e o que te move.",
   },
@@ -14,7 +14,7 @@ const steps = [
     description: "Com suas respostas, a IA mapeia seus principais valores, estilo de vida desejado e seu perfil motivacional.",
   },
   {
-    icon: <Map className="h-10 w-10 text-purple-400" />,
+    icon: <Map className="h-10 w-10 text-primary" />,
     title: "3. Descubra Seu Propósito",
     description: "Você recebe um mapa visual com seus pilares de propósito, recomendações de carreiras, trilhas e áreas que se conectam com quem você é.",
   },

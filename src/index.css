@@ -10,7 +10,7 @@
     --card-foreground: 224 71.4% 4.1%;
     --popover: 0 0% 100%;
     --popover-foreground: 224 71.4% 4.1%;
-    --primary: 262 83% 58%;
+    --primary: 286 75% 56%;
     --primary-foreground: 210 20% 98%;
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
@@ -22,14 +22,35 @@
     --destructive-foreground: 210 40% 98%;
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 262 83% 58%;
+    --ring: 286 75% 56%;
     --radius: 0.5rem;
-    /* Chart colors */
-    --chart-1: 262 83% 58%;
+    /* Segunda cor de marca, só para gradientes/flourishes decorativos — nunca usar sozinha como cor de ação */
+    --flourish: 328 85% 62%;
+    --flourish-foreground: 210 20% 98%;
+    /* Acento de recompensa/gamificação (conquistas, progresso desbloqueado) — deliberadamente fora da família roxo da marca para não se diluir no resto da UI */
+    --reward: 38 92% 55%;
+    --reward-foreground: 26 45% 14%;
+    /* Cor oficial de "progresso"/trilha concluída — mesmo valor de --chart-3, nome semântico próprio */
+    --progress: 160 60% 45%;
+    --progress-foreground: 210 20% 98%;
+    /* Chart / categoria colors */
+    --chart-1: 286 75% 56%;
     --chart-2: 215 28% 17%;
     --chart-3: 160 60% 45%;
     --chart-4: 30 80% 55%;
     --chart-5: 340 90% 65%;
+    --chart-6: 195 65% 42%;
+    --chart-7: 145 42% 38%;
+    --chart-8: 255 55% 58%;
+    /* Sidebar (usados por src/components/ui/sidebar.tsx; antes indefinidos) */
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 224 71.4% 4.1%;
+    --sidebar-primary: 286 75% 56%;
+    --sidebar-primary-foreground: 210 20% 98%;
+    --sidebar-accent: 210 40% 96.1%;
+    --sidebar-accent-foreground: 222.2 47.4% 11.2%;
+    --sidebar-border: 214.3 31.8% 91.4%;
+    --sidebar-ring: 286 75% 56%;
   }
 
   .dark {
@@ -39,7 +60,7 @@
     --card-foreground: 210 20% 98%;
     --popover: 224 71% 4%;
     --popover-foreground: 210 20% 98%;
-    --primary: 262 83% 58%;
+    --primary: 286 75% 56%;
     --primary-foreground: 210 20% 98%;
     --secondary: 215 28% 17%;
     --secondary-foreground: 210 20% 98%;
@@ -51,13 +72,31 @@
     --destructive-foreground: 210 20% 98%;
     --border: 215 28% 17%;
     --input: 215 28% 17%;
-    --ring: 262 83% 58%;
-    /* Chart colors */
-    --chart-1: 262 83% 58%;
+    --ring: 286 75% 56%;
+    --flourish: 328 85% 62%;
+    --flourish-foreground: 210 20% 98%;
+    --reward: 38 92% 58%;
+    --reward-foreground: 26 45% 12%;
+    --progress: 160 55% 48%;
+    --progress-foreground: 210 20% 98%;
+    /* Chart / categoria colors */
+    --chart-1: 286 75% 56%;
     --chart-2: 210 40% 96%;
     --chart-3: 160 60% 45%;
     --chart-4: 30 80% 55%;
     --chart-5: 340 90% 65%;
+    --chart-6: 195 60% 55%;
+    --chart-7: 145 40% 50%;
+    --chart-8: 255 55% 68%;
+    /* Sidebar */
+    --sidebar-background: 224 71% 4%;
+    --sidebar-foreground: 210 20% 98%;
+    --sidebar-primary: 286 75% 56%;
+    --sidebar-primary-foreground: 210 20% 98%;
+    --sidebar-accent: 215 28% 17%;
+    --sidebar-accent-foreground: 210 20% 98%;
+    --sidebar-border: 215 28% 17%;
+    --sidebar-ring: 286 75% 56%;
   }
 
   * {
@@ -79,12 +118,25 @@
     @apply relative inline-flex items-center justify-center px-6 py-3 overflow-hidden font-bold text-white rounded-md shadow-2xl transition-all duration-300 ease-in-out;
   }
   .glowing-btn::before {
-    @apply content-[''] absolute -top-1/2 -left-1/2 w-[200%] h-[200%] bg-gradient-to-r from-purple-600 via-blue-500 to-purple-600 animate-[spin_4s_linear_infinite];
+    @apply content-[''] absolute -top-1/2 -left-1/2 w-[200%] h-[200%] animate-[spin_4s_linear_infinite];
+    background-image: conic-gradient(from 0deg, hsl(var(--primary)), hsl(var(--flourish)), hsl(var(--primary)));
   }
   .glowing-btn span {
     @apply relative z-10;
   }
   .glowing-btn-inner {
     @apply absolute inset-0.5 bg-background rounded-md;
+  }
+
+  /* Gradiente de marca único — substitui as ~5 combinações ad hoc (roxo/azul,
+     roxo/laranja/rosa, verde/azul...) que existiam espalhadas pelas páginas. */
+  .brand-gradient-text {
+    background-image: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--flourish)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .brand-gradient-bg {
+    background-image: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--flourish)));
   }
 }

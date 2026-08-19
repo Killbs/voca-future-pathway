@@ -21,11 +21,11 @@ const PersonalProfileSection = ({ persona }: PersonalProfileSectionProps) => {
             <div className="grid md:grid-cols-2 gap-6">
                 <div>
                     <h4 className="font-semibold text-lg">O que te motiva</h4>
-                    <p className="text-slate-700 dark:text-slate-300 mt-1">{persona.motivation}</p>
+                    <p className="text-muted-foreground mt-1">{persona.motivation}</p>
                 </div>
                 <div>
                     <h4 className="font-semibold text-lg">Principal receio</h4>
-                    <p className="text-slate-700 dark:text-slate-300 mt-1">{persona.fear}</p>
+                    <p className="text-muted-foreground mt-1">{persona.fear}</p>
                 </div>
             </div>
 
@@ -43,7 +43,7 @@ const PersonalProfileSection = ({ persona }: PersonalProfileSectionProps) => {
                         <Card key={competency.name} className="bg-secondary/30">
                             <CardContent className="p-4">
                                 <p className="font-semibold text-foreground">{competency.name}</p>
-                                <p className="text-sm text-slate-700 dark:text-slate-300 mt-1">{competency.context}</p>
+                                <p className="text-sm text-muted-foreground mt-1">{competency.context}</p>
                             </CardContent>
                         </Card>
                     ))}

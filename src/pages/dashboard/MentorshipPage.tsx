@@ -63,7 +63,7 @@ const MentorshipPage = () => {
       <div className="space-y-20 md:space-y-28 py-8">
         {/* Hero Section */}
         <section className="text-center animate-fade-in">
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight bg-gradient-to-r from-purple-500 via-orange-500 to-pink-500 bg-clip-text text-transparent mb-4">
+          <h1 className="text-4xl md:text-5xl font-bold tracking-tight brand-gradient-text mb-4">
             Acelere sua Jornada.
           </h1>
           <p className="text-xl md:text-2xl font-light mb-2">

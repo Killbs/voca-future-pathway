@@ -41,7 +41,7 @@ export interface Profession {
 export const professionsData: Profession[] = [
   // Tech
   {
-    icon: <Code className="h-10 w-10 text-green-500" />,
+    icon: <Code className="h-10 w-10 text-chart-1" />,
     title: "Teste a vida de Dev de Software",
     description: "Desenvolva um novo app, corrija bugs críticos e participe de uma sprint com sua equipe de devs.",
     actionText: "Simular dia de Dev",
@@ -49,14 +49,14 @@ export const professionsData: Profession[] = [
     simulationRoute: "/dashboard/simulador/dev_software",
   },
   {
-    icon: <Cpu className="h-10 w-10 text-blue-400" />,
+    icon: <Cpu className="h-10 w-10 text-chart-1" />,
     title: "Decifre dados como Cientista de Dados",
     description: "Analise grandes volumes de dados, construa modelos preditivos e extraia insights valiosos para o negócio.",
     actionText: "Simular dia de Cientista de Dados",
     tags: ["ciência de dados", "data science", "análise de dados", "machine learning", "pesquisa"],
   },
   {
-    icon: <ClipboardList className="h-10 w-10 text-yellow-500" />,
+    icon: <ClipboardList className="h-10 w-10 text-chart-1" />,
     title: "Inove como Gerente de Produto",
     description: "Defina a visão e o roadmap de um produto digital, priorize features e alinhe stakeholders para o lançamento.",
     actionText: "Simular dia de PM",
@@ -65,7 +65,7 @@ export const professionsData: Profession[] = [
   },
   // Creative
   {
-    icon: <Palette className="h-10 w-10 text-purple-500" />,
+    icon: <Palette className="h-10 w-10 text-chart-5" />,
     title: "Viva como um Designer UX/UI",
     description: "Resolva problemas de usabilidade, crie interfaces incríveis e colabore em um time de produto.",
     actionText: "Simular dia de UX/UI",
@@ -73,14 +73,14 @@ export const professionsData: Profession[] = [
     simulationRoute: "/dashboard/simulador/ux_ui_designer",
   },
   {
-    icon: <Building2 className="h-10 w-10 text-indigo-500" />,
+    icon: <Building2 className="h-10 w-10 text-chart-5" />,
     title: "Construa como um Arquiteto(a)",
     description: "Desenhe espaços inovadores, planeje estruturas complexas e transforme paisagens urbanas.",
     actionText: "Simular dia de Arquiteto(a)",
     tags: ["arquitetura", "arquiteto", "urbanismo", "design de interiores"],
   },
   {
-    icon: <Megaphone className="h-10 w-10 text-pink-500" />,
+    icon: <Megaphone className="h-10 w-10 text-chart-5" />,
     title: "Comunique-se como Diretor(a) de Arte",
     description: "Defina a visão visual de campanhas, lidere equipes criativas e dê vida a conceitos abstratos.",
     actionText: "Simular dia de Diretor(a) de Arte",
@@ -88,21 +88,21 @@ export const professionsData: Profession[] = [
   },
   // Health
   {
-    icon: <Stethoscope className="h-10 w-10 text-blue-500" />,
+    icon: <Stethoscope className="h-10 w-10 text-chart-6" />,
     title: "Atue como Médico(a) de Emergência",
     description: "Diagnostique pacientes em estado crítico, tome decisões rápidas e salve vidas em um plantão agitado.",
     actionText: "Simular dia de Médico(a)",
     tags: ["médico", "medicina", "emergência", "saúde", "enfermagem", "psicologia", "terapia"],
   },
   {
-    icon: <Microscope className="h-10 w-10 text-teal-500" />,
+    icon: <Microscope className="h-10 w-10 text-chart-6" />,
     title: "Pesquise como Cientista Biomédico(a)",
     description: "Conduza experimentos, analise dados biológicos e busque a cura para doenças em um laboratório.",
     actionText: "Simular dia de Cientista",
     tags: ["pesquisa", "ciências biomédicas", "biomedicina", "saúde", "cientista"],
   },
   {
-    icon: <Users className="h-10 w-10 text-cyan-500" />,
+    icon: <Users className="h-10 w-10 text-chart-6" />,
     title: "Apoie como Psicólogo(a) Clínico(a)",
     description: "Ofereça terapia, ajude pacientes a superar desafios emocionais e promova o bem-estar mental.",
     actionText: "Simular dia de Psicólogo(a)",
@@ -110,21 +110,21 @@ export const professionsData: Profession[] = [
   },
   // Business
   {
-    icon: <TrendingUp className="h-10 w-10 text-orange-500" />,
+    icon: <TrendingUp className="h-10 w-10 text-chart-4" />,
     title: "Assuma o controle como Empreendedor(a)",
     description: "Tome decisões estratégicas, negocie com investidores e lidere sua startup rumo ao sucesso.",
     actionText: "Simular dia de Empreendedor(a)",
     tags: ["empreendedorismo", "vendas", "marketing", "gestão executiva", "liderança executiva", "direção de vendas", "inovação de produtos"],
   },
   {
-    icon: <Presentation className="h-10 w-10 text-lime-500" />,
+    icon: <Presentation className="h-10 w-10 text-chart-4" />,
     title: "Otimize como Consultor(a) de Gestão",
     description: "Analise processos de grandes empresas, identifique gargalos e proponha soluções estratégicas.",
     actionText: "Simular dia de Consultor(a)",
     tags: ["consultoria", "gestão", "estratégia", "auditoria", "engenharia de processos"],
   },
   {
-    icon: <Megaphone className="h-10 w-10 text-rose-500" />,
+    icon: <Megaphone className="h-10 w-10 text-chart-4" />,
     title: "Conquiste como Gerente de Marketing",
     description: "Crie campanhas impactantes, gerencie a presença da marca e analise métricas para impulsionar o crescimento.",
     actionText: "Simular dia de Marketing",
@@ -132,21 +132,21 @@ export const professionsData: Profession[] = [
   },
   // Law & Security
   {
-    icon: <Briefcase className="h-10 w-10 text-red-500" />,
+    icon: <Briefcase className="h-10 w-10 text-chart-2" />,
     title: "Defenda como Advogado(a) Corporativo",
     description: "Redija contratos complexos, gerencie fusões e aquisições e garanta a conformidade legal da empresa.",
     actionText: "Simular dia de Advogado(a)",
     tags: ["advocacia", "direito", "corporativo", "compliance", "auditoria", "advocacia de litígio"],
   },
   {
-    icon: <Shield className="h-10 w-10 text-gray-500" />,
+    icon: <Shield className="h-10 w-10 text-chart-2" />,
     title: "Proteja como Analista de Cibersegurança",
     description: "Monitore redes, investigue ameaças digitais e implemente defesas para proteger dados corporativos.",
     actionText: "Simular dia de Analista de Cyber",
     tags: ["segurança da informação", "cibersegurança", "forense digital", "investigação", "gestão de qualidade"],
   },
   {
-    icon: <Users className="h-10 w-10 text-indigo-500" />,
+    icon: <Users className="h-10 w-10 text-chart-2" />,
     title: "Represente como Diplomata",
     description: "Participe de negociações internacionais, construa alianças e trabalhe para resolver conflitos globais.",
     actionText: "Simular dia de Diplomata",
@@ -154,7 +154,7 @@ export const professionsData: Profession[] = [
   },
   // Management
   {
-    icon: <Users className="h-10 w-10 text-cyan-500" />,
+    icon: <Users className="h-10 w-10 text-chart-7" />,
     title: "Transforme equipes como Gestor(a) de RH",
     description: "Conduza entrevistas, desenvolva talentos e crie um ambiente de trabalho positivo e produtivo.",
     actionText: "Simular dia de Gestor(a) de RH",
@@ -162,7 +162,7 @@ export const professionsData: Profession[] = [
     simulationRoute: "/dashboard/simulador/hr_manager",
   },
   {
-    icon: <ClipboardList className="h-10 w-10 text-yellow-500" />,
+    icon: <ClipboardList className="h-10 w-10 text-chart-7" />,
     title: "Lidere projetos como Gerente de Projetos",
     description: "Planeje sprints, gerencie backlogs e lidere uma equipe para entregar valor contínuo e dentro do prazo.",
     actionText: "Simular dia de Gerente de Projetos",
@@ -170,7 +170,7 @@ export const professionsData: Profession[] = [
     simulationRoute: "/dashboard/simulador/project_manager",
   },
   {
-    icon: <TrendingUp className="h-10 w-10 text-amber-500" />,
+    icon: <TrendingUp className="h-10 w-10 text-chart-7" />,
     title: "Desenvolva como Coach Executivo(a)",
     description: "Aprimore as competências de C-levels, otimize a tomada de decisão e maximize o potencial de liderança.",
     actionText: "Simular dia de Coach",
@@ -178,21 +178,21 @@ export const professionsData: Profession[] = [
   },
   // Education & Academia
   {
-    icon: <GraduationCap className="h-10 w-10 text-sky-500" />,
+    icon: <GraduationCap className="h-10 w-10 text-chart-8" />,
     title: "Ensine como Professor(a) Universitário(a)",
     description: "Prepare e ministre aulas, oriente pesquisas de alunos e contribua para o avanço do conhecimento.",
     actionText: "Simular dia de Professor(a)",
     tags: ["educação", "professor", "pesquisa", "academia"],
   },
   {
-    icon: <Palette className="h-10 w-10 text-fuchsia-500" />,
+    icon: <Palette className="h-10 w-10 text-chart-8" />,
     title: "Inove como Designer Instrucional",
     description: "Crie experiências de aprendizado online, desenvolva materiais didáticos e use tecnologia para educar.",
     actionText: "Simular dia de DI",
     tags: ["design instrucional", "educação", "tecnologia educacional", "edtech", "ux design"],
   },
   {
-    icon: <Stethoscope className="h-10 w-10 text-emerald-500" />,
+    icon: <Stethoscope className="h-10 w-10 text-chart-8" />,
     title: "Comunique como Jornalista de Ciência",
     description: "Traduza pesquisas complexas para o grande público, escreva sobre descobertas e combata a desinformação.",
     actionText: "Simular dia de Jornalista",

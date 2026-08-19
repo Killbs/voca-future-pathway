@@ -40,7 +40,7 @@ const PurposeJourneyPage = () => {
         <div className="flex flex-col items-center justify-center w-full h-full">
           <Card className="w-full max-w-2xl animate-fade-in shadow-lg">
             <CardHeader className="items-center text-center">
-              <CardTitle className="text-3xl font-bold bg-gradient-to-r from-green-400 to-blue-500 bg-clip-text text-transparent">
+              <CardTitle className="text-3xl font-bold brand-gradient-text">
                 Seu Mapa de Propósito (Mock)
               </CardTitle>
               <CardDescription className="text-lg text-muted-foreground pt-2">
@@ -63,7 +63,7 @@ const PurposeJourneyPage = () => {
                 </div>
               </div>
               <div className="flex items-start gap-4 p-4 border rounded-lg">
-                <BarChart className="h-8 w-8 text-blue-500 mt-1 shrink-0" />
+                <BarChart className="h-8 w-8 text-primary mt-1 shrink-0" />
                 <div>
                   <h3 className="font-semibold text-lg">Carreiras Sugeridas</h3>
                   <p className="text-muted-foreground">Psicologia, Recursos Humanos, Design, Gestão de Projetos Sociais.</p>

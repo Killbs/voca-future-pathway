@@ -96,7 +96,7 @@ const DashboardSidebar = () => {
       <SidebarHeader>
         <Link to="/" className="flex items-center gap-2">
           <GraduationCap className="h-6 w-6 text-primary" />
-          <span className="text-lg font-bold bg-gradient-to-r from-purple-400 to-blue-500 bg-clip-text text-transparent">
+          <span className="text-lg font-bold brand-gradient-text">
             Seu Futuro
           </span>
         </Link>
@@ -125,7 +125,7 @@ const DashboardSidebar = () => {
                         <item.icon />
                         <span>{item.label}</span>
                         {item.premium && (
-                          <Badge className="ml-auto bg-amber-400/10 text-amber-400 border-amber-400/20 hover:bg-amber-400/20">
+                          <Badge className="ml-auto bg-primary/10 text-primary border-primary/20 hover:bg-primary/20">
                             Premium
                           </Badge>
                         )}

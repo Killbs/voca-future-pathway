@@ -30,7 +30,7 @@ const ReportsPage = () => {
             <CardDescription>Desbloqueie relatórios detalhados para aprofundar seu autoconhecimento e planejamento de carreira.</CardDescription>
           </CardHeader>
           <CardContent>
-              <p className="text-slate-700 dark:text-slate-300 mb-4">Assine o plano Premium para ter acesso a análises completas, comparações de perfil e muito mais.</p>
+              <p className="text-muted-foreground mb-4">Assine o plano Premium para ter acesso a análises completas, comparações de perfil e muito mais.</p>
               <Button asChild>
                   <Link to="/planos">Ver planos</Link>
               </Button>
@@ -69,7 +69,7 @@ const ReportsPage = () => {
           <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3">
             <div>
               <h1 className="text-3xl font-bold tracking-tight">Relatório de Carreira</h1>
-              <p className="text-slate-700 dark:text-slate-300 mt-1">Seu mapa de desenvolvimento profissional, {user?.name}.</p>
+              <p className="text-muted-foreground mt-1">Seu mapa de desenvolvimento profissional, {user?.name}.</p>
             </div>
             <Button variant="outline" className="min-h-[44px] shrink-0"><FileDown className="mr-2 h-4 w-4" /> Baixar PDF</Button>
           </div>

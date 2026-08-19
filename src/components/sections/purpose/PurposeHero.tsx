@@ -12,7 +12,7 @@ const PurposeHero = () => {
         className="absolute inset-0 w-full h-full object-cover"
       />
       <div className="container relative z-20 px-4 md:px-6 animate-fade-in">
-        <h1 className="text-4xl md:text-6xl font-bold tracking-tight bg-gradient-to-r from-blue-300 via-green-300 to-blue-300 bg-clip-text text-transparent">
+        <h1 className="text-4xl md:text-6xl font-bold tracking-tight brand-gradient-text">
           Descubra Seu Propósito.
           <br />
           Desbloqueie Seu Futuro.

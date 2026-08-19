@@ -25,7 +25,7 @@ const ExecutiveSummarySection = ({ persona }: ExecutiveSummarySectionProps) => {
                 <div>
                     <p className="text-sm font-medium text-primary">{persona.name}</p>
                     <h2 className="text-2xl font-bold tracking-tight text-foreground">{persona.professionalTitle}</h2>
-                    <p className="text-slate-700 dark:text-slate-300 mt-2 max-w-2xl">{persona.description}</p>
+                    <p className="text-muted-foreground mt-2 max-w-2xl">{persona.description}</p>
                 </div>
 
                 <div>
@@ -42,7 +42,7 @@ const ExecutiveSummarySection = ({ persona }: ExecutiveSummarySectionProps) => {
                 <div className="flex flex-col sm:flex-row sm:items-center gap-4 pt-2 border-t border-primary/20">
                     <div>
                         <p className="text-sm font-semibold text-foreground">Carreiras em destaque para você</p>
-                        <p className="text-slate-700 dark:text-slate-300">{highlightedCareers.join(" · ")}</p>
+                        <p className="text-muted-foreground">{highlightedCareers.join(" · ")}</p>
                     </div>
                     <Button asChild size="lg" className="sm:ml-auto min-h-[44px]">
                         <Link to="/dashboard/simulador">

@@ -4,7 +4,7 @@ import { Mountain, Heart, Compass, Lightbulb } from "lucide-react";
 
 const benefits = [
   {
-    icon: <Mountain className="h-8 w-8 text-blue-400" />,
+    icon: <Mountain className="h-8 w-8 text-primary" />,
     title: "Clareza sobre seu futuro",
     description: "Tenha um mapa claro dos seus próximos passos, alinhado com quem você é.",
   },
@@ -14,7 +14,7 @@ const benefits = [
     description: "Tome decisões profissionais com mais segurança e satisfação pessoal.",
   },
   {
-    icon: <Compass className="h-8 w-8 text-purple-400" />,
+    icon: <Compass className="h-8 w-8 text-primary" />,
     title: "Redução de ansiedade, medo e incerteza",
     description: "Diminua o medo do futuro e a pressão de ter que escolher o caminho 'certo'.",
   },

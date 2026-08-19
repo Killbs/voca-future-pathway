@@ -8,8 +8,8 @@ const AchievementBadge = ({ achievement }) => {
             <Tooltip>
                 <TooltipTrigger asChild>
                     <div className="flex items-center gap-4 p-3 rounded-lg border bg-muted/20 hover:bg-muted/40 transition-colors cursor-pointer">
-                        <div className="p-2 bg-primary/10 rounded-md">
-                           <Icon className="h-6 w-6 text-primary" />
+                        <div className="p-2 bg-reward/10 rounded-md">
+                           <Icon className="h-6 w-6 text-reward" />
                         </div>
                         <span className="font-semibold">{achievement.title}</span>
                     </div>
