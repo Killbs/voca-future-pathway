@@ -40,7 +40,7 @@ const InfoCard = ({ title, icon, items }: { title: string, icon: React.ReactNode
                 {items.map((item) => (
                     <li key={item} className="flex items-start">
                         <Check className="h-4 w-4 mr-2 mt-1 text-primary shrink-0" />
-                        <span className="text-muted-foreground">{item}</span>
+                        <span className="text-muted-foreground min-w-0 break-words">{item}</span>
                     </li>
                 ))}
             </ul>

@@ -103,7 +103,7 @@ const ProfilePage = () => {
                     
                     <Card>
                         <CardHeader>
-                            <CardTitle>
+                            <CardTitle className="leading-snug break-words">
                                 Sua Persona Profissional: {user.enneagramResult.name} — {user.enneagramResult.professionalTitle}
                             </CardTitle>
                             <CardDescription>
