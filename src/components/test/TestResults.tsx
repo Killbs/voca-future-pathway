@@ -29,18 +29,22 @@ interface TestResultsProps {
 
 const InfoCard = ({ title, icon, items }: { title: string, icon: React.ReactNode, items: string[] }) => (
     <Card className="bg-secondary/30 h-full">
-        <CardHeader>
+        <CardHeader className="p-3 pb-2">
             <CardTitle className="text-lg flex items-center gap-3">
                 {icon}
                 {title}
             </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-3 pt-0">
             <ul className="space-y-2">
                 {items.map((item) => (
                     <li key={item} className="flex items-start">
                         <Check className="h-4 w-4 mr-2 mt-1 text-primary shrink-0" />
-                        <span className="text-muted-foreground min-w-0 break-words">{item}</span>
+                        {/* Coluna alargada (menos padding/gap ao redor) + texto 10% menor
+                            pra caber palavras longas sem espaço (ex. "Empreendedorismo")
+                            numa linha só. break-words fica só como rede de segurança para
+                            viewports muito estreitos — não deveria disparar no uso normal. */}
+                        <span className="text-muted-foreground min-w-0 break-words text-[0.9rem]">{item}</span>
                     </li>
                 ))}
             </ul>
@@ -68,7 +72,7 @@ const PersonaCard = ({ resultType }: { resultType: EnneagramType }) => (
       <h3 className="text-xl font-bold mb-2">Perfil Profissional</h3>
       <p className="text-muted-foreground">{resultType.description}</p>
     </div>
-    <div className="grid md:grid-cols-3 gap-6">
+    <div className="grid md:grid-cols-3 gap-3">
       <InfoCard title="Competências" icon={<BrainCircuit className="h-6 w-6 text-primary"/>} items={resultType.keyCompetencies} />
       <InfoCard title="Áreas de Afinidade" icon={<Briefcase className="h-6 w-6 text-primary"/>} items={resultType.careers} />
       <InfoCard title="Estilo de Trabalho" icon={<Laptop className="h-6 w-6 text-primary"/>} items={resultType.workStyle} />
@@ -87,7 +91,7 @@ const TestResults = ({ result, onRetake }: TestResultsProps) => {
 
     return (
       <div className="container mx-auto px-4 md:px-0 py-12 animate-[fade-in-up_0.5s]">
-        <Card className="max-w-5xl mx-auto overflow-hidden">
+        <Card className="mx-auto overflow-hidden">
           <CardHeader className="bg-gradient-to-br from-primary/90 to-primary/70 text-primary-foreground p-8">
             <div className="flex items-center gap-4">
               <Award className="h-16 w-16 shrink-0" />
@@ -104,9 +108,9 @@ const TestResults = ({ result, onRetake }: TestResultsProps) => {
               Seu teste indicou uma combinação forte entre {tiedTypes.map((t) => `${t.id} — ${t.name}`).join(" e ")}. Em
               vez de forçar um único resultado, veja como os dois se manifestam em você.
             </p>
-            <div className="grid md:grid-cols-2 gap-8">
+            <div className="grid md:grid-cols-2 gap-5">
               {tiedTypes.map((resultType) => (
-                <div key={resultType.id} className="space-y-6 border rounded-lg p-6">
+                <div key={resultType.id} className="space-y-6 border rounded-lg p-4">
                   <h3 className="text-2xl font-bold text-primary">{resultType.professionalTitle}</h3>
                   <PersonaCard resultType={resultType} />
                 </div>
