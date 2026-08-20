@@ -1,5 +1,5 @@
 
-import { professionFutureData } from "@/data/professionFutureData";
+import { findProfessionFutureVisionByName } from "@/data/professionFutureVision";
 import { professionsData } from "@/data/professionsData";
 import { Zap, AlertTriangle, CheckCircle } from "lucide-react";
 
@@ -8,12 +8,13 @@ interface ProfessionFutureSectionProps {
 }
 
 /**
- * Conteúdo do comparativo "Hoje x 2030" (Camada 3, escondida atrás do
- * toggle em `FutureComparisonToggle`). 2 colunas lado a lado, não texto
- * corrido como na versão anterior do relatório.
+ * Comparativo "Hoje x 2030", compartilhado entre Relatórios > Mercado
+ * (Camada 3, escondida atrás do toggle "Ver comparação: hoje x 2030") e a
+ * Visão de Futuro (`FutureVisionPage.tsx`). Ver `docs/visao-de-futuro-spec.md`,
+ * seção 6, sobre por que as duas telas leem a mesma fonte de dado.
  */
 const ProfessionFutureSection = ({ careerName }: ProfessionFutureSectionProps) => {
-    const futureInfo = professionFutureData.find(f => f.profession === careerName);
+    const futureInfo = findProfessionFutureVisionByName(careerName);
     const professionInfo = professionsData.find(p => p.name === careerName);
 
     if (!futureInfo) {
@@ -24,11 +25,13 @@ const ProfessionFutureSection = ({ careerName }: ProfessionFutureSectionProps) =
         );
     }
 
+    const { today, horizon } = futureInfo.todayVsFuture;
+
     return (
         <div className="grid md:grid-cols-2 gap-6">
             <div className="rounded-lg border border-border p-4">
                 <h4 className="font-semibold text-lg mb-2">Hoje</h4>
-                <p className="text-sm text-muted-foreground mb-3">{futureInfo.today}</p>
+                <p className="text-sm text-muted-foreground mb-3">{today}</p>
                 {professionInfo && (
                     <ul className="space-y-2 text-sm text-muted-foreground">
                         {professionInfo.dayToDay.map(item => (
@@ -41,15 +44,15 @@ const ProfessionFutureSection = ({ careerName }: ProfessionFutureSectionProps) =
                 )}
             </div>
             <div className="rounded-lg border border-primary/30 bg-primary/5 p-4">
-                <h4 className="font-semibold text-lg mb-2">2030</h4>
-                <p className="text-sm text-muted-foreground mb-3">{futureInfo.in2030.summary}</p>
+                <h4 className="font-semibold text-lg mb-2">{horizon.year}</h4>
+                <p className="text-sm text-muted-foreground mb-3">{horizon.summary}</p>
                 <div className="space-y-3">
                     <div>
                         <p className="text-sm font-semibold flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
                             <Zap className="h-4 w-4" /> Oportunidades emergentes
                         </p>
                         <ul className="list-disc list-inside text-sm text-muted-foreground mt-1 space-y-1">
-                            {futureInfo.in2030.opportunities.map(opp => <li key={opp}>{opp}</li>)}
+                            {horizon.opportunities.map(opp => <li key={opp}>{opp}</li>)}
                         </ul>
                     </div>
                     <div>
@@ -57,10 +60,13 @@ const ProfessionFutureSection = ({ careerName }: ProfessionFutureSectionProps) =
                             <AlertTriangle className="h-4 w-4" /> Pontos de atenção
                         </p>
                         <ul className="list-disc list-inside text-sm text-muted-foreground mt-1 space-y-1">
-                            {futureInfo.in2030.risks.map(risk => <li key={risk}>{risk}</li>)}
+                            {horizon.risks.map(risk => <li key={risk}>{risk}</li>)}
                         </ul>
                     </div>
                 </div>
+                <p className="text-xs text-muted-foreground mt-3 italic">
+                    Estimativa baseada em dado histórico e tendência de mercado — não é uma garantia do que vai acontecer.
+                </p>
             </div>
         </div>
     )

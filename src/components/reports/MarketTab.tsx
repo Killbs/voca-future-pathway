@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { EnneagramType } from "@/data/enneagramTypes";
 import CareerSelect from "./CareerSelect";
-import MarketAnalysisSection from "./MarketAnalysisSection";
+import MarketAnalysisSection from "@/components/career/MarketAnalysisSection";
 import FutureComparisonToggle from "./FutureComparisonToggle";
 
 interface MarketTabProps {
