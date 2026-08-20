@@ -12,6 +12,7 @@ import {
   Gamepad2,
   Lightbulb,
   BrainCircuit,
+  type LucideIcon,
 } from "lucide-react"
 import {
   Sidebar,
@@ -62,7 +63,40 @@ const colorClasses = {
   },
 }
 
-const menuGroups = [
+/**
+ * Cor do ícone em repouso (fora de hover/ativo). Antes só existia como
+ * `colors.hover`, então a sidebar inteira ficava monocromática (cinza) até o
+ * ponteiro passar por cima — lia como "sem graça", especialmente pro público
+ * adolescente. Mantém o rótulo em texto neutro, só o ícone carrega a cor.
+ */
+const iconRestClasses: Record<keyof typeof colorClasses, string> = {
+  blue: "text-blue-400/80",
+  purple: "text-purple-400/80",
+  green: "text-green-400/80",
+  orange: "text-orange-400/80",
+  sky: "text-sky-400/80",
+  amber: "text-amber-400/80",
+  gray: "text-muted-foreground",
+  teal: "text-teal-400/80",
+}
+
+type MenuColor = keyof typeof colorClasses
+
+interface MenuItem {
+  href: string
+  label: string
+  icon: LucideIcon
+  color: MenuColor
+  premium?: boolean
+}
+
+/**
+ * `color` tipado contra `MenuColor` (não `string`) de propósito: um valor
+ * fora de `colorClasses`/`iconRestClasses` agora é erro de compilação, em
+ * vez de um `as` cast silencioso que quebraria em runtime (`colors.active`
+ * undefined) só na tela, sem aviso do TypeScript.
+ */
+const menuGroups: { items: MenuItem[] }[] = [
   {
     items: [
       { href: "/dashboard", label: "Dashboard", icon: Home, color: "blue" },
@@ -108,7 +142,7 @@ const DashboardSidebar = () => {
             <SidebarMenu>
               {group.items.map((item) => {
                 const isActive = location.pathname === item.href
-                const colors = colorClasses[item.color as keyof typeof colorClasses]
+                const colors = colorClasses[item.color]
                 return (
                   <SidebarMenuItem key={item.label}>
                     <SidebarMenuButton
@@ -122,7 +156,7 @@ const DashboardSidebar = () => {
                       )}
                     >
                       <Link to={item.href}>
-                        <item.icon />
+                        <item.icon className={cn(!isActive && iconRestClasses[item.color])} />
                         <span>{item.label}</span>
                         {item.premium && (
                           <Badge className="ml-auto bg-primary/10 text-primary border-primary/20 hover:bg-primary/20">

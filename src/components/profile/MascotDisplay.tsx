@@ -3,7 +3,11 @@ import { mascots } from "@/data/mascots";
 import ProfileCard from "./ProfileCard";
 import { Bot } from "lucide-react";
 
-const MascotDisplay = ({ mascotId }) => {
+interface MascotDisplayProps {
+    mascotId: number | null;
+}
+
+const MascotDisplay = ({ mascotId }: MascotDisplayProps) => {
     const mascot = mascots.find(m => m.id === mascotId);
 
     if (!mascot) {

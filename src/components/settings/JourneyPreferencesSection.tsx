@@ -16,20 +16,21 @@ import {
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/useAuth";
+import { useUpdateUserSetting } from "@/hooks/useUpdateUserSetting";
 
 const JourneyPreferencesSection = () => {
-    const { user, updateUser } = useAuth();
+    const { user } = useAuth();
+    const saveSetting = useUpdateUserSetting();
 
     const handleResetJourney = () => {
         // Here you would implement the logic to reset user's journey data
         // For now, we just show a toast
         toast.success("Sua jornada foi reiniciada com sucesso!");
     }
-    
+
     const handleObjectiveChange = (value: 'Explorar' | 'Escolher profissão' | 'Me desenvolver' | 'Buscar vaga') => {
         if(!user) return;
-        updateUser({ journeyObjective: value });
-        toast.success("Seu objetivo foi atualizado!");
+        saveSetting({ journeyObjective: value }, "Seu objetivo foi atualizado!");
     }
 
   return (

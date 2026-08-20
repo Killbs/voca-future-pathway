@@ -1,9 +1,19 @@
 
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { GraduationCap, Menu } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { UserNav } from "@/components/auth/UserNav";
+
+const NAV_LINKS = [
+  { to: "/beneficios", label: "Benefícios" },
+  { to: "/como-funciona", label: "Como Funciona" },
+  { to: "/planos", label: "Planos" },
+  { to: "/proposito", label: "Propósito" },
+  { to: "/simulador", label: "Simulador" },
+  { to: "/faq", label: "FAQ" },
+];
 
 const Header = () => {
   const { isAuthenticated } = useAuth();
@@ -36,9 +46,42 @@ const Header = () => {
               </Button>
             </>
           )}
-          <Button variant="ghost" size="icon" className="md:hidden">
-            <Menu className="h-6 w-6" />
-          </Button>
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" className="md:hidden" aria-label="Abrir menu">
+                <Menu className="h-6 w-6" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="flex flex-col gap-6">
+              <Link to="/" className="flex items-center gap-2 font-bold text-lg">
+                <GraduationCap className="h-6 w-6 text-primary" />
+                <span>Seu Futuro</span>
+              </Link>
+              <nav className="flex flex-col gap-4 text-base font-medium">
+                {NAV_LINKS.map((link) => (
+                  <SheetClose asChild key={link.to}>
+                    <Link to={link.to} className="transition-colors hover:text-primary">
+                      {link.label}
+                    </Link>
+                  </SheetClose>
+                ))}
+              </nav>
+              {!isAuthenticated && (
+                <div className="flex flex-col gap-3 pt-2 border-t">
+                  <SheetClose asChild>
+                    <Button asChild variant="outline">
+                      <Link to="/login">Entrar</Link>
+                    </Button>
+                  </SheetClose>
+                  <SheetClose asChild>
+                    <Button asChild className="bg-primary hover:bg-primary/90">
+                      <Link to="/teste">Fazer meu teste gratuito</Link>
+                    </Button>
+                  </SheetClose>
+                </div>
+              )}
+            </SheetContent>
+          </Sheet>
         </div>
       </div>
     </header>

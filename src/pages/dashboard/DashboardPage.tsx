@@ -19,14 +19,23 @@ const DashboardPage = () => {
     return (
         <DashboardLayout>
             <div className="flex flex-col gap-8">
-                <Card className="p-6 flex flex-col sm:flex-row items-center gap-6 animate-fade-in">
-                    <Avatar className="h-24 w-24 border-4 border-primary/20">
+                <Card className="relative isolate overflow-hidden p-6 flex flex-col sm:flex-row items-center gap-6 animate-fade-in">
+                    <div
+                        className="absolute inset-0"
+                        style={{
+                            backgroundImage: `
+                                radial-gradient(circle 30vmax at 10% -20%, hsl(var(--flourish) / 0.18), transparent 60%),
+                                radial-gradient(circle 35vmax at 105% 130%, hsl(var(--primary) / 0.2), transparent 60%)
+                            `,
+                        }}
+                    />
+                    <Avatar className="relative z-10 h-24 w-24 border-4 border-primary/20">
                         <AvatarImage src={user?.avatarUrl} alt={user?.name ?? 'Avatar do usuário'} />
                         <AvatarFallback className="bg-primary/10">
                             <User className="h-10 w-10 text-primary" />
                         </AvatarFallback>
                     </Avatar>
-                    <div className="text-center sm:text-left">
+                    <div className="relative z-10 text-center sm:text-left">
                         <h1 className="text-2xl font-bold">Bem-vindo(a) de volta, {user?.name}!</h1>
                         <p className="text-muted-foreground mt-1">Sua jornada de carreira continua. Estamos felizes em te ver.</p>
                         {user?.hobbies && user.hobbies.length > 0 && (

@@ -1,11 +1,16 @@
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import type { User } from "@/contexts/AuthContext";
 
-const ProfileHeader = ({ user }) => {
+interface ProfileHeaderProps {
+    user: User | null;
+}
+
+const ProfileHeader = ({ user }: ProfileHeaderProps) => {
     if (!user) return null;
 
-    const getInitials = (name) => {
+    const getInitials = (name: string) => {
         return name.split(' ').map(n => n[0]).join('').toUpperCase();
     }
 

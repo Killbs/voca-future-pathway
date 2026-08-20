@@ -10,7 +10,7 @@
     --card-foreground: 224 71.4% 4.1%;
     --popover: 0 0% 100%;
     --popover-foreground: 224 71.4% 4.1%;
-    --primary: 286 75% 56%;
+    --primary: 265 55% 48%;
     --primary-foreground: 210 20% 98%;
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
@@ -22,10 +22,10 @@
     --destructive-foreground: 210 40% 98%;
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 286 75% 56%;
+    --ring: 265 55% 48%;
     --radius: 0.5rem;
     /* Segunda cor de marca, só para gradientes/flourishes decorativos — nunca usar sozinha como cor de ação */
-    --flourish: 328 85% 62%;
+    --flourish: 20 85% 60%;
     --flourish-foreground: 210 20% 98%;
     /* Acento de recompensa/gamificação (conquistas, progresso desbloqueado) — deliberadamente fora da família roxo da marca para não se diluir no resto da UI */
     --reward: 38 92% 55%;
@@ -34,7 +34,7 @@
     --progress: 160 60% 45%;
     --progress-foreground: 210 20% 98%;
     /* Chart / categoria colors */
-    --chart-1: 286 75% 56%;
+    --chart-1: 265 55% 48%;
     --chart-2: 215 28% 17%;
     --chart-3: 160 60% 45%;
     --chart-4: 30 80% 55%;
@@ -45,12 +45,12 @@
     /* Sidebar (usados por src/components/ui/sidebar.tsx; antes indefinidos) */
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 224 71.4% 4.1%;
-    --sidebar-primary: 286 75% 56%;
+    --sidebar-primary: 265 55% 48%;
     --sidebar-primary-foreground: 210 20% 98%;
     --sidebar-accent: 210 40% 96.1%;
     --sidebar-accent-foreground: 222.2 47.4% 11.2%;
     --sidebar-border: 214.3 31.8% 91.4%;
-    --sidebar-ring: 286 75% 56%;
+    --sidebar-ring: 265 55% 48%;
   }
 
   .dark {
@@ -60,7 +60,7 @@
     --card-foreground: 210 20% 98%;
     --popover: 224 71% 4%;
     --popover-foreground: 210 20% 98%;
-    --primary: 286 75% 56%;
+    --primary: 265 55% 48%;
     --primary-foreground: 210 20% 98%;
     --secondary: 215 28% 17%;
     --secondary-foreground: 210 20% 98%;
@@ -72,15 +72,15 @@
     --destructive-foreground: 210 20% 98%;
     --border: 215 28% 17%;
     --input: 215 28% 17%;
-    --ring: 286 75% 56%;
-    --flourish: 328 85% 62%;
+    --ring: 265 55% 48%;
+    --flourish: 20 85% 60%;
     --flourish-foreground: 210 20% 98%;
     --reward: 38 92% 58%;
     --reward-foreground: 26 45% 12%;
     --progress: 160 55% 48%;
     --progress-foreground: 210 20% 98%;
     /* Chart / categoria colors */
-    --chart-1: 286 75% 56%;
+    --chart-1: 265 55% 48%;
     --chart-2: 210 40% 96%;
     --chart-3: 160 60% 45%;
     --chart-4: 30 80% 55%;
@@ -91,12 +91,48 @@
     /* Sidebar */
     --sidebar-background: 224 71% 4%;
     --sidebar-foreground: 210 20% 98%;
-    --sidebar-primary: 286 75% 56%;
+    --sidebar-primary: 265 55% 48%;
     --sidebar-primary-foreground: 210 20% 98%;
     --sidebar-accent: 215 28% 17%;
     --sidebar-accent-foreground: 210 20% 98%;
     --sidebar-border: 215 28% 17%;
-    --sidebar-ring: 286 75% 56%;
+    --sidebar-ring: 265 55% 48%;
+  }
+
+  /* Área logada — escopo próprio de tokens. Público é majoritariamente
+     adolescente; o cinza/preto neutro do tema padrão (pensado pro site
+     de marketing) lia como "sem graça" ali dentro. Mesma família de cor
+     da marca (roxo), só que com mais saturação e menos preto puro. */
+  .dashboard-shell {
+    --background: 262 45% 97%;
+    --card: 0 0% 100%;
+    --secondary: 262 40% 93%;
+    --secondary-foreground: 258 35% 20%;
+    --muted: 262 35% 95%;
+    --muted-foreground: 258 15% 42%;
+    --accent: 262 45% 91%;
+    --accent-foreground: 258 35% 20%;
+    --border: 262 28% 87%;
+    --input: 262 28% 87%;
+    --sidebar-background: 264 50% 96%;
+    --sidebar-accent: 262 40% 91%;
+    --sidebar-border: 262 28% 87%;
+  }
+
+  .dark .dashboard-shell {
+    --background: 260 42% 10%;
+    --card: 258 36% 15%;
+    --secondary: 255 30% 20%;
+    --secondary-foreground: 210 20% 98%;
+    --muted: 255 26% 19%;
+    --muted-foreground: 255 15% 68%;
+    --accent: 255 32% 24%;
+    --accent-foreground: 210 20% 98%;
+    --border: 255 24% 25%;
+    --input: 255 24% 25%;
+    --sidebar-background: 262 46% 8%;
+    --sidebar-accent: 255 30% 18%;
+    --sidebar-border: 255 24% 22%;
   }
 
   * {

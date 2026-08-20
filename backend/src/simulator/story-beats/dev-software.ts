@@ -1,11 +1,10 @@
 import { ProfessionStory } from './types';
 
 /**
- * Formalização do arco que já existe hoje em prosa livre dentro de
- * `buildSonnetSystemPrompt` (../prompts.ts) — mesmo conteúdo, agora como
- * dado estruturado, pra ficar no mesmo formato das outras 4 profissões.
- * A troca de "instrução em prosa" para "beats" é o que muda o prompt
- * (fase de wiring, ainda não feita) — o arco em si não muda.
+ * Formalização do arco que antes existia em prosa livre dentro de
+ * `buildSonnetSystemPrompt` (../prompts.ts) — mesmo conteúdo, como dado
+ * estruturado, no mesmo formato das outras 4 profissões. Já plugado:
+ * `buildSonnetSystemPrompt` lê `story.beats[turnNumber - 1]` daqui.
  */
 export const DEV_SOFTWARE_STORY: ProfessionStory = {
   professionKey: 'dev_software',

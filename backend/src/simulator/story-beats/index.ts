@@ -8,9 +8,8 @@ import { PROJECT_MANAGER_STORY } from './project-manager';
 export * from './types';
 
 /**
- * As 5 profissões cobertas pelos esqueletos de cena — ainda não plugadas
- * no SimulatorService (isso é a próxima fase, "construir o simulador
- * delas"). Este arquivo só registra o conteúdo de referência.
+ * As 5 profissões cobertas pelos esqueletos de cena, já plugadas no
+ * `SimulatorService` (ver `backend/src/simulator/simulator.service.ts`).
  */
 export const PROFESSION_STORIES: Record<string, ProfessionStory> = {
   dev_software: DEV_SOFTWARE_STORY,

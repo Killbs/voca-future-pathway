@@ -1,5 +1,6 @@
 
 import { useAuth } from "@/hooks/useAuth";
+import { useUpdateUserSetting } from "@/hooks/useUpdateUserSetting";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -7,7 +8,6 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { toast } from "sonner";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 
@@ -32,7 +32,8 @@ const areas = [
 ];
 
 const ProfessionalDataSection = () => {
-    const { user, updateUser } = useAuth();
+    const { user } = useAuth();
+    const saveSetting = useUpdateUserSetting();
 
     const form = useForm<z.infer<typeof professionalDataSchema>>({
         resolver: zodResolver(professionalDataSchema),
@@ -46,10 +47,9 @@ const ProfessionalDataSection = () => {
         },
     });
 
-    const onSubmit = (data: z.infer<typeof professionalDataSchema>) => {
+    const onSubmit = async (data: z.infer<typeof professionalDataSchema>) => {
         if (!user) return;
-        updateUser(data);
-        toast.success("Dados profissionais atualizados com sucesso!");
+        await saveSetting(data, "Dados profissionais atualizados com sucesso!");
     };
 
     if (!user) return null;

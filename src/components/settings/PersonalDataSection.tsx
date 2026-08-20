@@ -1,5 +1,6 @@
 
 import { useAuth } from "@/hooks/useAuth";
+import { useUpdateUserSetting } from "@/hooks/useUpdateUserSetting";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -7,7 +8,6 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Label } from "@/components/ui/label";
 
@@ -16,7 +16,8 @@ const personalDataSchema = z.object({
 });
 
 const PersonalDataSection = () => {
-    const { user, updateUser } = useAuth();
+    const { user } = useAuth();
+    const saveSetting = useUpdateUserSetting();
 
     const form = useForm<z.infer<typeof personalDataSchema>>({
         resolver: zodResolver(personalDataSchema),
@@ -27,8 +28,7 @@ const PersonalDataSection = () => {
 
     const onSubmit = async (data: z.infer<typeof personalDataSchema>) => {
         if (!user) return;
-        await updateUser(data);
-        toast.success("Dados pessoais atualizados com sucesso!");
+        await saveSetting(data, "Dados pessoais atualizados com sucesso!");
     };
 
     if (!user) return null;

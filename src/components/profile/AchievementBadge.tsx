@@ -1,7 +1,12 @@
 
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import type { Achievement } from "@/data/achievements";
 
-const AchievementBadge = ({ achievement }) => {
+interface AchievementBadgeProps {
+    achievement: Achievement;
+}
+
+const AchievementBadge = ({ achievement }: AchievementBadgeProps) => {
     const Icon = achievement.icon;
     return (
         <TooltipProvider>

@@ -4,26 +4,28 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useAuth } from "@/hooks/useAuth";
-import { toast } from "sonner";
+import { useUpdateUserSetting } from "@/hooks/useUpdateUserSetting";
 
 const NotificationSettingsSection = () => {
-  const { user, updateUser } = useAuth();
+  const { user } = useAuth();
+  const saveSetting = useUpdateUserSetting();
 
   const handleSwitchChange = (key: string, value: boolean) => {
     if(!user) return;
-    updateUser({
-      notificationPreferences: {
-        ...user?.notificationPreferences,
-        [key]: value,
+    saveSetting(
+      {
+        notificationPreferences: {
+          ...user?.notificationPreferences,
+          [key]: value,
+        },
       },
-    });
-    toast.success("Preferência de notificação atualizada.");
+      "Preferência de notificação atualizada.",
+    );
   }
 
   const handleChannelChange = (value: 'email' | 'push' | 'platform') => {
     if(!user) return;
-    updateUser({ notificationChannel: value });
-    toast.success("Canal de notificação atualizado.");
+    saveSetting({ notificationChannel: value }, "Canal de notificação atualizado.");
   }
 
   return (

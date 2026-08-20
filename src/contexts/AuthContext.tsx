@@ -4,8 +4,9 @@ import { Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabaseClient';
 import { api, CreateTestResultPayload } from '@/lib/api';
 import { getOrCreateMockExtras, updateMockExtras, clearMockExtras, MockUserExtras } from '@/lib/mockUserExtras';
-import { EnneagramType, enneagramTypes } from '@/data/enneagramTypes';
+import { EnneagramType } from '@/data/enneagramTypes';
 import { WingResult } from '@/utils/enneagramCalculator';
+import { resolveEnneagramFromTestResult } from '@/utils/enneagramResolution';
 
 /**
  * Metadados extras do Eneagrama v2 endurecido (docs/eneagrama-teste-completo.md,
@@ -151,41 +152,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     const extras = getOrCreateMockExtras(session.user.id);
     const preferences = (meQuery.data.preferences ?? {}) as Partial<User>;
-    const testResult = meQuery.data.testResult;
-
-    let enneagramResult: EnneagramType | null = null;
-    let enneagramV2: EnneagramV2Meta | null = null;
-
-    if (testResult && (testResult.testType ?? 'enneagram') === 'enneagram') {
-      if (testResult.algorithmVersion === 'v2') {
-        const payload = (testResult.resultPayload ?? {}) as {
-          wing?: WingResult | null;
-          secondaryTendency?: number | null;
-          isTie?: boolean;
-          tiedTypeIds?: number[] | null;
-          inconsistentTypeIds?: number[];
-        };
-        const isTie = Boolean(payload.isTie);
-        const tiedTypeIds = isTie && payload.tiedTypeIds && payload.tiedTypeIds.length > 0
-          ? [...payload.tiedTypeIds].sort((a, b) => a - b)
-          : null;
-        // Reports/Dashboard leem só `enneagramResult` — em empate real, usa
-        // o de menor id como "principal" pra não quebrar essas telas (ver
-        // comentário em EnneagramV2Meta). O resultado duplo de verdade só
-        // aparece via `enneagramV2.tiedTypeIds` (TestResults.tsx).
-        const primaryTypeId = testResult.resultTypeId ?? tiedTypeIds?.[0] ?? null;
-        enneagramResult = primaryTypeId != null ? (enneagramTypes.find((type) => type.id === primaryTypeId) ?? null) : null;
-        enneagramV2 = {
-          wing: payload.wing ?? null,
-          secondaryTendencyTypeId: payload.secondaryTendency ?? null,
-          inconsistentTypeIds: payload.inconsistentTypeIds ?? [],
-          isTie,
-          tiedTypeIds,
-        };
-      } else {
-        enneagramResult = testResult.resultTypeId != null ? (enneagramTypes.find((type) => type.id === testResult.resultTypeId) ?? null) : null;
-      }
-    }
+    const { enneagramResult, enneagramV2 } = resolveEnneagramFromTestResult(meQuery.data.testResult);
 
     return {
       id: meQuery.data.id,
