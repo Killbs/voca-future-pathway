@@ -11,7 +11,7 @@ interface JobCardProps {
 
 const JobCard = ({ job }: JobCardProps) => {
   return (
-    <Card className="flex flex-col h-full transform transition-all duration-300 hover:shadow-lg hover:-translate-y-1 animate-fade-in">
+    <Card className="job-card-gradient-bg flex flex-col h-full transform transition-all duration-300 hover:shadow-lg hover:-translate-y-1 animate-fade-in">
       <CardHeader>
         <div className="flex items-start gap-4">
           <div className="bg-primary/10 p-3 rounded-lg">
