@@ -18,6 +18,14 @@ dist-ssr
 !.env.example
 !*/.env.example
 
+# Okto Pulse — .mcp.json local contém API key do agente MCP
+.mcp.json
+
+# Claude Code — configuração local, worktrees temporárias de agentes e skills instaladas via skills-lock.json (link recriado pelo instalador)
+.claude/settings.local.json
+.claude/worktrees/
+.claude/skills/solid
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

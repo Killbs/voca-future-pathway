@@ -1,5 +1,7 @@
 # Seu Futuro — Backlog
 
+Ideias em estágio bruto, ainda sem validação nem escopo, ficam em `docs/future-features.md` — não neste documento.
+
 ## O que já existe
 - Desenho da plataforma
 - Mock da plataforma
@@ -16,6 +18,8 @@
   - Testado: 21 testes novos (integridade de catálogo, fallback idêntico entre as duas telas para profissão sem cobertura, leitura de `?profession=` na URL — inclusive chave desconhecida caindo no default sem quebrar —, link cruzado com a `professionKey` certa) mais 2 testes existentes ajustados para o Router que o novo link cruzado passou a exigir. `npm test` completo do front (22 arquivos / 116 testes), `tsc --noEmit` e lint dos arquivos tocados, todos limpos.
   - **Fora desta Fase 1** (registrado como item novo abaixo): reconciliação formal contra CAGED/RAIS via Base dos Dados, granularidade regional de salário, geração de cenário por IA condicional a personalização.
 
+- **Guardrails de agente de IA (hooks, REVIEW.md, evals em CI)** — implementado em 2026-08-23, a partir do playbook "AI-Native SDLC" (blog da Anthropic). Fecha 3 gaps concretos que o projeto tinha frente ao playbook (o resto — `CLAUDE.md`, `.claude/agents/`, plan mode — já existia de forma equivalente, não foi replicado): `.claude/settings.json` + `.claude/hooks/protect-paths.cjs` (hook Node, roda igual em Windows/Unix) bloqueiam edição retroativa de migration do Prisma já commitada e leitura/escrita de `.env`/`.env.local`/`backend/.env` (não `.env.example`); `REVIEW.md` documenta os passes de revisão (bugs → segurança → compliance LGPD) com Important vs Nit, ancorado nos bugs reais já encontrados no projeto (GRANT largo demais, vazamento de conteúdo entre profissões no fallback, payload hostil de `professionKey`); `.github/workflows/agent-evals.yml` roda os specs que já cobrem esses 3 incidentes como suíte nomeada e separada de `fast-checks`, disparada por schedule semanal e por mudança em `CLAUDE.md`/`.claude/agents`/`.claude/skills`/`.claude/hooks`/`backend/src/simulator` — sem chamada real à Anthropic em CI (fica registrado como extensão futura, não decidida por conta própria por exigir secret e orçamento novos).
+
 ## Backlog priorizado
 
 Criticidade: **P0** bloqueia lançamento com usuário real (risco legal/segurança) · **P1** próximo corte, core da proposta de valor · **P2** importante, não urgente · **P3** depois.
@@ -27,7 +31,7 @@ Nenhum item aberto no momento — os 4 anteriores (`birth_date`, consentimento L
 
 ### P1 — próximo corte
 - **Deploy inicial: Supabase Cloud (sa-east-1) + backend em Railway/Render/Fly.io** — **decisão de produto em 2026-08-17**: sem data-alvo definida para usuário real ainda (ambiente segue em validação interna), então não é bloqueador. Reavaliar como P0 assim que houver data-alvo.
-- **Motor de sugestão de profissões a partir da persona** `[gap]` — prometido em `docs/product.md`, não existe em código. Incerteza técnica (regra determinística vs. LLM vs. taxonomia tipo CBO/O*NET) — avaliar com o agente `tech-lead` antes de estimar.
+- **Motor de sugestão de profissões a partir da persona** `[gap]` — prometido em `docs/product.md`, não existe em código. Incerteza técnica (regra determinística vs. LLM vs. taxonomia tipo CBO/O*NET) — avaliar com o agente `architect` antes de estimar.
 - **Simulador de carreira: expandir das 15 profissões restantes** — arquitetura, generalização pra múltiplas profissões e 5 primeiras (Dev de Software, UX/UI, PM, RH, Gerente de Projetos) já resolvidas (ver "O que já existe"); as 5 escolhidas foram deliberadamente de baixo risco de conteúdo. As 15 restantes incluem perfis clínicos/jurídicos/de segurança/conflito internacional (Médico(a), Advogado(a), Analista de Cibersegurança, Diplomata) que exigem guardrails de prompt mais cuidadosos que o padrão atual — escrever a referência estruturada (`story-beats/`) de cada uma é o esforço principal, o wiring técnico já está pronto. Reaproveitar a `ExpectationForm.tsx` (hoje mock — "descreva sua profissão dos sonhos") só depois, já que combina texto livre do usuário + possível menor de idade, maior superfície de risco do simulador.
 - **Retry antes do fallback quando o modelo devolve cena malformada** `[gap]` — hoje ~10% das cenas geradas vêm malformadas (schema errado, truncamento) e caem direto no fallback genérico, queimando um dos 5 turnos da sessão sem tentar de novo. Com 5 profissões a exposição a isso aumentou. Barato: 1 retry no Sonnet antes de desistir.
 - **`PATCH` para `sensitive_data` (nascimento/gênero)** `[gap]` — direito de retificação (LGPD Art. 18); hoje `birth_date`/`gender`/`guardian_email` só são graváveis no signup, sem forma de corrigir depois.

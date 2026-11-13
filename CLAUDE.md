@@ -6,14 +6,16 @@ Visão completa de produto: `docs/product.md`.
 
 ## Stack
 - Frontend: React + Vite + TypeScript + shadcn-ui + Tailwind CSS
-- Backend: a definir
-- Banco de dados: PostgreSQL (local por enquanto, infra AWS depois)
+- Backend: NestJS + Prisma, REST + OpenAPI (Swagger em `/docs`) — código em `backend/`
+- Banco/Auth: PostgreSQL + Supabase Auth com RLS em todas as tabelas (local via Docker; Supabase Cloud `sa-east-1` planejado para produção, AWS só com gatilho concreto)
+- IA: Claude Sonnet (narrativa do simulador) + Claude Haiku (classificador de segurança), chamados só pelo backend via `@anthropic-ai/sdk`
 
 Detalhes e decisões técnicas: `docs/architecture.md`.
 
 ## Comandos
-- `npm i` — instalar dependências
-- `npm run dev` — servidor de desenvolvimento
+- `npm i` / `npm run dev` / `npm test` — frontend (raiz do repo)
+- `cd backend && npm i` / `npm run start:dev` / `npm test` — backend
+- `cd backend && npm run test:integration` — testes de integração (RLS, consentimento), exigem o Supabase local rodando — ver `backend/README.md`
 
 ## Convenções e restrições
 - Toda alteração deve ser commitada para o GitHub.
@@ -25,6 +27,13 @@ Detalhes e decisões técnicas: `docs/architecture.md`.
 - `docs/product.md` — visão de produto, personas, estágio atual
 - `docs/backlog.md` — o que já existe e o que falta
 - `docs/architecture.md` — stack e decisões técnicas
+- `docs/future-features.md` — ideias futuras em estágio bruto, ainda sem validação nem escopo
+- `docs/visao-de-futuro-spec.md` — spec da Visão de Futuro da Profissão
+- `docs/eneagrama-teste-completo.md` — instrumento do Eneagrama v2
+- `REVIEW.md` — política de revisão (bugs → segurança → compliance LGPD)
+- `backend/README.md` — guardrails, prompts e setup do backend
 
 ## Subagentes
-Subagentes especializados por frente do backlog ficam em `.claude/agents/`: `auth`, `career-simulator`, `reports`, `qa`.
+Subagentes especializados ficam em `.claude/agents/`: `architect`, `auth`, `career-simulator`, `reports`, `qa` e `tcc` (entregáveis acadêmicos do TCC FIAP).
+
+Guardrails automáticos: `.claude/hooks/protect-paths.cjs` bloqueia edição de migration já commitada e acesso a `.env`.

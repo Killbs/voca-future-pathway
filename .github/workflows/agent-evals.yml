@@ -1,0 +1,74 @@
+name: Agent Evals
+
+# Suite de regressao de comportamento do simulador de carreira (IA) — separada
+# do job `fast-checks` de ci.yml de proposito. Nao roda so quando o codigo do
+# simulador muda: roda tambem em schedule (pega drift sem PR nenhum — ex.:
+# upgrade de dependencia, mudanca de modelo) e quando qualquer arquivo que
+# molda o comportamento do agente muda (CLAUDE.md, .claude/agents, .claude/skills,
+# .claude/hooks, specs de conteudo do simulador).
+#
+# Hoje sao os mesmos specs.ts que ja rodam em `fast-checks` (Anthropic mockada,
+# sem chamada real de modelo) — o valor aqui e o gatilho e a rotulagem, nao
+# testes novos. Casos que viraram eval por terem sido bug real em producao:
+# - scene-validation.spec.ts: classificador Haiku cobrindo so a narrativa e
+#   deixando as opcoes de escolha sem checagem (achado em 2026-08-18).
+# - start-session.dto.spec.ts: 21 payloads hostis de professionKey (prototype
+#   pollution etc.), todos rejeitados com 400 sem chamar a Anthropic.
+# - simulator.service.spec.ts: vazamento de conteudo entre profissoes no
+#   fallback seguro (achado em 2026-08-18, reproduzido ao vivo na validacao).
+#
+# Extensao futura registrada, nao feita aqui: evals com chamada real ao
+# Anthropic (comportamento semantico, nao so schema/validacao) exigiria
+# ANTHROPIC_API_KEY como secret + orcamento dedicado — decisao de produto,
+# nao adicionada por conta propria.
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # toda segunda, 06:00 UTC
+  pull_request:
+    paths:
+      - "CLAUDE.md"
+      - ".claude/agents/**"
+      - ".claude/skills/**"
+      - ".claude/hooks/**"
+      - ".claude/settings.json"
+      - "backend/src/simulator/**"
+      - "docs/eneagrama-teste-completo.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-evals-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "20"
+
+jobs:
+  simulator-evals:
+    name: Evals do simulador de carreira (regressao de comportamento IA)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Instalar dependências do backend
+        working-directory: backend
+        run: npm ci
+
+      - name: Gerar client do Prisma
+        working-directory: backend
+        run: npm run prisma:generate
+
+      - name: Casos regressivos (professionKey hostil, classificador de cena, fallback seguro)
+        working-directory: backend
+        run: npx jest --testPathPattern "(scene-validation|start-session\.dto|simulator\.service)\.spec\.ts$"
