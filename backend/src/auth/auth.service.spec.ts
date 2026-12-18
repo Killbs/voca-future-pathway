@@ -64,7 +64,7 @@ describe('AuthService.signup', () => {
       data: { user: { id: 'user-1', email: 'a@a.com' } },
       error: null,
     });
-    profiles.createProfileWithConsents.mockResolvedValue({ id: 'user-1' } as any);
+    profiles.createProfileWithConsents.mockResolvedValue({ id: 'user-1' } as never);
 
     await service.signup(validDto);
 
@@ -78,7 +78,7 @@ describe('AuthService.signup', () => {
       data: { user: { id: 'user-1', email: 'a@a.com' } },
       error: null,
     });
-    profiles.createProfileWithConsents.mockResolvedValue({ id: 'user-1' } as any);
+    profiles.createProfileWithConsents.mockResolvedValue({ id: 'user-1' } as never);
 
     await service.signup(validDto, '203.0.113.1');
 
@@ -97,7 +97,7 @@ describe('AuthService.signup', () => {
       data: { user: { id: 'user-1', email: 'a@a.com' } },
       error: null,
     });
-    profiles.createProfileWithConsents.mockResolvedValue({ id: 'user-1' } as any);
+    profiles.createProfileWithConsents.mockResolvedValue({ id: 'user-1' } as never);
 
     const result = await service.signup(validDto);
 
@@ -133,7 +133,7 @@ describe('AuthService.signup', () => {
         data: { user: { id: 'user-1', email: 'a@a.com' } },
         error: null,
       });
-      profiles.createProfileWithConsents.mockResolvedValue({ id: 'user-1' } as any);
+      profiles.createProfileWithConsents.mockResolvedValue({ id: 'user-1' } as never);
       guardianConsent.issueToken.mockResolvedValue({ token: 'raw-token', expiresAt: new Date('2026-08-24') });
 
       await service.signup(minorDto);
@@ -149,7 +149,7 @@ describe('AuthService.signup', () => {
         data: { user: { id: 'user-1', email: 'a@a.com' } },
         error: null,
       });
-      profiles.createProfileWithConsents.mockResolvedValue({ id: 'user-1' } as any);
+      profiles.createProfileWithConsents.mockResolvedValue({ id: 'user-1' } as never);
       guardianConsent.issueToken.mockResolvedValue({ token: 'raw-token', expiresAt: new Date('2026-08-24T00:00:00.000Z') });
 
       const result = await service.signup(minorDto);
@@ -171,7 +171,7 @@ describe('AuthService.signup', () => {
         data: { user: { id: 'user-1', email: 'a@a.com' } },
         error: null,
       });
-      profiles.createProfileWithConsents.mockResolvedValue({ id: 'user-1' } as any);
+      profiles.createProfileWithConsents.mockResolvedValue({ id: 'user-1' } as never);
 
       const result = await service.signup(validDto);
 
@@ -184,7 +184,7 @@ describe('AuthService.signup', () => {
         data: { user: { id: 'user-1', email: 'a@a.com' } },
         error: null,
       });
-      profiles.createProfileWithConsents.mockResolvedValue({ id: 'user-1' } as any);
+      profiles.createProfileWithConsents.mockResolvedValue({ id: 'user-1' } as never);
       guardianConsent.issueToken.mockRejectedValue(new Error('db indisponível'));
 
       const result = await service.signup(minorDto);
