@@ -1,7 +1,8 @@
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { GraduationCap, Menu } from "lucide-react";
+import { Menu } from "lucide-react";
+import Logo from "@/components/brand/Logo";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { UserNav } from "@/components/auth/UserNav";
@@ -21,9 +22,8 @@ const Header = () => {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-sm">
       <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
-        <Link to="/" className="flex items-center gap-2 font-bold text-lg">
-          <GraduationCap className="h-6 w-6 text-primary" />
-          <span>Seu Futuro</span>
+        <Link to="/" className="flex items-center" aria-label="Seu Futuro — início">
+          <Logo className="h-9" />
         </Link>
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
           <Link to="/beneficios" className="transition-colors hover:text-primary">Benefícios</Link>
@@ -53,9 +53,8 @@ const Header = () => {
               </Button>
             </SheetTrigger>
             <SheetContent side="right" className="flex flex-col gap-6">
-              <Link to="/" className="flex items-center gap-2 font-bold text-lg">
-                <GraduationCap className="h-6 w-6 text-primary" />
-                <span>Seu Futuro</span>
+              <Link to="/" className="flex items-center" aria-label="Seu Futuro — início">
+                <Logo className="h-9" />
               </Link>
               <nav className="flex flex-col gap-4 text-base font-medium">
                 {NAV_LINKS.map((link) => (
