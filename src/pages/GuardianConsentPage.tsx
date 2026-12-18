@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { CheckCircle2, GraduationCap, Loader2, XCircle } from 'lucide-react';
+import { CheckCircle2, Loader2, XCircle } from 'lucide-react';
+import Logo from '@/components/brand/Logo';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { api } from '@/lib/api';
 
@@ -55,9 +56,8 @@ const GuardianConsentPage = () => {
     <div className="flex items-center justify-center min-h-screen bg-background py-8 px-4">
       <Card className="w-full max-w-md text-center">
         <CardHeader>
-          <Link to="/" className="flex items-center justify-center gap-2 font-bold text-2xl mb-2">
-            <GraduationCap className="h-8 w-8 text-primary" />
-            <span>Seu Futuro</span>
+          <Link to="/" className="flex items-center justify-center mb-2" aria-label="Seu Futuro — início">
+            <Logo className="h-10" />
           </Link>
 
           {status === 'confirming' && (
