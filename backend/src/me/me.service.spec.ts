@@ -49,7 +49,7 @@ describe('MeService', () => {
         plan: 'Gratuito',
         status: null,
         preferences: {},
-      } as any);
+      } as never);
       prisma.$queryRaw.mockResolvedValue([
         { user_id: 'user-1', birth_date: new Date('2010-01-01'), gender: null, guardian_email: null, guardian_consent_at: null, is_minor: true },
       ]);
@@ -68,7 +68,7 @@ describe('MeService', () => {
         plan: 'Gratuito',
         status: null,
         preferences: {},
-      } as any);
+      } as never);
       prisma.$queryRaw.mockResolvedValue([]);
 
       const result = await service.getMe('user-2', 'carlos@example.com');
@@ -84,7 +84,7 @@ describe('MeService', () => {
         plan: 'Gratuito',
         status: null,
         preferences: {},
-      } as any);
+      } as never);
       prisma.$queryRaw.mockResolvedValue([]);
 
       await service.getMe('user-3', 'novo@example.com');
@@ -95,7 +95,7 @@ describe('MeService', () => {
 
   describe('addConsent — delega em ProfilesService.recordConsent (mesmo ponto de escrita usado no signup)', () => {
     it('repassa consentType, version e ipAddress pro ProfilesService', async () => {
-      profiles.recordConsent.mockResolvedValue({ id: 'consent-1' } as any);
+      profiles.recordConsent.mockResolvedValue({ id: 'consent-1' } as never);
 
       await service.addConsent(
         'user-1',
@@ -266,7 +266,7 @@ describe('MeService', () => {
         plan: 'Gratuito',
         status: null,
         preferences: {},
-      } as any);
+      } as never);
       prisma.$queryRaw.mockResolvedValue([]);
 
       const me = await service.getMe('user-1', 'bia@example.com');
@@ -277,7 +277,7 @@ describe('MeService', () => {
 
   describe('addTestResult — histórico (uma linha por tentativa, nunca upsert)', () => {
     it('cria uma nova linha em vez de sobrescrever a tentativa anterior (formato antigo, sem testType/algorithmVersion no body)', async () => {
-      profiles.ensureProfile.mockResolvedValue({ id: 'user-1' } as any);
+      profiles.ensureProfile.mockResolvedValue({ id: 'user-1' } as never);
       const completedAt = new Date('2026-08-17T12:00:00Z');
       prisma.testResult.create.mockResolvedValue({
         id: 'tr-2',
@@ -318,7 +318,7 @@ describe('MeService', () => {
     });
 
     it('reconcilia o profile antes de gravar, como os demais writes de MeService', async () => {
-      profiles.ensureProfile.mockResolvedValue({ id: 'user-1' } as any);
+      profiles.ensureProfile.mockResolvedValue({ id: 'user-1' } as never);
       prisma.testResult.create.mockResolvedValue({
         id: 'tr-3',
         userId: 'user-1',
@@ -336,7 +336,7 @@ describe('MeService', () => {
     });
 
     it('grava um resultado RIASEC (testType explícito, resultPayload com code/dimensionScores, sem resultTypeId/answers)', async () => {
-      profiles.ensureProfile.mockResolvedValue({ id: 'user-1' } as any);
+      profiles.ensureProfile.mockResolvedValue({ id: 'user-1' } as never);
       const completedAt = new Date('2026-08-18T12:00:00Z');
       const resultPayload = { code: 'RIA', dimensionScores: { R: 80, I: 70, A: 60, S: 30, E: 20, C: 10 } };
       prisma.testResult.create.mockResolvedValue({
@@ -387,7 +387,7 @@ describe('MeService', () => {
       // "passou" pela validação com campos cruzados presentes.
 
       it('testType="riasec": resultTypeId/answers do body são ignorados na persistência, mesmo se presentes e "válidos"', async () => {
-        profiles.ensureProfile.mockResolvedValue({ id: 'user-1' } as any);
+        profiles.ensureProfile.mockResolvedValue({ id: 'user-1' } as never);
         const completedAt = new Date('2026-08-18T13:00:00Z');
         const resultPayload = { code: 'RIA', dimensionScores: { R: 80, I: 70, A: 60, S: 30, E: 20, C: 10 } };
         prisma.testResult.create.mockResolvedValue({
@@ -426,7 +426,7 @@ describe('MeService', () => {
       });
 
       it('testType="enneagram" + algorithmVersion="v1": resultPayload arbitrário do body nunca é persistido', async () => {
-        profiles.ensureProfile.mockResolvedValue({ id: 'user-1' } as any);
+        profiles.ensureProfile.mockResolvedValue({ id: 'user-1' } as never);
         const completedAt = new Date('2026-08-18T13:05:00Z');
         prisma.testResult.create.mockResolvedValue({
           id: 'tr-enneagram-2',
@@ -468,7 +468,7 @@ describe('MeService', () => {
       });
 
       it('testType="enneagram" + algorithmVersion="v2": resultPayload É persistido (Eneagrama v2 usa esse campo para asa/empate/consistência)', async () => {
-        profiles.ensureProfile.mockResolvedValue({ id: 'user-1' } as any);
+        profiles.ensureProfile.mockResolvedValue({ id: 'user-1' } as never);
         const completedAt = new Date('2026-08-18T13:10:00Z');
         const resultPayload = { wing: 5, isTie: false, tiedTypeIds: [], inconsistentTypeIds: [] };
         prisma.testResult.create.mockResolvedValue({
@@ -517,7 +517,7 @@ describe('MeService', () => {
         plan: 'Gratuito',
         status: null,
         preferences: {},
-      } as any);
+      } as never);
       prisma.$queryRaw.mockResolvedValue([]);
       prisma.testResult.findFirst.mockResolvedValue(null);
 
@@ -534,7 +534,7 @@ describe('MeService', () => {
         plan: 'Gratuito',
         status: null,
         preferences: {},
-      } as any);
+      } as never);
       prisma.$queryRaw.mockResolvedValue([]);
       const completedAt = new Date('2026-08-17T12:00:00Z');
       prisma.testResult.findFirst.mockResolvedValue({
