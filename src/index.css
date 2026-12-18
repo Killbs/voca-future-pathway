@@ -167,8 +167,11 @@
   .glowing-btn span {
     @apply relative z-10;
   }
+  /* Fundo fixo escuro (tom final do degradê da Hero): com bg-background o
+     miolo ficava branco no tema claro e o texto branco do botão sumia. */
   .glowing-btn-inner {
-    @apply absolute inset-0.5 bg-background rounded-md;
+    @apply absolute inset-0.5 rounded-md;
+    background-color: hsl(268 60% 11%);
   }
 
   /* Gradiente de marca único — substitui as ~5 combinações ad hoc (roxo/azul,
