@@ -1,4 +1,5 @@
 import React from "react"
+import Logo from "@/components/brand/Logo"
 import { Link, useLocation } from "react-router-dom"
 import {
   Home,
@@ -128,11 +129,8 @@ const DashboardSidebar = () => {
   return (
     <Sidebar>
       <SidebarHeader>
-        <Link to="/" className="flex items-center gap-2">
-          <GraduationCap className="h-6 w-6 text-primary" />
-          <span className="text-lg font-bold brand-gradient-text">
-            Seu Futuro
-          </span>
+        <Link to="/" className="flex items-center px-2 py-1" aria-label="Seu Futuro — início">
+          <Logo className="h-9" />
         </Link>
       </SidebarHeader>
       <SidebarContent className="p-2">
