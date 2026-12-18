@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import Logo from '@/components/brand/Logo';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
-import { GraduationCap } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '@/lib/api';
 
@@ -92,9 +92,8 @@ const SignupPage = () => {
     <div className="flex items-center justify-center min-h-screen bg-background py-8">
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
-          <Link to="/" className="flex items-center justify-center gap-2 font-bold text-2xl mb-2">
-            <GraduationCap className="h-8 w-8 text-primary" />
-            <span>Seu Futuro</span>
+          <Link to="/" className="flex items-center justify-center mb-2" aria-label="Seu Futuro — início">
+            <Logo className="h-10" />
           </Link>
           <CardTitle>Crie sua conta</CardTitle>
           <CardDescription>Comece sua jornada de descoberta de carreira.</CardDescription>

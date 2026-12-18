@@ -7,16 +7,17 @@ interface LogoProps {
 /**
  * Logo oficial "Seu Futuro". Usa a versão com texto escuro no tema claro
  * e a versão com texto branco no tema escuro (classe `dark` do next-themes).
+ * Caminho via BASE_URL para funcionar também no build demo (base relativa).
  */
 const Logo = ({ className }: LogoProps) => (
   <span className={cn("inline-flex items-center", className)}>
     <img
-      src="/logo-seu-futuro.png"
+      src={`${import.meta.env.BASE_URL}logo-seu-futuro.png`}
       alt="Seu Futuro"
       className="h-full w-auto dark:hidden"
     />
     <img
-      src="/logo-seu-futuro-dark.png"
+      src={`${import.meta.env.BASE_URL}logo-seu-futuro-dark.png`}
       alt="Seu Futuro"
       className="hidden h-full w-auto dark:block"
     />

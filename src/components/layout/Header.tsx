@@ -22,10 +22,10 @@ const Header = () => {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-sm">
       <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
-        <Link to="/" className="flex items-center" aria-label="Seu Futuro — início">
+        <Link to="/" className="flex items-center shrink-0" aria-label="Seu Futuro — início">
           <Logo className="h-9" />
         </Link>
-        <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
+        <nav className="hidden md:flex items-center gap-4 lg:gap-6 mx-4 text-sm font-medium whitespace-nowrap">
           <Link to="/beneficios" className="transition-colors hover:text-primary">Benefícios</Link>
           <Link to="/como-funciona" className="transition-colors hover:text-primary">Como Funciona</Link>
           <Link to="/planos" className="transition-colors hover:text-primary">Planos</Link>
@@ -33,7 +33,7 @@ const Header = () => {
           <Link to="/simulador" className="transition-colors hover:text-primary font-semibold text-primary">Simulador</Link>
           <Link to="/faq" className="transition-colors hover:text-primary">FAQ</Link>
         </nav>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 shrink-0">
           {isAuthenticated ? (
             <UserNav />
           ) : (
@@ -48,7 +48,7 @@ const Header = () => {
               >
                 <Link to="/cadastro">Cadastrar</Link>
               </Button>
-              <Button asChild className="hidden md:inline-flex bg-primary hover:bg-primary/90">
+              <Button asChild className="hidden xl:inline-flex bg-primary hover:bg-primary/90">
                 <Link to="/teste">Fazer meu teste gratuito</Link>
               </Button>
             </>
