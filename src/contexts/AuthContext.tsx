@@ -7,6 +7,10 @@ import { getOrCreateMockExtras, updateMockExtras, clearMockExtras, MockUserExtra
 import { EnneagramType } from '@/data/enneagramTypes';
 import { WingResult } from '@/utils/enneagramCalculator';
 import { resolveEnneagramFromTestResult } from '@/utils/enneagramResolution';
+import { isDemoMode } from '@/demo/demoMode';
+
+// Build demo usa HashRouter (hospedagem estática) — a home é '#/'.
+const HOME_URL = isDemoMode ? '#/' : '/';
 
 /**
  * Metadados extras do Eneagrama v2 endurecido (docs/eneagrama-teste-completo.md,
@@ -144,7 +148,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     queryFn: api.getMe,
     enabled: !!session,
     // Perfil próprio muda pouco durante uma sessão; evita refetch agressivo.
-    staleTime: 60_000,
+    staleTime: isDemoMode ? 0 : 60_000,
   });
 
   const user: User | null = useMemo(() => {
@@ -180,7 +184,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     await supabase.auth.signOut();
     queryClient.removeQueries({ queryKey: ['me'] });
     // Redireciona para a home page após o logout para uma melhor UX.
-    window.location.href = '/';
+    window.location.href = HOME_URL;
   };
 
   const updateUser = async (updatedData: Partial<User>) => {
@@ -231,7 +235,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     clearMockExtras(session.user.id);
     await supabase.auth.signOut();
     queryClient.removeQueries({ queryKey: ['me'] });
-    window.location.href = '/';
+    window.location.href = HOME_URL;
   };
 
   const isAuthenticated = !!session;

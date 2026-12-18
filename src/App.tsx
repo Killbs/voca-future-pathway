@@ -3,7 +3,12 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, HashRouter, Routes, Route } from "react-router-dom";
+import { isDemoMode } from "./demo/demoMode";
+import DemoBanner from "./demo/DemoBanner";
+
+// Build demo é estático (sem servidor para reescrever rotas) — usa HashRouter.
+const Router = isDemoMode ? HashRouter : BrowserRouter;
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import BenefitsPage from "./pages/BenefitsPage";
@@ -44,7 +49,8 @@ const App = () => (
         <Toaster />
         <Sonner />
         <AuthProvider>
-          <BrowserRouter>
+          <Router>
+            {isDemoMode && <DemoBanner />}
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/login" element={<LoginPage />} />
@@ -128,7 +134,9 @@ const App = () => (
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
-          </BrowserRouter>
+            {/* espaço para a faixa fixa do demo não cobrir o fim das páginas */}
+            {isDemoMode && <div className="h-12" aria-hidden="true" />}
+          </Router>
         </AuthProvider>
       </ThemeProvider>
     </TooltipProvider>
