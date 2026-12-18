@@ -1,16 +1,11 @@
 import { supabase } from './supabaseClient';
+import { isDemoMode } from '@/demo/demoMode';
+import { demoApi } from '@/demo/demoApi';
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? 'http://localhost:3001';
 
-export class ApiError extends Error {
-  constructor(
-    message: string,
-    public readonly status: number,
-  ) {
-    super(message);
-    this.name = 'ApiError';
-  }
-}
+export { ApiError } from './apiError';
+import { ApiError } from './apiError';
 
 /**
  * Fetch autenticado contra o backend NestJS, anexando o token de sessão do
@@ -166,7 +161,7 @@ export interface CreateTestResultPayload {
   resultPayload?: Record<string, unknown>;
 }
 
-export const api = {
+const realApi = {
   /**
    * Chamada pública (sem token) — não há sessão ainda nesse ponto do fluxo.
    * Ver docs/architecture.md: front usa o SDK do Supabase direto pra
@@ -293,3 +288,6 @@ export const api = {
     return res.json();
   },
 };
+
+/** No modo demo (VITE_DEMO_MODE=true) as chamadas são atendidas no navegador — ver src/demo/demoApi.ts. */
+export const api: typeof realApi = isDemoMode ? demoApi : realApi;

@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "build:dev": "vite build --mode development",
+    "build:demo": "VITE_DEMO_MODE=true vite build --base=./ --outDir dist-demo",
+    "build:vitrine": "VITE_DEMO_MODE=true vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",

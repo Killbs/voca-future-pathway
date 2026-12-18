@@ -41,6 +41,13 @@ const Header = () => {
               <Button asChild variant="outline" className="hidden md:inline-flex">
                 <Link to="/login">Entrar</Link>
               </Button>
+              <Button
+                asChild
+                variant="outline"
+                className="hidden md:inline-flex border-primary text-primary hover:bg-primary/10 hover:text-primary"
+              >
+                <Link to="/cadastro">Cadastrar</Link>
+              </Button>
               <Button asChild className="hidden md:inline-flex bg-primary hover:bg-primary/90">
                 <Link to="/teste">Fazer meu teste gratuito</Link>
               </Button>
@@ -70,6 +77,15 @@ const Header = () => {
                   <SheetClose asChild>
                     <Button asChild variant="outline">
                       <Link to="/login">Entrar</Link>
+                    </Button>
+                  </SheetClose>
+                  <SheetClose asChild>
+                    <Button
+                      asChild
+                      variant="outline"
+                      className="border-primary text-primary hover:bg-primary/10 hover:text-primary"
+                    >
+                      <Link to="/cadastro">Cadastrar</Link>
                     </Button>
                   </SheetClose>
                   <SheetClose asChild>

@@ -18,7 +18,14 @@ const SimulatorHero = () => {
           </p>
           <div className="mt-8 flex justify-center animate-fade-in" style={{ animationDelay: '400ms' }}>
             <Button size="lg" asChild className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transform hover:scale-105 transition-transform">
-              <a href="#profissoes">
+              <a
+                href="#profissoes"
+                onClick={(event) => {
+                  // Rolagem via JS: no build demo (HashRouter) um "#profissoes" no href viraria troca de rota.
+                  event.preventDefault();
+                  document.getElementById('profissoes')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+              >
                 <Gamepad2 className="mr-2 h-5 w-5" />
                 Conheça as simulações
               </a>

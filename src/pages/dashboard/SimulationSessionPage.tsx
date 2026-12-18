@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { api, ApiError, SceneDto } from '@/lib/api';
 import { useTypewriter } from '@/hooks/useTypewriter';
 import { professionsData } from '@/components/sections/simulator/ProfessionCards';
+import { isDemoMode } from '@/demo/demoMode';
 
 /**
  * Simulador de Carreira (IA) — 5 profissões cobertas neste corte
@@ -160,7 +161,11 @@ const SimulationSessionPage = () => {
           <div className="bg-muted p-3 rounded-lg">{profession.icon}</div>
           <div>
             <h1 className="text-2xl font-bold">{profession.title}</h1>
-            <p className="text-muted-foreground">Simulação gerada por IA — suas escolhas moldam o dia.</p>
+            <p className="text-muted-foreground">
+              {isDemoMode
+                ? 'Roteiro de demonstração (na versão completa, a cena é gerada por IA) — suas escolhas moldam o dia.'
+                : 'Simulação gerada por IA — suas escolhas moldam o dia.'}
+            </p>
           </div>
         </div>
 

@@ -10,6 +10,7 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+dist-demo
 *.local
 
 # Env files com segredos — nunca commitar, exceto os .example

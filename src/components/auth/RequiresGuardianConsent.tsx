@@ -2,6 +2,10 @@ import { ReactNode } from 'react';
 import { ShieldAlert } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '@/hooks/useAuth';
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { isDemoMode } from '@/demo/demoMode';
+import { getDemoGuardianToken } from '@/demo/demoApi';
 
 /**
  * Wrapper reutilizável (análogo a `ProtectedRoute`) para features
@@ -52,6 +56,15 @@ const RequiresGuardianConsent = ({ children }: { children: ReactNode }) => {
           <CardContent className="text-sm text-muted-foreground">
             Pedimos a autorização do seu responsável no cadastro, com o e-mail informado. Assim que ele
             confirmar, esta área é liberada automaticamente — não é preciso fazer nada aqui.
+            {isDemoMode && getDemoGuardianToken(user.id) && (
+              // Só no build demo: não há e-mail real, então oferecemos o link
+              // que o responsável receberia, para quem testa ver o fluxo inteiro.
+              <Button asChild className="mt-4 w-full" variant="outline">
+                <Link to={`/consentimento-responsavel?token=${getDemoGuardianToken(user.id)}`}>
+                  Demo: abrir o link que o responsável receberia
+                </Link>
+              </Button>
+            )}
           </CardContent>
         </Card>
       </div>
