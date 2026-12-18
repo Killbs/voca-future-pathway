@@ -20,6 +20,12 @@ const Hero = () => {
       <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/45"></div>
 
       <div className="container mx-auto px-4 md:px-6 relative z-10">
+        {/* Hero é sempre escura: usa só a versão do logo com texto branco. */}
+        <img
+          src={`${import.meta.env.BASE_URL}logo-seu-futuro-dark.png`}
+          alt="Seu Futuro"
+          className="mx-auto mb-8 md:mb-10 h-16 md:h-24 w-auto animate-[fade-in-up_0.4s] drop-shadow-lg"
+        />
         <h1 className="text-4xl md:text-7xl font-extrabold tracking-tighter mb-4 animate-[fade-in-up_0.5s] drop-shadow-lg">
           Sua jornada, suas regras.
           <br />
