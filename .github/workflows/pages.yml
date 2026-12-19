@@ -1,0 +1,61 @@
+# Publica a vitrine (front sem backend, modo demo) no GitHub Pages,
+# servida em https://www.seufuturo.com.br.
+#
+# Pré-requisito (uma vez, no GitHub): Settings → Pages → Source = "GitHub Actions".
+# O domínio fica em Settings → Pages → Custom domain; o arquivo public/CNAME
+# repete o mesmo valor para o domínio não se perder.
+name: Publicar vitrine (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Build da vitrine (modo demo, HashRouter, sem backend)
+        run: npm run build:vitrine
+
+      # Rede de segurança para links que não usam o "#/": qualquer caminho
+      # desconhecido volta para a página inicial em vez de dar 404 do GitHub.
+      - name: Fallback 404 para a SPA
+        run: cp dist/index.html dist/404.html
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
