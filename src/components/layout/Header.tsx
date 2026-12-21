@@ -8,8 +8,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { UserNav } from "@/components/auth/UserNav";
 
 const NAV_LINKS = [
-  { to: "/beneficios", label: "Benefícios" },
   { to: "/como-funciona", label: "Como Funciona" },
+  { to: "/beneficios", label: "Benefícios" },
   { to: "/planos", label: "Planos" },
   { to: "/proposito", label: "Propósito" },
   { to: "/simulador", label: "Simulador" },
@@ -26,8 +26,8 @@ const Header = () => {
           <Logo className="h-9" />
         </Link>
         <nav className="hidden md:flex items-center gap-4 lg:gap-6 mx-4 text-sm font-medium whitespace-nowrap">
-          <Link to="/beneficios" className="transition-colors hover:text-primary">Benefícios</Link>
           <Link to="/como-funciona" className="transition-colors hover:text-primary">Como Funciona</Link>
+          <Link to="/beneficios" className="transition-colors hover:text-primary">Benefícios</Link>
           <Link to="/planos" className="transition-colors hover:text-primary">Planos</Link>
           <Link to="/proposito" className="transition-colors hover:text-primary">Propósito</Link>
           <Link to="/simulador" className="transition-colors hover:text-primary font-semibold text-primary">Simulador</Link>

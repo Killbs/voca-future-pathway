@@ -4,7 +4,7 @@ O que mudou na plataforma nesta sessão, por quê e o que ficou em aberto. Leia 
 
 ## Estado atual
 - O site publicado é a **vitrine em modo demonstração**: qualquer e-mail e senha entram, e os dados ficam só no navegador. O backend não está publicado.
-- Testes do front: 273 passando. Para saber em que commit a `main` está, use `git log`.
+- Testes do front: 274 passando. Para saber em que commit a `main` está, use `git log`.
 
 ## O que foi publicado
 
@@ -57,6 +57,7 @@ O fundo da abertura usava o mesmo roxo e laranja do título e dos botões, e ele
 | Trechos reprovados em 10 páginas, no computador (claro / escuro) | 0 | 10 / 12 | 0 / 0 |
 
 ### Promessas x plataforma (PRs 8 e 9)
+- No menu, no rodapé e na página inicial, Como Funciona vem antes de Benefícios.
 - Benefícios separa "O que você já pode usar" de "Em breve". Os números vêm de `src/data/coverage.ts`: 5 simulações, 6 profissões com salário e tendências e 3 com formação, de 34 carreiras sugeridas pelas personas.
 - Mentorias & Comunidade virou uma página "Em breve". Havia mentores inventados ligados a empresas reais.
 - O painel perdeu os avisos e a barra de progresso inventados. As vagas estão marcadas como exemplos fictícios.
