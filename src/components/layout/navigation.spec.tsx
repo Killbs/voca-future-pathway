@@ -55,6 +55,12 @@ describe('navegação', () => {
     expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
   });
 
+  it('rodapé apresenta Como Funciona antes de Benefícios', () => {
+    render(<Footer />, { wrapper: MemoryRouter });
+    const labels = screen.getAllByRole('link').map((link) => link.textContent);
+    expect(labels.indexOf('Como Funciona')).toBeLessThan(labels.indexOf('Benefícios'));
+  });
+
   it('rodapé não tem link morto', () => {
     render(<Footer />, { wrapper: MemoryRouter });
     screen.getAllByRole('link').forEach((link) => expect(link.getAttribute('href')).not.toMatch(/#/));

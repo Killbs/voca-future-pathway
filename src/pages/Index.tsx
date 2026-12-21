@@ -15,8 +15,8 @@ const Index = () => {
       <main className="flex-grow">
         <Hero />
         <Audiences />
-        <Benefits />
         <HowItWorks />
+        <Benefits />
         <Pricing />
         <FAQ />
       </main>
