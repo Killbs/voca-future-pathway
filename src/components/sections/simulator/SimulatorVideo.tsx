@@ -42,17 +42,3 @@ export const SimulatorVideo = () => {
     </div>
   );
 };
-
-const SimulatorVideoSection = () => (
-  <section id="video" aria-labelledby="video-titulo" className="scroll-mt-16 bg-muted py-16 md:py-24">
-    <div className="container mx-auto px-4 md:px-6">
-      <div className="mx-auto mb-10 max-w-3xl text-center">
-        <h2 id="video-titulo" className="text-3xl font-bold tracking-tight md:text-4xl">Como funciona o simulador</h2>
-        <p className="mt-4 text-lg text-muted-foreground">Em menos de um minuto, com o exemplo de um dia em RH.</p>
-      </div>
-      <div className="mx-auto max-w-4xl"><SimulatorVideo /></div>
-    </div>
-  </section>
-);
-
-export default SimulatorVideoSection;
