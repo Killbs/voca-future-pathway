@@ -19,7 +19,6 @@ const Footer = () => {
               <ul className="space-y-2">
                 <li><Link to="/beneficios" className="text-muted-foreground hover:text-primary">Benefícios</Link></li>
                 <li><Link to="/como-funciona" className="text-muted-foreground hover:text-primary">Como Funciona</Link></li>
-                <li><Link to="/" state={{ scrollTo: "testimonials" }} className="text-muted-foreground hover:text-primary">Depoimentos</Link></li>
                 <li><Link to="/planos" className="text-muted-foreground hover:text-primary">Planos</Link></li>
                 <li><Link to="/faq" className="text-muted-foreground hover:text-primary">FAQ</Link></li>
               </ul>

@@ -4,7 +4,7 @@ O que mudou na plataforma nesta sessão, por quê e o que ficou em aberto. Leia 
 
 ## Estado atual
 - O site publicado é a **vitrine em modo demonstração**: qualquer e-mail e senha entram, e os dados ficam só no navegador. O backend não está publicado.
-- Testes do front: 266 passando. Para saber em que commit a `main` está, use `git log`.
+- Testes do front: 267 passando. Para saber em que commit a `main` está, use `git log`.
 
 ## O que foi publicado
 
@@ -55,6 +55,7 @@ O fundo da abertura usava o mesmo roxo e laranja do título e dos botões, e ele
 | Trechos reprovados em 10 páginas, no computador (claro / escuro) | 0 | 10 / 12 | 0 / 0 |
 
 ## Decisões
+- **Sem depoimentos na página inicial.** Retirados em 21/12/2026 a pedido do dono do produto. Só voltam com pessoas reais e autorização; `claims.spec.ts` impede a volta por engano.
 - **Cor de texto separada da cor de botão.** O roxo do botão não dá leitura como texto no escuro; por isso existe `--primary-text`. A classe `text-primary` já usa essa cor.
 - **Área logada mantém as cores que tinha.** Só a Mesa de trabalho ganhou um leve tom lilás.
 - **Regras, não IA, no piloto.** Sem backend publicado, não há onde guardar a chave da API nem rodar o classificador de segurança. Quem não é entendido recebe um pedido para explicar melhor.
@@ -75,7 +76,6 @@ O fundo da abertura usava o mesmo roxo e laranja do título e dos botões, e ele
 - [ ] Testar o piloto com cinco pessoas antes de levar o formato às outras quatro profissões. Medir o tempo: os 15 minutos são estimativa.
 - [ ] Anotar as frases que os personagens não entendem e decidir se vale publicar o backend e usar IA (traz custo por uso).
 - [ ] Página pública de Profissões (sugestão 4), adiada para depois do piloto. Os salários atuais são estimativas: buscar fonte oficial ou manter a ressalva.
-- [ ] Confirmar se os depoimentos da página inicial são de pessoas reais. Se forem ilustrativos, retirar.
 - [ ] Demais sugestões dos três perfis: 6 e 8 a 14.
 - [ ] A jornada de propósito na área logada ainda mostra um resultado fixo.
 - [ ] Salvar a experiência da Mesa de trabalho no backend, se o formato for aprovado.

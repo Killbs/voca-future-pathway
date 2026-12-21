@@ -5,7 +5,6 @@ import Hero from "@/components/sections/Hero";
 import Audiences from "@/components/sections/Audiences";
 import Benefits from "@/components/sections/Benefits";
 import HowItWorks from "@/components/sections/HowItWorks";
-import Testimonials from "@/components/sections/Testimonials";
 import Pricing from "@/components/sections/Pricing";
 import FAQ from "@/components/sections/FAQ";
 
@@ -18,7 +17,6 @@ const Index = () => {
         <Audiences />
         <Benefits />
         <HowItWorks />
-        <Testimonials />
         <Pricing />
         <FAQ />
       </main>
