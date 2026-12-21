@@ -8,7 +8,7 @@ import { PLAN_PRICES } from "@/data/plans";
 
 const DetailedPricing = () => {
   return (
-    <section className="pb-20 md:pb-28">
+    <section className="py-16 md:py-24">
       <div className="container mx-auto px-4 md:px-6">
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 items-start">
           <Card className="border-border">

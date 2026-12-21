@@ -22,6 +22,12 @@ export default {
       fontFamily: {
         inter: ["Inter", "sans-serif"],
       },
+			textColor: {
+				primary: {
+					DEFAULT: 'hsl(var(--primary-text))',
+					foreground: 'hsl(var(--primary-foreground))'
+				}
+			},
 			colors: {
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',

@@ -12,10 +12,9 @@ const PurposeCTA = () => {
         <p className="mt-4 max-w-xl mx-auto text-lg text-muted-foreground">
           Você vê o resultado na hora, sem criar conta.
         </p>
-        <Button asChild size="lg" className="mt-8 glowing-btn">
+        <Button asChild size="lg" className="mt-8 h-auto min-h-12 px-8 py-3 text-lg">
           <Link to="/teste">
-            <span className="glowing-btn-inner"></span>
-            <span>Fazer meu teste gratuito</span>
+            Fazer meu teste gratuito
           </Link>
         </Button>
       </div>

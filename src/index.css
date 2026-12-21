@@ -4,26 +4,31 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 224 71.4% 4.1%;
+    --background: 262 60% 98.5%;
+    --foreground: 258 45% 14%;
     --card: 0 0% 100%;
-    --card-foreground: 224 71.4% 4.1%;
+    --card-foreground: 258 45% 14%;
     --popover: 0 0% 100%;
-    --popover-foreground: 224 71.4% 4.1%;
+    --popover-foreground: 258 45% 14%;
     --primary: 265 55% 48%;
     --primary-foreground: 210 20% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --secondary: 262 40% 94%;
+    --secondary-foreground: 258 35% 20%;
+    --muted: 262 45% 95.5%;
+    --muted-foreground: 258 15% 40%;
+    --accent: 262 45% 93%;
+    --accent-foreground: 258 35% 20%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
+    --border: 262 28% 88%;
+    --input: 262 28% 84%;
     --ring: 265 55% 48%;
     --radius: 0.5rem;
+    /* Roxo usado como TEXTO/ícone: no escuro precisa ser mais claro que o do botão */
+    --primary-text: 265 55% 48%;
+    /* Degradê de texto da marca: cada ponta precisa de 3:1 sobre --background */
+    --brand-text-from: 265 60% 46%;
+    --brand-text-to: 16 82% 46%;
     /* Segunda cor de marca, só para gradientes/flourishes decorativos — nunca usar sozinha como cor de ação */
     --flourish: 20 85% 60%;
     --flourish-foreground: 210 20% 98%;
@@ -54,25 +59,28 @@
   }
 
   .dark {
-    --background: 224 71% 4%;
+    --background: 260 42% 10%;
     --foreground: 210 20% 98%;
-    --card: 224 71% 4%;
+    --card: 258 36% 15%;
     --card-foreground: 210 20% 98%;
-    --popover: 224 71% 4%;
+    --popover: 258 36% 15%;
     --popover-foreground: 210 20% 98%;
-    --primary: 265 55% 48%;
+    --primary: 265 60% 56%;
     --primary-foreground: 210 20% 98%;
-    --secondary: 215 28% 17%;
+    --secondary: 255 30% 20%;
     --secondary-foreground: 210 20% 98%;
-    --muted: 215 28% 17%;
-    --muted-foreground: 218 11% 65%;
-    --accent: 215 28% 17%;
+    --muted: 257 34% 14%;
+    --muted-foreground: 255 15% 72%;
+    --accent: 255 32% 24%;
     --accent-foreground: 210 20% 98%;
     --destructive: 0 62% 30%;
     --destructive-foreground: 210 20% 98%;
-    --border: 215 28% 17%;
-    --input: 215 28% 17%;
-    --ring: 265 55% 48%;
+    --border: 255 24% 27%;
+    --input: 255 24% 32%;
+    --ring: 265 80% 75%;
+    --primary-text: 265 90% 80%;
+    --brand-text-from: 265 90% 80%;
+    --brand-text-to: 25 95% 70%;
     --flourish: 20 85% 60%;
     --flourish-foreground: 210 20% 98%;
     --reward: 38 92% 58%;
@@ -125,6 +133,9 @@
   }
 
   .dark .dashboard-shell {
+    --primary: 265 55% 48%;
+    --primary-text: 265 55% 48%;
+    --ring: 265 55% 48%;
     --background: 260 42% 10%;
     --card: 258 36% 15%;
     --secondary: 255 30% 20%;
@@ -174,16 +185,26 @@
     background-color: hsl(268 60% 11%);
   }
 
+  /* Abertura das páginas públicas. O fundo é calmo de propósito: a cor forte
+     fica com o título e o botão. As aberturas usam sempre a versão escura
+     (`dark hero-surface`); publicHeroes.spec.tsx garante que não divirjam. */
+  .hero-surface {
+    background-color: hsl(var(--background));
+    background-image:
+      radial-gradient(60rem 36rem at 88% -10%, hsl(265 85% 88% / 0.75), transparent 70%),
+      radial-gradient(34rem 20rem at -4% 48%, hsl(25 95% 86% / 0.55), transparent 70%);
+    color: hsl(var(--foreground));
+  }
+  .dark .hero-surface, .hero-surface.dark {
+    background-image: radial-gradient(80rem 48rem at 75% -10%, hsl(265 60% 34% / 0.85), transparent 75%);
+  }
   /* Gradiente de marca único — substitui as ~5 combinações ad hoc (roxo/azul,
      roxo/laranja/rosa, verde/azul...) que existiam espalhadas pelas páginas. */
   .brand-gradient-text {
-    background-image: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--flourish)));
+    background-image: linear-gradient(90deg, hsl(var(--brand-text-from)), hsl(var(--brand-text-to)));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-  }
-  .brand-gradient-bg {
-    background-image: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--flourish)));
   }
 
   /* Fundo do JobCard — ver --job-card-gradient-from/-to em .dashboard-shell.
