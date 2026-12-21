@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Check } from "lucide-react";
 import { Link } from "react-router-dom";
+import { PLAN_PRICES } from "@/data/plans";
 
 const DetailedPricing = () => {
   return (
@@ -34,7 +35,7 @@ const DetailedPricing = () => {
               <CardDescription>Para uma análise profunda e direcionamento completo.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="text-4xl font-bold">R$29<span className="text-sm font-normal text-muted-foreground">/mês</span></p>
+              <p className="text-4xl font-bold">{PLAN_PRICES.premium}<span className="text-sm font-normal text-muted-foreground">/mês</span></p>
               <ul className="space-y-2 text-muted-foreground">
                 <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary"/>Relatórios vocacionais completos</li>
                 <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary"/>Análise de perfil comportamental</li>
@@ -55,7 +56,7 @@ const DetailedPricing = () => {
               <CardDescription>Soluções para orientar grupos e equipes.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="text-4xl font-bold">Customizado</p>
+              <p className="text-4xl font-bold">{PLAN_PRICES.schoolPerStudent}<span className="text-sm font-normal text-muted-foreground">/aluno por mês</span></p>
               <ul className="space-y-2 text-muted-foreground">
                 <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary"/>Soluções para orientação vocacional em escolas</li>
                 <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary"/>Licenciamento da plataforma para empresas</li>
