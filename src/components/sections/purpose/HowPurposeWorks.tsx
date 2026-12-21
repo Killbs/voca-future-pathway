@@ -9,7 +9,7 @@ const steps = [
     description: "Responda 21 perguntas curtas sobre o que te move e como você gosta de trabalhar. Não precisa de cadastro.",
   },
   {
-    icon: <Target className="h-10 w-10 text-green-400" />,
+    icon: <Target className="h-10 w-10 text-emerald-700 dark:text-emerald-400" />,
     title: "2. Veja seu resultado",
     description: "Conheça sua persona profissional, com competências, estilo de trabalho e áreas de afinidade.",
   },

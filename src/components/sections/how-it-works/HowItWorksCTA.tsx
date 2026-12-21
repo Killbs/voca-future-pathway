@@ -12,7 +12,7 @@ const HowItWorksCTA = () => {
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto mb-8">
             O primeiro passo para a carreira dos seus sonhos está a um clique de distância. Seu futuro está esperando.
           </p>
-          <Button asChild size="lg" className="bg-primary hover:bg-primary/90 text-lg py-6 px-8">
+          <Button asChild size="lg" className="bg-primary hover:bg-primary/90 h-auto min-h-12 whitespace-normal px-6 py-3 text-lg md:px-8">
             <Link to="/teste">
               Começar Meu Teste Gratuito
               <ArrowRight className="ml-2 h-5 w-5" />

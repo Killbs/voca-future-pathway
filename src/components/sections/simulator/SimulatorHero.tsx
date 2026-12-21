@@ -4,7 +4,7 @@ import { Gamepad2 } from "lucide-react";
 
 const SimulatorHero = () => {
   return (
-    <section className="hero-surface relative pb-20 pt-32 md:pb-32 md:pt-48 overflow-hidden">
+    <section className="dark hero-surface relative pb-20 pt-32 md:pb-32 md:pt-48 overflow-hidden">
       <div className="container mx-auto text-center px-4 md:px-6">
         
         <div className="relative z-10">

@@ -50,7 +50,7 @@ const DetailedBenefits = () => {
         </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
           {detailedBenefits.map((benefit, index) => (
-            <Card key={index} className="bg-secondary border-border hover:border-primary transition-colors duration-300 flex flex-col">
+            <Card key={index} className="bg-card border-border hover:border-primary transition-colors duration-300 flex flex-col">
               <CardHeader>
                 <div className="flex items-center gap-4">
                   <benefit.icon className="h-8 w-8 text-primary shrink-0" />

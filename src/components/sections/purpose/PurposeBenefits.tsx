@@ -9,7 +9,7 @@ const benefits = [
     description: "Coloque em palavras o que pesa na sua decisão.",
   },
   {
-    icon: <Heart className="h-8 w-8 text-green-400" />,
+    icon: <Heart className="h-8 w-8 text-emerald-700 dark:text-emerald-400" />,
     title: "Critérios para comparar",
     description: "Compare opções a partir do que importa para você.",
   },
@@ -19,7 +19,7 @@ const benefits = [
     description: "Não existe um único caminho certo, e mudar de ideia faz parte.",
   },
   {
-    icon: <Lightbulb className="h-8 w-8 text-amber-400" />,
+    icon: <Lightbulb className="h-8 w-8 text-amber-700 dark:text-amber-400" />,
     title: "Assunto para conversar",
     description: "Um bom começo de conversa com família, professores ou um orientador profissional.",
   },

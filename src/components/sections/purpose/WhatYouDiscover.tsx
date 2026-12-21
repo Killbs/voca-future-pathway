@@ -3,12 +3,12 @@ import { Target, Heart, Compass, Lightbulb } from "lucide-react";
 
 const discoveries = [
   {
-    icon: <Target className="h-8 w-8 text-green-400" />,
+    icon: <Target className="h-8 w-8 text-emerald-700 dark:text-emerald-400" />,
     title: "Sua motivação",
     description: "O que costuma te mover nas escolhas de estudo e trabalho.",
   },
   {
-    icon: <Heart className="h-8 w-8 text-rose-400" />,
+    icon: <Heart className="h-8 w-8 text-rose-700 dark:text-rose-400" />,
     title: "Suas competências",
     description: "Os pontos fortes que aparecem com mais frequência no seu perfil.",
   },
@@ -18,7 +18,7 @@ const discoveries = [
     description: "Mais autonomia ou mais estrutura, sozinho ou em equipe.",
   },
   {
-    icon: <Lightbulb className="h-8 w-8 text-amber-400" />,
+    icon: <Lightbulb className="h-8 w-8 text-amber-700 dark:text-amber-400" />,
     title: "Áreas de afinidade",
     description: "Um ponto de partida para pesquisar carreiras.",
   },

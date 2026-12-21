@@ -4,7 +4,7 @@ O que mudou na plataforma nesta sessão, por quê e o que ficou em aberto. Leia 
 
 ## Estado atual
 - O site publicado é a **vitrine em modo demonstração**: qualquer e-mail e senha entram, e os dados ficam só no navegador. O backend não está publicado.
-- `main` em `f42fba6`. Testes do front: 241 passando.
+- Testes do front: 266 passando. Para saber em que commit a `main` está, use `git log`.
 
 ## O que foi publicado
 
@@ -14,6 +14,7 @@ O que mudou na plataforma nesta sessão, por quê e o que ficou em aberto. Leia 
 | [#3](https://github.com/Killbs/voca-future-pathway/pull/3) | Texto honesto sobre o teste, sem "validado por psicólogos" |
 | [#4](https://github.com/Killbs/voca-future-pathway/pull/4) | Entradas por perfil e coerência da área pública |
 | [#5](https://github.com/Killbs/voca-future-pathway/pull/5) | Piloto "Mesa de trabalho": um dia em RH, com conversa escrita |
+| PR da branch `feat/cores-area-publica` | Novas cores da área pública, novo logo e este arquivo |
 
 ### Navegabilidade e preços (PR 2)
 - Menu no celular, âncoras, posição da rolagem, página 404 e próximos passos depois do teste.
@@ -41,7 +42,21 @@ Nasceu da análise da Forage: trabalhar em vez de ler e escolher. Rota `/dashboa
 | `src/features/workday/storage.ts` | Progresso no navegador, por usuário |
 | `src/components/workday/` | Telas |
 
+### Cores e logo da área pública
+O fundo da abertura usava o mesmo roxo e laranja do título e dos botões, e eles sumiam.
+- Todas as páginas de apresentação abrem com o **mesmo fundo roxo-escuro**, com título claro e botão roxo (`dark hero-surface` em `src/index.css`). O corpo das páginas é lilás bem claro, a mesma família da área logada.
+- **Logo:** chapéu laranja, nome em branco e traço do laranja escuro ao claro. Em fundo claro, o nome fica quase preto, porque o branco sumiria. As imagens são geradas por `scripts/recolor_logo.py` a partir dos originais (commit `f42fba6`).
+- A página Propósito perdeu a foto de fundo, porque o título ficava sobre ela.
+
+| Contraste com o fundo | Mínimo | Antes | Depois |
+|---|---|---|---|
+| Começo de "Descubra seu futuro" | 3 | 1,3 | 8,5 |
+| Botão principal | 3 | 1,5 | 3,5 |
+| Trechos reprovados em 10 páginas, no computador (claro / escuro) | 0 | 10 / 12 | 0 / 0 |
+
 ## Decisões
+- **Cor de texto separada da cor de botão.** O roxo do botão não dá leitura como texto no escuro; por isso existe `--primary-text`. A classe `text-primary` já usa essa cor.
+- **Área logada mantém as cores que tinha.** Só a Mesa de trabalho ganhou um leve tom lilás.
 - **Regras, não IA, no piloto.** Sem backend publicado, não há onde guardar a chave da API nem rodar o classificador de segurança. Quem não é entendido recebe um pedido para explicar melhor.
 - **Fala de risco interrompe a história** e mostra o CVV (188). O texto não é salvo. A detecção é por expressões e pode falhar.
 - **Conteúdo próprio.** Da Forage veio só a ideia do formato; empresa, caso, personagens e visual são nossos.
@@ -53,7 +68,10 @@ Nasceu da análise da Forage: trabalhar em vez de ler e escolher. Rota `/dashboa
 - Ao mudar o formato salvo da Mesa de trabalho, aumente `version` em `engine.ts` e `storage.ts`. Progresso antigo é descartado.
 - Ao corrigir uma frase mal interpretada, inclua a frase em `understand.spec.ts`.
 
+- `src/colorContrast.spec.ts` reprova cores com pouco contraste, e `publicHeroes.spec.tsx` garante que as aberturas não divirjam. Texto sobre degradê precisa ser conferido à mão.
+
 ## Em aberto
+- [ ] Trocar o logo antigo nos materiais fora do repositório, como os documentos do TCC.
 - [ ] Testar o piloto com cinco pessoas antes de levar o formato às outras quatro profissões. Medir o tempo: os 15 minutos são estimativa.
 - [ ] Anotar as frases que os personagens não entendem e decidir se vale publicar o backend e usar IA (traz custo por uso).
 - [ ] Página pública de Profissões (sugestão 4), adiada para depois do piloto. Os salários atuais são estimativas: buscar fonte oficial ou manter a ressalva.
