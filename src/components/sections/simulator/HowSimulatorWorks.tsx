@@ -1,4 +1,5 @@
 
+import { isDemoMode } from "@/demo/demoMode";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Briefcase, Bot, CheckCircle, BrainCircuit } from "lucide-react";
 
@@ -6,12 +7,12 @@ const steps = [
   {
     icon: <Briefcase className="h-8 w-8 text-primary" />,
     title: "1. Escolha a profissão",
-    description: "Navegue por um catálogo de carreiras e escolha aquela que mais te desperta curiosidade.",
+    description: "Escolha entre as simulações disponíveis aquela que mais desperta sua curiosidade.",
   },
   {
     icon: <Bot className="h-8 w-8 text-primary" />,
     title: "2. A IA gera desafios",
-    description: "Nossa IA cria um dia de trabalho simulado com dilemas, tarefas e rotinas realistas daquela carreira.",
+    description: `Nossa IA cria um dia de trabalho simulado com dilemas, tarefas e rotinas realistas daquela carreira.${isDemoMode ? " Nesta demonstração, as cenas são roteiros prontos." : ""}`,
   },
   {
     icon: <BrainCircuit className="h-8 w-8 text-primary" />,

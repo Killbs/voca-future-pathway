@@ -4,23 +4,23 @@ import { PencilRuler, Bot, Handshake, AreaChart } from "lucide-react";
 const steps = [
   {
     icon: PencilRuler,
-    title: "1. Cadastre-se e Faça o Teste",
-    description: "Responda nosso teste vocacional inteligente e rápido. Com perguntas baseadas em cenários reais, identificamos seus interesses, habilidades e valores. Leva só alguns minutos!"
+    title: "1. Faça o Teste",
+    description: "São 21 perguntas: 12 de escolha e 9 afirmações rápidas, sobre motivações e jeito de trabalhar. Você responde no seu ritmo e não precisa de cadastro."
   },
   {
     icon: Bot,
-    title: "2. Receba sua Análise Detalhada",
-    description: "Nossa IA processa suas respostas e gera um perfil vocacional completo. Você receberá sua persona profissional, com insights sobre suas aptidões, pontos fortes e áreas para desenvolvimento."
+    title: "2. Veja seu Resultado",
+    description: "O resultado aparece na hora: sua persona profissional, com competências, estilo de trabalho e áreas de afinidade. Se houver empate entre dois perfis, você vê os dois."
   },
   {
     icon: AreaChart,
-    title: "3. Explore suas Trilhas de Carreira",
-    description: "Acesse recomendações personalizadas de cursos, trilhas de conhecimento, carreiras e até vagas de emprego que são ideais para o seu perfil. Tudo organizado em um dashboard intuitivo."
+    title: "3. Salve e Explore Carreiras",
+    description: "Com a conta gratuita, você salva o resultado, consulta estimativas de salário e tendências das profissões cobertas e simula um dia de trabalho."
   },
   {
     icon: Handshake,
     title: "4. Acelere sua Jornada Profissional",
-    description: "Você não está sozinho. Conte com mentores experientes e uma comunidade de pessoas com perfis semelhantes para tirar dúvidas, fazer networking e acelerar seu desenvolvimento."
+    description: "Em breve: mentores experientes, comunidades e vagas para tirar dúvidas e dar os próximos passos."
   }
 ];
 

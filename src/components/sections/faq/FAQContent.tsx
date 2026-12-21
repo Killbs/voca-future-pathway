@@ -16,11 +16,11 @@ const faqSections = [
       },
       {
         question: "Quanto tempo leva para fazer o teste?",
-        answer: "O teste é rápido e dinâmico, projetado para ser concluído em apenas 10 a 15 minutos. As perguntas são diretas para capturar suas preferências e habilidades de forma eficiente."
+        answer: "São 21 perguntas curtas: 12 de escolha e 9 afirmações. Você responde no seu ritmo, em uma única sessão."
       },
       {
         question: "O que recebo após concluir o teste gratuito?",
-        answer: "Ao final do teste gratuito, você receberá um relatório resumido com as 3 principais áreas de carreira que mais combinam com você, além de insights sobre seus pontos fortes e interesses."
+        answer: "Você vê sua persona profissional, com competências, estilo de trabalho e quatro áreas de afinidade. Se houver empate entre dois perfis, os dois aparecem."
       }
     ]
   },
@@ -29,15 +29,15 @@ const faqSections = [
     faqs: [
        {
         question: "Quais são as diferenças entre os planos?",
-        answer: "O plano Gratuito oferece o teste vocacional básico. O plano Premium desbloqueia relatórios detalhados, trilhas de aprendizado personalizadas, acesso a mentores e networking. O plano Empresas é voltado para soluções corporativas e educacionais."
+        answer: "O Gratuito inclui o teste vocacional. O Premium reunirá relatórios detalhados, trilhas e mentorias, e o plano Empresas & Escolas atenderá grupos. A contratação dos dois últimos ainda não está aberta."
       },
       {
         question: "Posso cancelar meu plano a qualquer momento?",
-        answer: "Sim, você pode cancelar sua assinatura a qualquer momento através do seu painel de controle. O acesso aos recursos premium continuará até o final do período de faturamento já pago."
+        answer: "Sim. Ainda não abrimos assinaturas; quando abrirmos, você poderá cancelar quando quiser e manter o acesso até o fim do período pago."
       },
       {
         question: "Quais formas de pagamento são aceitas?",
-        answer: "Aceitamos os principais cartões de crédito (Visa, MasterCard, American Express) e também pagamentos via Pix para facilitar sua compra."
+        answer: "Ainda não há cobrança na plataforma. As formas de pagamento serão informadas aqui quando a assinatura abrir."
       }
     ]
   },
@@ -46,11 +46,11 @@ const faqSections = [
     faqs: [
       {
         question: "A plataforma é apenas um teste vocacional?",
-        answer: "Não! O teste é apenas o começo. Oferecemos um ecossistema completo com trilhas de aprendizado, mentoria com profissionais do mercado, networking e um banco de vagas de emprego direcionadas ao seu perfil."
+        answer: "Não. Além do teste, a conta gratuita dá acesso a simulações de um dia de trabalho e a dados sobre profissões. Mentorias, comunidades e vagas chegam em breve."
       },
       {
         question: "Como funcionam as trilhas de aprendizado?",
-        answer: "Com base nos seus resultados, nossa IA cria um plano de estudos personalizado com cursos, artigos e vídeos para desenvolver as habilidades necessárias para a carreira escolhida. Você pode acompanhar seu progresso e ganhar certificados."
+        answer: "Hoje você vê carreiras ligadas ao seu perfil e sugestões de formação. Os planos de estudo personalizados chegam em breve."
       }
     ]
   }

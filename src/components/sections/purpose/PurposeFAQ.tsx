@@ -9,15 +9,15 @@ import {
 const faqItems = [
   {
     question: "Esse teste é sério?",
-    answer: "Sim! É baseado em metodologias como Ikigai, Golden Circle e inteligência artificial de última geração. Nosso objetivo é oferecer uma ferramenta de reflexão profunda, mas de forma leve e acessível.",
+    answer: "É uma ferramenta de autoconhecimento baseada no Eneagrama. Ela ajuda a refletir, mas não é um diagnóstico nem substitui a orientação de um profissional.",
   },
   {
     question: "Quanto tempo leva?",
-    answer: "A jornada de reflexão inicial leva de 5 a 10 minutos. O importante é que você reserve um momento tranquilo para responder com sinceridade.",
+    answer: "São 21 perguntas curtas: 12 de escolha e 9 afirmações. Você responde no seu ritmo, em uma única sessão.",
   },
   {
     question: "Preciso pagar?",
-    answer: "A primeira jornada de propósito é gratuita! Queremos que todos tenham a oportunidade de iniciar essa descoberta. Recursos mais avançados estarão disponíveis em nossos planos.",
+    answer: "Não. O teste é gratuito e não exige cadastro.",
   },
 ];
 

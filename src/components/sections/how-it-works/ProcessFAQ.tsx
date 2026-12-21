@@ -9,7 +9,7 @@ import {
 const faqItems = [
   {
     question: "Quanto tempo leva para fazer o teste?",
-    answer: "O teste foi projetado para ser rápido e eficiente. A maioria das pessoas o completa em cerca de 15 a 20 minutos. Você pode fazer no seu próprio ritmo, sem pressão."
+    answer: "São 21 perguntas curtas: 12 de escolha e 9 afirmações. Você responde no seu ritmo, em uma única sessão."
   },
   {
     question: "O resultado é realmente confiável?",
@@ -17,11 +17,11 @@ const faqItems = [
   },
   {
     question: "O que acontece se eu não gostar das carreiras sugeridas?",
-    answer: "Nossos resultados são um ponto de partida, não um destino final. Eles servem para abrir seus horizontes. Se você não se identificar, pode explorar outras áreas dentro do seu perfil ou usar os insights sobre suas habilidades e valores para encontrar outras opções."
+    answer: "Nossos resultados são um ponto de partida, não um destino final. Eles servem para abrir seus horizontes. Se você não se identificar, pode explorar outras carreiras ou usar os insights sobre suas habilidades e valores para encontrar outras opções."
   },
   {
-    question: "Meus dados estão seguros?",
-    answer: "Absolutamente. Levamos sua privacidade a sério. Suas respostas são anônimas e usadas exclusivamente para gerar seu perfil vocacional. Utilizamos criptografia de ponta para proteger todas as informações."
+    question: "O que acontece com minhas respostas?",
+    answer: "Sem conta, o resultado fica só no seu navegador e some quando você fecha a aba. Ao criar a conta, ele passa a fazer parte do seu perfil. Você pode excluir a conta em Configurações."
   }
 ];
 

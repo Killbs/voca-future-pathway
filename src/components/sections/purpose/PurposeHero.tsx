@@ -13,17 +13,17 @@ const PurposeHero = () => {
       />
       <div className="container relative z-20 px-4 md:px-6 animate-fade-in">
         <h1 className="text-4xl md:text-6xl font-bold tracking-tight brand-gradient-text">
-          Descubra Seu Propósito.
+          Entenda o que te motiva.
           <br />
-          Desbloqueie Seu Futuro.
+          Escolha com mais clareza.
         </h1>
         <p className="mt-4 max-w-2xl mx-auto text-lg md:text-xl text-gray-200">
-          Nossa inteligência artificial vai te ajudar a entender seus valores, paixões e objetivos, para que sua carreira e sua vida façam sentido.
+          Em dúvida entre continuar, mudar de curso ou recomeçar? O teste ajuda você a refletir sobre motivações, receios e jeito de trabalhar.
         </p>
         <Button asChild size="lg" className="mt-8 glowing-btn">
           <Link to="/teste">
             <span className="glowing-btn-inner"></span>
-            <span>Iniciar Jornada de Propósito</span>
+            <span>Fazer meu teste gratuito</span>
           </Link>
         </Button>
       </div>

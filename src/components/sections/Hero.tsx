@@ -32,7 +32,7 @@ const Hero = () => {
           <span className="brand-gradient-text">Descubra seu futuro.</span>
         </h1>
         <p className="max-w-2xl mx-auto text-lg md:text-xl text-gray-200 mb-8 animate-[fade-in-up_0.7s] drop-shadow-md">
-          A gente te ajuda a encontrar a carreira que é a sua cara. Sem complicação, direto ao ponto. Do seu jeito.
+          Para quem está escolhendo a profissão, repensando o curso ou mudando de carreira. Comece pelo teste gratuito, sem cadastro.
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center animate-[fade-in-up_0.9s]">
           <Link to="/teste" className="glowing-btn">

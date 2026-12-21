@@ -4,23 +4,23 @@ import { Target, Heart, Compass, Lightbulb } from "lucide-react";
 const discoveries = [
   {
     icon: <Target className="h-8 w-8 text-green-400" />,
-    title: "Seus Valores Centrais",
-    description: "O que é realmente importante para você na vida e na carreira.",
+    title: "Sua motivação",
+    description: "O que costuma te mover nas escolhas de estudo e trabalho.",
   },
   {
     icon: <Heart className="h-8 w-8 text-rose-400" />,
-    title: "O Impacto que você quer gerar",
-    description: "Como você pode usar seus talentos para contribuir com o mundo.",
+    title: "Suas competências",
+    description: "Os pontos fortes que aparecem com mais frequência no seu perfil.",
   },
   {
     icon: <Compass className="h-8 w-8 text-primary" />,
-    title: "O estilo de vida que combina com você",
-    description: "Seja buscando segurança, liberdade, criatividade ou estabilidade.",
+    title: "Seu estilo de trabalho",
+    description: "Mais autonomia ou mais estrutura, sozinho ou em equipe.",
   },
   {
     icon: <Lightbulb className="h-8 w-8 text-amber-400" />,
-    title: "Carreiras e áreas alinhadas",
-    description: "Receba sugestões de profissões que se conectam com seu propósito.",
+    title: "Áreas de afinidade",
+    description: "Um ponto de partida para pesquisar carreiras.",
   },
 ];
 

@@ -13,15 +13,15 @@ const faqs = [
   },
   {
     question: "Quanto tempo leva para fazer o teste?",
-    answer: "O teste é rápido e dinâmico, projetado para ser concluído em apenas 10 a 15 minutos."
+    answer: "São 21 perguntas curtas: 12 de escolha e 9 afirmações. Você responde no seu ritmo, em uma única sessão."
   },
   {
     question: "É apenas um teste vocacional?",
-    answer: "Não! O teste é apenas o começo. Oferecemos um ecossistema completo com trilhas de aprendizado, mentoria, networking e vagas de emprego."
+    answer: "Não. Além do teste, a conta gratuita dá acesso a simulações de um dia de trabalho e a dados sobre profissões. Mentorias, comunidades e vagas chegam em breve."
   },
   {
     question: "Existe uma versão gratuita?",
-    answer: "Sim, o teste vocacional básico é 100% gratuito e já oferece ótimos insights para você começar sua jornada."
+    answer: "Sim. Hoje tudo o que está disponível é gratuito, e o teste nem exige cadastro."
   },
 ];
 
