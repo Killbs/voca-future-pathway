@@ -22,6 +22,7 @@ describe('coerência da área pública', () => {
     ['duração sem medição', /\d+ a \d+ minutos/i],
     ['respostas anônimas', /são anônimas/i],
     ['cadastro antes do teste', /Cadastre-se e Faça o Teste/i],
+    ['depoimento sem pessoa real e autorização registrada', /testimonials|galera que já tá no game/i],
     ['formas de pagamento inexistentes', /MasterCard|via Pix/i],
   ])('não afirma: %s', (_nome, pattern) => {
     expect(offendersFor(pattern)).toEqual([]);

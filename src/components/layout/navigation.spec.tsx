@@ -40,17 +40,17 @@ describe('navegação', () => {
     expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'instant' });
   });
 
-  it('"Depoimentos" no rodapé leva à seção da home, não a um hash que vira 404', () => {
+  it('link com `scrollTo` leva à seção da home, não a um hash que vira 404', () => {
     render(
       <MemoryRouter initialEntries={['/planos']}>
         <ScrollManager />
         <Routes>
-          <Route path="/" element={<section id="testimonials">home</section>} />
-          <Route path="*" element={<Footer />} />
+          <Route path="/" element={<section id="pricing">home</section>} />
+          <Route path="*" element={<Link to="/" state={{ scrollTo: 'pricing' }}>ver planos</Link>} />
         </Routes>
       </MemoryRouter>,
     );
-    fireEvent.click(screen.getByRole('link', { name: 'Depoimentos' }));
+    fireEvent.click(screen.getByRole('link', { name: 'ver planos' }));
     expect(screen.getByText('home')).toBeInTheDocument();
     expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
   });

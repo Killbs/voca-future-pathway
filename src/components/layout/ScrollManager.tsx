@@ -5,7 +5,7 @@ import { scrollToSection } from '@/lib/scrollToSection';
 /**
  * Toda página abre no topo, exceto ao usar voltar/avançar (POP), em que o
  * navegador restaura a posição. `instant` ignora o scroll-behavior: smooth global. Para abrir em uma seção:
- * `<Link to="/" state={{ scrollTo: 'testimonials' }}>`.
+ * `<Link to="/" state={{ scrollTo: 'pricing' }}>`.
  */
 const ScrollManager = () => {
   const { pathname, key, state } = useLocation();
