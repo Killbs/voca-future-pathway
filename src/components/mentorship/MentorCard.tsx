@@ -1,7 +1,7 @@
 
+import ComingSoonButton from "@/components/common/ComingSoonButton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Briefcase } from "lucide-react";
 
@@ -44,7 +44,7 @@ const MentorCard = ({ mentor }: MentorCardProps) => {
         </div>
       </CardContent>
       <CardFooter>
-        <Button className="w-full">Agendar Mentoria</Button>
+        <ComingSoonButton className="w-full">Agendar Mentoria</ComingSoonButton>
       </CardFooter>
     </Card>
   );

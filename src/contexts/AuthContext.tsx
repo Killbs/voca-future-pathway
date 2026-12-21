@@ -7,7 +7,9 @@ import { getOrCreateMockExtras, updateMockExtras, clearMockExtras, MockUserExtra
 import { EnneagramType } from '@/data/enneagramTypes';
 import { WingResult } from '@/utils/enneagramCalculator';
 import { resolveEnneagramFromTestResult } from '@/utils/enneagramResolution';
+import { getMeAttachingPendingResult } from '@/lib/pendingTestResult';
 import { isDemoMode } from '@/demo/demoMode';
+import { toast } from 'sonner';
 
 // Build demo usa HashRouter (hospedagem estática) — a home é '#/'.
 const HOME_URL = isDemoMode ? '#/' : '/';
@@ -145,7 +147,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const meQuery = useQuery({
     queryKey: ['me', session?.user.id],
-    queryFn: api.getMe,
+    queryFn: () =>
+      getMeAttachingPendingResult(api, () =>
+        toast.info('Sua conta já tem uma persona salva, e ela foi mantida. Para trocar, refaça o teste conectado.'),
+      ),
     enabled: !!session,
     // Perfil próprio muda pouco durante uma sessão; evita refetch agressivo.
     staleTime: isDemoMode ? 0 : 60_000,

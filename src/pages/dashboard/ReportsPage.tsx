@@ -1,4 +1,5 @@
 
+import ComingSoonButton from "@/components/common/ComingSoonButton";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -71,7 +72,7 @@ const ReportsPage = () => {
               <h1 className="text-3xl font-bold tracking-tight">Relatório de Carreira</h1>
               <p className="text-muted-foreground mt-1">Seu mapa de desenvolvimento profissional, {user?.name}.</p>
             </div>
-            <Button variant="outline" className="min-h-[44px] shrink-0"><FileDown className="mr-2 h-4 w-4" /> Baixar PDF</Button>
+            <ComingSoonButton className="min-h-[44px] shrink-0"><FileDown className="mr-2 h-4 w-4" /> Baixar PDF</ComingSoonButton>
           </div>
         </header>
 

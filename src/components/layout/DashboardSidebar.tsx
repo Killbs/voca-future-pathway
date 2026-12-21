@@ -24,10 +24,12 @@ import {
   SidebarMenuButton,
   SidebarFooter,
   SidebarSeparator,
+  useSidebar,
 } from "@/components/ui/sidebar"
 import { useAuth } from "@/hooks/useAuth"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
+import { isDemoMode } from "@/demo/demoMode"
 
 const colorClasses = {
   blue: {
@@ -125,6 +127,10 @@ const menuGroups: { items: MenuItem[] }[] = [
 const DashboardSidebar = () => {
   const { logout } = useAuth()
   const location = useLocation()
+  const { setOpenMobile } = useSidebar()
+
+  // No celular, fecha a gaveta assim que uma área é escolhida.
+  const closeMobileMenu = () => setOpenMobile(false)
 
   return (
     <Sidebar>
@@ -148,12 +154,12 @@ const DashboardSidebar = () => {
                       isActive={isActive}
                       tooltip={item.label}
                       className={cn(
-                        "border-l-2 border-transparent",
+                        "h-11 border-l-2 border-transparent md:h-8",
                         "transition-colors",
                          isActive ? colors.active : `${colors.hover} text-muted-foreground hover:text-white`
                       )}
                     >
-                      <Link to={item.href}>
+                      <Link to={item.href} onClick={closeMobileMenu}>
                         <item.icon className={cn(!isActive && iconRestClasses[item.color])} />
                         <span>{item.label}</span>
                         {item.premium && (
@@ -170,10 +176,11 @@ const DashboardSidebar = () => {
           </React.Fragment>
         ))}
       </SidebarContent>
-      <SidebarFooter>
+      {/* Na demo, a faixa fixa do rodapé cobriria o botão Sair. */}
+      <SidebarFooter className={cn(isDemoMode && "pb-12")}>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton onClick={logout} tooltip="Sair">
+            <SidebarMenuButton onClick={logout} tooltip="Sair" className="h-11 md:h-8">
               <LogOut />
               <span>Sair</span>
             </SidebarMenuButton>

@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import ProfessionCards, { professionsData } from "./ProfessionCards";
 import ExpectationForm from "./ExpectationForm";
+import { scrollToSection } from "@/lib/scrollToSection";
 import { useMemo } from "react";
 import { BrainCircuit } from "lucide-react";
 
@@ -42,6 +43,8 @@ const PersonaSimulator = () => {
     );
   }
 
+  const hasAvailableRecommendation = recommendedProfessions.some((p) => p.simulationRoute);
+
   return (
     <div className="space-y-16">
       <div className="space-y-6">
@@ -54,6 +57,19 @@ const PersonaSimulator = () => {
               <CardDescription>{user.enneagramResult.description}</CardDescription>
           </CardHeader>
         </Card>
+        {!hasAvailableRecommendation && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-xl">Já dá para experimentar uma carreira</CardTitle>
+              <CardDescription>
+                As simulações recomendadas para o seu perfil ainda estão em preparação. Enquanto isso, viva um dia em uma das disponíveis.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button onClick={() => scrollToSection("todas-simulacoes")}>Ver simulações disponíveis</Button>
+            </CardContent>
+          </Card>
+        )}
         <ProfessionCards
           professions={recommendedProfessions}
           title="Simulações Recomendadas para Você"
@@ -79,6 +95,7 @@ const PersonaSimulator = () => {
       
       <div className="bg-primary/5 py-20 md:py-24 rounded-lg">
         <ProfessionCards 
+            id="todas-simulacoes"
             title="Explore Todas as Simulações" 
             description="Sinta-se à vontade para explorar qualquer carreira, mesmo que não seja uma recomendação direta do seu perfil."
         />

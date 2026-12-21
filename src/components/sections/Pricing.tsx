@@ -1,7 +1,10 @@
 
+import ComingSoonButton from "@/components/common/ComingSoonButton";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Check } from "lucide-react";
+import { Link } from "react-router-dom";
+import { PLAN_PRICES } from "@/data/plans";
 
 const Pricing = () => {
   return (
@@ -25,7 +28,7 @@ const Pricing = () => {
               </ul>
             </CardContent>
             <CardFooter>
-              <Button className="w-full" variant="outline">Começar agora</Button>
+              <Button className="w-full" asChild><Link to="/teste">Começar agora</Link></Button>
             </CardFooter>
           </Card>
 
@@ -35,7 +38,7 @@ const Pricing = () => {
               <CardDescription>Para quem busca o sucesso.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="text-4xl font-bold">R$29<span className="text-sm font-normal text-muted-foreground">/mês</span></p>
+              <p className="text-4xl font-bold">{PLAN_PRICES.premium}<span className="text-sm font-normal text-muted-foreground">/mês</span></p>
               <ul className="space-y-2 text-muted-foreground">
                 <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary"/>Relatórios completos</li>
                 <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary"/>Sessões de mentoria</li>
@@ -44,7 +47,7 @@ const Pricing = () => {
               </ul>
             </CardContent>
             <CardFooter>
-              <Button className="w-full bg-primary hover:bg-primary/90">Assinar Premium</Button>
+              <ComingSoonButton className="w-full">Assinar Premium</ComingSoonButton>
             </CardFooter>
           </Card>
 
@@ -54,7 +57,7 @@ const Pricing = () => {
               <CardDescription>Soluções para grupos.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="text-4xl font-bold">Custom</p>
+              <p className="text-4xl font-bold">{PLAN_PRICES.schoolPerStudent}<span className="text-sm font-normal text-muted-foreground">/aluno por mês</span></p>
               <ul className="space-y-2 text-muted-foreground">
                 <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary"/>Soluções educacionais</li>
                 <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary"/>Licenciamento da plataforma</li>
@@ -62,7 +65,7 @@ const Pricing = () => {
               </ul>
             </CardContent>
             <CardFooter>
-              <Button className="w-full" variant="outline">Entre em contato</Button>
+              <ComingSoonButton className="w-full">Entre em contato</ComingSoonButton>
             </CardFooter>
           </Card>
         </div>

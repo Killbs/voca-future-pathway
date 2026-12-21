@@ -4,6 +4,10 @@ import { enneagramTestSequence } from "@/data/enneagramTestSequence";
 import { ENNEAGRAM_LIKERT_LABELS } from "@/data/enneagramReverseItems";
 import { calculateEnneagramV2Result, EnneagramV2Result } from "@/utils/enneagramCalculator";
 import { useAuth } from "@/hooks/useAuth";
+import type { CreateTestResultPayload } from "@/lib/api";
+import { savePendingTestResult } from "@/lib/pendingTestResult";
+import { toast } from "sonner";
+import TestNextSteps from "./TestNextSteps";
 import TestResults from "./TestResults";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -49,24 +53,31 @@ const EnneagramTest = () => {
     setResult(finalResult);
     setTestFinished(true);
 
-    // Usuário anônimo em /teste continua vendo o resultado só localmente
-    // (rota pública, não forçamos login) — só persiste quando autenticado.
-    if (isAuthenticated) {
-      saveTestResult({
-        algorithmVersion: "v2",
-        resultTypeId: finalResult.dominantTypeId ?? undefined,
-        answers: newForcedChoiceAnswers,
-        resultPayload: {
-          wing: finalResult.wing,
-          secondaryTendency: finalResult.secondaryTendencyTypeId,
-          isTie: finalResult.isTie,
-          tiedTypeIds: finalResult.tiedTypeIds,
-          inconsistentTypeIds: finalResult.inconsistentTypeIds,
-        },
-      }).catch((error) => {
-        console.error("Falha ao salvar o resultado do teste vocacional.", error);
-      });
+    window.scrollTo({ top: 0, behavior: "instant" });
+
+    const payload: CreateTestResultPayload = {
+      algorithmVersion: "v2",
+      resultTypeId: finalResult.dominantTypeId ?? undefined,
+      answers: newForcedChoiceAnswers,
+      resultPayload: {
+        wing: finalResult.wing,
+        secondaryTendency: finalResult.secondaryTendencyTypeId,
+        isTie: finalResult.isTie,
+        tiedTypeIds: finalResult.tiedTypeIds,
+        inconsistentTypeIds: finalResult.inconsistentTypeIds,
+      },
+    };
+
+    // Visitante vê o resultado sem precisar de login; ele fica guardado na aba
+    // e é anexado à conta no primeiro acesso (ver AuthContext).
+    if (!isAuthenticated) {
+      savePendingTestResult(payload);
+      return;
     }
+    saveTestResult(payload).catch((error) => {
+      console.error("Falha ao salvar o resultado do teste vocacional.", error);
+      toast.error("Não foi possível salvar seu resultado. Tente refazer o teste.");
+    });
   };
 
   const handleRetake = () => {
@@ -118,6 +129,7 @@ const EnneagramTest = () => {
           inconsistentTypeIds: result.inconsistentTypeIds,
         }}
         onRetake={handleRetake}
+        nextSteps={<TestNextSteps isAuthenticated={isAuthenticated} />}
       />
     );
   }

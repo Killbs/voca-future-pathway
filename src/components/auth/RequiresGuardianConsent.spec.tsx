@@ -1,6 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import RequiresGuardianConsent from './RequiresGuardianConsent';
+
+vi.mock('@/components/layout/DashboardLayout', () => ({
+  default: ({ children }: { children: React.ReactNode }) => <div data-testid="layout-com-menu">{children}</div>,
+}));
 
 const mockUseAuth = vi.fn();
 vi.mock('@/hooks/useAuth', () => ({
@@ -12,6 +17,7 @@ function renderGuarded() {
     <RequiresGuardianConsent>
       <div>Conteúdo sensível</div>
     </RequiresGuardianConsent>,
+    { wrapper: MemoryRouter },
   );
 }
 
@@ -47,6 +53,9 @@ describe('RequiresGuardianConsent', () => {
     renderGuarded();
 
     expect(screen.getByText('Autorização do responsável necessária')).toBeInTheDocument();
+    // Não pode ser beco sem saída: menu e volta ao painel.
+    expect(screen.getByTestId('layout-com-menu')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Voltar ao painel' })).toHaveAttribute('href', '/dashboard');
     expect(screen.queryByText('Conteúdo sensível')).not.toBeInTheDocument();
   });
 

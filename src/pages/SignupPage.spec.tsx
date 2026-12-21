@@ -8,11 +8,16 @@ vi.mock('@/lib/api', () => ({
   api: { signup: (...args: unknown[]) => mockSignup(...args) },
 }));
 
+const mockLogin = vi.fn();
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ login: mockLogin }) }));
+
+const mockToastInfo = vi.fn();
 const mockToastSuccess = vi.fn();
 const mockToastError = vi.fn();
 vi.mock('sonner', () => ({
   toast: {
     success: (...args: unknown[]) => mockToastSuccess(...args),
+    info: (...args: unknown[]) => mockToastInfo(...args),
     error: (...args: unknown[]) => mockToastError(...args),
   },
 }));
@@ -22,6 +27,7 @@ function renderSignup() {
     <MemoryRouter initialEntries={['/cadastro']}>
       <Routes>
         <Route path="/cadastro" element={<SignupPage />} />
+        <Route path="/dashboard" element={<div>Painel</div>} />
         <Route path="/login" element={<div>Página de login</div>} />
       </Routes>
     </MemoryRouter>,
@@ -38,6 +44,8 @@ function fillValidForm() {
 describe('SignupPage', () => {
   beforeEach(() => {
     mockSignup.mockReset();
+    mockLogin.mockReset().mockResolvedValue(undefined);
+    mockToastInfo.mockReset();
     mockToastSuccess.mockReset();
     mockToastError.mockReset();
   });
@@ -54,7 +62,7 @@ describe('SignupPage', () => {
     expect(mockSignup).not.toHaveBeenCalled();
   });
 
-  it('chama api.signup com os dados do formulário e redireciona pro login em caso de sucesso', async () => {
+  it('chama api.signup com os dados do formulário e entra direto no painel em caso de sucesso', async () => {
     mockSignup.mockResolvedValue({ userId: 'user-1', email: 'ana@example.com' });
     renderSignup();
 
@@ -72,8 +80,23 @@ describe('SignupPage', () => {
       }),
     );
 
-    await waitFor(() => expect(screen.getByText('Página de login')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Painel')).toBeInTheDocument());
+    expect(mockLogin).toHaveBeenCalledWith('ana@example.com', 'senha1234');
     expect(mockToastSuccess).toHaveBeenCalled();
+  });
+
+  it('se a conta é criada mas o login automático falha, manda para o login sem dizer que o cadastro falhou', async () => {
+    mockSignup.mockResolvedValue({ userId: 'user-1', email: 'ana@example.com' });
+    mockLogin.mockRejectedValue(new Error('rede'));
+    renderSignup();
+
+    fillValidForm();
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
+
+    await waitFor(() => expect(screen.getByText('Página de login')).toBeInTheDocument());
+    expect(mockToastInfo).toHaveBeenCalledWith(expect.stringContaining('conta foi criada'));
+    expect(mockToastError).not.toHaveBeenCalled();
   });
 
   it('mostra um erro e não navega quando o backend rejeita o cadastro', async () => {
@@ -147,7 +170,7 @@ describe('SignupPage', () => {
         }),
       );
 
-      await waitFor(() => expect(screen.getByText('Página de login')).toBeInTheDocument());
+      await waitFor(() => expect(screen.getByText('Painel')).toBeInTheDocument());
       expect(mockToastSuccess).toHaveBeenCalledWith(expect.stringContaining('autorização do seu responsável'));
     });
   });

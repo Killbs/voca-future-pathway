@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, HashRouter, Routes, Route } from "react-router-dom";
 import { isDemoMode } from "./demo/demoMode";
 import DemoBanner from "./demo/DemoBanner";
+import ScrollManager from "./components/layout/ScrollManager";
 
 // Build demo é estático (sem servidor para reescrever rotas) — usa HashRouter.
 const Router = isDemoMode ? HashRouter : BrowserRouter;
@@ -50,6 +51,7 @@ const App = () => (
         <Sonner />
         <AuthProvider>
           <Router>
+            <ScrollManager />
             {isDemoMode && <DemoBanner />}
             <Routes>
               <Route path="/" element={<Index />} />

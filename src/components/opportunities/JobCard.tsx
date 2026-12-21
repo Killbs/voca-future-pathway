@@ -1,6 +1,6 @@
 
+import ComingSoonButton from "@/components/common/ComingSoonButton";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { JobOpportunity } from "@/data/jobOpportunities";
 import { Briefcase, MapPin } from "lucide-react";
@@ -38,7 +38,7 @@ const JobCard = ({ job }: JobCardProps) => {
       </CardContent>
       <CardFooter className="flex justify-between items-center">
         <span className="text-xs text-muted-foreground">{job.postedAt}</span>
-        <Button>Ver Vaga</Button>
+        <ComingSoonButton>Ver Vaga</ComingSoonButton>
       </CardFooter>
     </Card>
   );

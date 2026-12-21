@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { ShieldAlert } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import DashboardLayout from '@/components/layout/DashboardLayout';
 import { useAuth } from '@/hooks/useAuth';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -44,7 +45,8 @@ const RequiresGuardianConsent = ({ children }: { children: ReactNode }) => {
 
   if (user.isMinor && !user.guardianConsentAt) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-background p-4">
+      <DashboardLayout>
+        <div className="flex items-center justify-center py-12">
         <Card className="w-full max-w-md text-center">
           <CardHeader>
             <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-amber-600 dark:bg-amber-950 dark:text-amber-400">
@@ -59,15 +61,19 @@ const RequiresGuardianConsent = ({ children }: { children: ReactNode }) => {
             {isDemoMode && getDemoGuardianToken(user.id) && (
               // Só no build demo: não há e-mail real, então oferecemos o link
               // que o responsável receberia, para quem testa ver o fluxo inteiro.
-              <Button asChild className="mt-4 w-full" variant="outline">
+              <Button asChild className="mt-4 h-auto min-h-10 w-full whitespace-normal" variant="outline">
                 <Link to={`/consentimento-responsavel?token=${getDemoGuardianToken(user.id)}`}>
                   Demo: abrir o link que o responsável receberia
                 </Link>
               </Button>
             )}
+            <Button asChild className="mt-3 w-full">
+              <Link to="/dashboard">Voltar ao painel</Link>
+            </Button>
           </CardContent>
         </Card>
-      </div>
+        </div>
+      </DashboardLayout>
     );
   }
 

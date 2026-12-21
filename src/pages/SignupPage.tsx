@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
 import { api } from '@/lib/api';
+import { useAuth } from '@/hooks/useAuth';
 
 /**
  * Cálculo "simples" de maioridade no client — só para decidir se mostra o
@@ -39,6 +40,7 @@ const SignupPage = () => {
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const isMinor = calculateIsMinor(birthDate);
 
@@ -75,12 +77,17 @@ const SignupPage = () => {
           'Cadastro realizado! Como você é menor de idade, algumas funcionalidades (simulador, mentorias e comunidades) ficam bloqueadas até a autorização do seu responsável ser confirmada.',
         );
       } else {
-        toast.success('Cadastro realizado! Faça login para continuar.');
+        toast.success('Cadastro realizado! Boas-vindas ao Seu Futuro.');
       }
-      // O ambiente atual não tem infra de e-mail real, então o backend cria
-      // o usuário já confirmado (ver AuthService.signup) — não há e-mail de
-      // confirmação pra esperar, então mandamos direto pro login.
-      navigate('/login');
+      // O backend cria o usuário já confirmado (ver AuthService.signup), então
+      // dá para entrar direto. Se só o login falhar, a conta existe: vai pro login.
+      try {
+        await login(email, password);
+        navigate('/dashboard');
+      } catch {
+        toast.info('Sua conta foi criada. Entre com seu e-mail e senha para continuar.');
+        navigate('/login');
+      }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Não foi possível concluir o cadastro. Tente novamente.');
     } finally {

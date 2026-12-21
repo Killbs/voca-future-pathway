@@ -2,6 +2,7 @@
 import { useState, useMemo } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
+import { scrollToSection } from "@/lib/scrollToSection";
 import { mentors } from "@/data/mentors";
 import { communities } from "@/data/communities";
 import MentorCard from "@/components/mentorship/MentorCard";
@@ -73,13 +74,13 @@ const MentorshipPage = () => {
             Conecte-se com mentores do mercado e participe de comunidades que te ajudam a crescer, trocar experiências e se desenvolver.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Button size="lg" asChild><a href="#mentors">Encontrar meu Mentor</a></Button>
-            <Button size="lg" variant="outline" asChild><a href="#communities">Acessar a Comunidade</a></Button>
+            <Button size="lg" onClick={() => scrollToSection("mentors")}>Encontrar meu Mentor</Button>
+            <Button size="lg" variant="outline" onClick={() => scrollToSection("communities")}>Acessar a Comunidade</Button>
           </div>
         </section>
 
         {/* Mentors Section */}
-        <section id="mentors">
+        <section id="mentors" className="scroll-mt-20">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold">Escolha seu Mentor e Agende uma Conversa Transformadora</h2>
             <p className="max-w-2xl mx-auto text-muted-foreground mt-2">
@@ -95,7 +96,7 @@ const MentorshipPage = () => {
         </section>
 
         {/* Communities Section */}
-        <section id="communities">
+        <section id="communities" className="scroll-mt-20">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold">Participe de uma Comunidade que Impulsiona sua Jornada</h2>
             <p className="max-w-2xl mx-auto text-muted-foreground mt-2">
@@ -154,8 +155,8 @@ const MentorshipPage = () => {
         <section className="text-center bg-primary/5 p-12 rounded-lg">
           <h2 className="text-3xl font-bold mb-4">Sua jornada fica mais leve quando você não anda sozinho.</h2>
           <div className="flex flex-wrap justify-center gap-4 mt-8">
-            <Button size="lg" asChild><a href="#mentors">Encontrar um Mentor</a></Button>
-            <Button size="lg" variant="outline" asChild><a href="#communities">Participar da Comunidade</a></Button>
+            <Button size="lg" onClick={() => scrollToSection("mentors")}>Encontrar um Mentor</Button>
+            <Button size="lg" variant="outline" onClick={() => scrollToSection("communities")}>Participar da Comunidade</Button>
           </div>
         </section>
       </div>

@@ -1,4 +1,5 @@
 
+import type { ReactNode } from "react";
 import { enneagramTypes, EnneagramType } from "@/data/enneagramTypes";
 import { WingResult, ENNEAGRAM_TRANSPARENCY_NOTE, ENNEAGRAM_INCONSISTENCY_NOTE } from "@/utils/enneagramCalculator";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,8 @@ export interface EnneagramResultSummary {
 interface TestResultsProps {
   result: EnneagramResultSummary;
   onRetake: () => void;
+  /** Ações de continuidade, logo abaixo do título (ver TestNextSteps). */
+  nextSteps?: ReactNode;
 }
 
 const InfoCard = ({ title, icon, items }: { title: string, icon: React.ReactNode, items: string[] }) => (
@@ -80,7 +83,7 @@ const PersonaCard = ({ resultType }: { resultType: EnneagramType }) => (
   </>
 );
 
-const TestResults = ({ result, onRetake }: TestResultsProps) => {
+const TestResults = ({ result, onRetake, nextSteps }: TestResultsProps) => {
   const { primaryTypeId, isTie, tiedTypeIds, secondaryTendencyTypeId, wing, inconsistentTypeIds } = result;
   const hasInconsistencyNote = inconsistentTypeIds.length > 0;
 
@@ -103,7 +106,8 @@ const TestResults = ({ result, onRetake }: TestResultsProps) => {
               </div>
             </div>
           </CardHeader>
-          <CardContent className="p-8 space-y-8">
+          <CardContent className="p-5 sm:p-8 space-y-8">
+            {nextSteps}
             <p className="text-muted-foreground">
               Seu teste indicou uma combinação forte entre {tiedTypes.map((t) => `${t.id} — ${t.name}`).join(" e ")}. Em
               vez de forçar um único resultado, veja como os dois se manifestam em você.
@@ -143,18 +147,19 @@ const TestResults = ({ result, onRetake }: TestResultsProps) => {
   return (
     <div className="container mx-auto px-4 md:px-0 py-12 animate-[fade-in-up_0.5s]">
       <Card className="max-w-4xl mx-auto overflow-hidden">
-        <CardHeader className="bg-gradient-to-br from-primary/90 to-primary/70 text-primary-foreground p-8">
+        <CardHeader className="bg-gradient-to-br from-primary/90 to-primary/70 text-primary-foreground p-5 sm:p-8">
             <div className="flex items-center gap-4">
-                <Award className="h-16 w-16 shrink-0" />
+                <Award className="h-10 w-10 sm:h-16 sm:w-16 shrink-0" />
                 <div className="min-w-0">
                     <p className="text-sm font-medium opacity-80">Sua Persona Profissional</p>
-                    <CardTitle className="text-4xl font-extrabold leading-tight tracking-tighter break-words">
+                    <CardTitle className="text-2xl sm:text-4xl font-extrabold leading-tight tracking-tighter break-words">
                         {resultType.professionalTitle}
                     </CardTitle>
                 </div>
             </div>
         </CardHeader>
-        <CardContent className="p-8 space-y-8">
+        <CardContent className="p-5 sm:p-8 space-y-8">
+          {nextSteps}
           {(wing || secondaryType) && (
             <div className="flex flex-wrap gap-3 text-sm">
               {wing && (
