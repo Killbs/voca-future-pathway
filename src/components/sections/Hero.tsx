@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 
 const Hero = () => {
   return (
-    <section className="hero-surface relative isolate flex min-h-[92svh] items-center justify-center overflow-hidden pb-16 pt-28 text-center">
+    <section className="dark hero-surface relative isolate flex min-h-svh items-center justify-center overflow-hidden pb-16 pt-28 text-center">
       <div className="container mx-auto px-4 md:px-6 relative z-10">
         <Logo className="mb-8 h-16 animate-[fade-in-up_0.4s] md:mb-10 md:h-24" />
         <h1 className="text-4xl md:text-7xl font-extrabold tracking-tighter mb-4 animate-[fade-in-up_0.5s]">

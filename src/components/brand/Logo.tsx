@@ -5,8 +5,8 @@ interface LogoProps {
 }
 
 /**
- * Logo oficial "Seu Futuro". Usa a versão com texto escuro no tema claro
- * e a versão com texto branco no tema escuro (classe `dark` do next-themes).
+ * Logo oficial "Seu Futuro", em degradê laranja (scripts/recolor_logo.py). Usa o tom fechado no tema claro
+ * e o tom claro no tema escuro (classe `dark` do next-themes).
  * Caminho via BASE_URL para funcionar também no build demo (base relativa).
  */
 const Logo = ({ className }: LogoProps) => (
