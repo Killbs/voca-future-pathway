@@ -4,7 +4,7 @@ O que mudou na plataforma nesta sessão, por quê e o que ficou em aberto. Leia 
 
 ## Estado atual
 - O site publicado é a **vitrine em modo demonstração**: qualquer e-mail e senha entram, e os dados ficam só no navegador. O backend não está publicado.
-- Testes do front: 267 passando. Para saber em que commit a `main` está, use `git log`.
+- Testes do front: 273 passando. Para saber em que commit a `main` está, use `git log`.
 
 ## O que foi publicado
 
@@ -15,6 +15,8 @@ O que mudou na plataforma nesta sessão, por quê e o que ficou em aberto. Leia 
 | [#4](https://github.com/Killbs/voca-future-pathway/pull/4) | Entradas por perfil e coerência da área pública |
 | [#5](https://github.com/Killbs/voca-future-pathway/pull/5) | Piloto "Mesa de trabalho": um dia em RH, com conversa escrita |
 | [#7](https://github.com/Killbs/voca-future-pathway/pull/7) | Novas cores da área pública, novo logo e este arquivo |
+| [#8](https://github.com/Killbs/voca-future-pathway/pull/8) | Depoimentos retirados da página inicial |
+| [#9](https://github.com/Killbs/voca-future-pathway/pull/9) | Benefícios e Como Funciona de acordo com o que existe; sem mentores nem avisos inventados |
 
 ### Navegabilidade e preços (PR 2)
 - Menu no celular, âncoras, posição da rolagem, página 404 e próximos passos depois do teste.
@@ -54,7 +56,13 @@ O fundo da abertura usava o mesmo roxo e laranja do título e dos botões, e ele
 | Botão principal | 3 | 1,5 | 3,5 |
 | Trechos reprovados em 10 páginas, no computador (claro / escuro) | 0 | 10 / 12 | 0 / 0 |
 
+### Promessas x plataforma (PRs 8 e 9)
+- Benefícios separa "O que você já pode usar" de "Em breve". Os números vêm de `src/data/coverage.ts`: 5 simulações, 6 profissões com salário e tendências e 3 com formação, de 34 carreiras sugeridas pelas personas.
+- Mentorias & Comunidade virou uma página "Em breve". Havia mentores inventados ligados a empresas reais.
+- O painel perdeu os avisos e a barra de progresso inventados. As vagas estão marcadas como exemplos fictícios.
+
 ## Decisões
+- **Nada inventado aparece como real.** Pessoas, vagas, números e avisos só entram se existirem ou se estiverem marcados como exemplo. `coverage.spec.tsx` e `claims.spec.ts` ajudam a garantir.
 - **Sem depoimentos na página inicial.** Retirados em 21/12/2026 a pedido do dono do produto. Só voltam com pessoas reais e autorização; `claims.spec.ts` impede a volta por engano.
 - **Cor de texto separada da cor de botão.** O roxo do botão não dá leitura como texto no escuro; por isso existe `--primary-text`. A classe `text-primary` já usa essa cor.
 - **Área logada mantém as cores que tinha.** Só a Mesa de trabalho ganhou um leve tom lilás.
@@ -72,6 +80,10 @@ O fundo da abertura usava o mesmo roxo e laranja do título e dos botões, e ele
 - `src/colorContrast.spec.ts` reprova cores com pouco contraste, e `publicHeroes.spec.tsx` garante que as aberturas não divirjam. Texto sobre degradê precisa ser conferido à mão.
 
 ## Em aberto
+- [ ] Ampliar salário e formação: três dos nove perfis (Individualista, Leal e Entusiasta) não têm nenhuma carreira com dados de salário.
+- [ ] Painel: "Tendências do Seu Mercado" usa notícias e fontes de exemplo, sem aviso. Trocar por conteúdo real ou retirar.
+- [ ] Trilhas de Desenvolvimento lista mentorias e vagas como se já existissem.
+- [ ] Planos: o Gratuito cita "artigos e guias", que não existem.
 - [ ] Trocar o logo antigo nos materiais fora do repositório, como os documentos do TCC.
 - [ ] Testar o piloto com cinco pessoas antes de levar o formato às outras quatro profissões. Medir o tempo: os 15 minutos são estimativa.
 - [ ] Anotar as frases que os personagens não entendem e decidir se vale publicar o backend e usar IA (traz custo por uso).

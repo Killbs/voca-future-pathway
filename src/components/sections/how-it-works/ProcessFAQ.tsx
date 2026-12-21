@@ -1,4 +1,5 @@
 
+import { coverage } from "@/data/coverage";
 import {
   Accordion,
   AccordionContent,
@@ -17,7 +18,7 @@ const faqItems = [
   },
   {
     question: "O que acontece se eu não gostar das carreiras sugeridas?",
-    answer: "Nossos resultados são um ponto de partida, não um destino final. Eles servem para abrir seus horizontes. Se você não se identificar, pode explorar outras carreiras ou usar os insights sobre suas habilidades e valores para encontrar outras opções."
+    answer: `Tudo bem: o resultado é um ponto de partida. Você pode experimentar qualquer uma das ${coverage.simulations} simulações, mesmo as que não aparecem na sua persona, e ver do que gosta na prática.`
   },
   {
     question: "O que acontece com minhas respostas?",

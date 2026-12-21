@@ -1,4 +1,5 @@
 
+import { coverage } from "@/data/coverage";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CheckCircle2, LineChart, Target, UserCircle } from "lucide-react";
 
@@ -11,17 +12,17 @@ const results = [
   {
     icon: Target,
     title: "Áreas de Afinidade",
-    description: "Áreas de afinidade com o seu perfil. Com a conta, estimativas de salário e tendências para as profissões já cobertas."
+    description: `Quatro carreiras ligadas ao seu perfil. Com a conta, estimativas de salário e tendências para ${coverage.market} profissões, por enquanto.`
   },
   {
     icon: LineChart,
     title: "Caminhos de Formação",
-    description: "Com a conta, sugestões de formação para as carreiras ligadas ao seu perfil."
+    description: `Com a conta, graduações, cursos e certificações para ${coverage.education} profissões. As demais chegam aos poucos.`
   },
   {
     icon: CheckCircle2,
     title: "Simulação de Carreira",
-    description: "Com a conta, simulações de um dia de trabalho para testar a profissão antes de decidir."
+    description: `Com a conta, ${coverage.simulations} simulações de um dia de trabalho para testar a profissão antes de decidir.`
   }
 ];
 
