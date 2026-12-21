@@ -5,8 +5,7 @@ import { useRiasecResult } from "@/hooks/useRiasecResult"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Link } from "react-router-dom"
-import { Progress } from "@/components/ui/progress"
-import { Sparkles, TrendingUp, Briefcase, Users, Bell, ArrowRight, User } from "lucide-react"
+import { Sparkles, Gamepad2, ArrowRight, User } from "lucide-react"
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import NewsFeed from "@/components/dashboard/NewsFeed"
@@ -87,73 +86,32 @@ const DashboardPage = () => {
                         </CardContent>
                     </Card>
 
-                    {/* Notifications Card */}
-                    <Card className="bg-card animate-fade-in" style={{ animationDelay: "150ms", animationFillMode: "backwards" }}>
+                    <Card className="bg-card flex flex-col animate-fade-in" style={{ animationDelay: "150ms", animationFillMode: "backwards" }}>
                         <CardHeader>
                             <div className="flex items-center gap-2">
-                                <Bell className="h-6 w-6" />
-                                <CardTitle>Notificações</CardTitle>
+                                <Gamepad2 className="h-6 w-6 text-primary" />
+                                <CardTitle>Um dia em RH</CardTitle>
                             </div>
+                            <CardDescription>Leia currículos, converse com colegas e defenda sua indicação.</CardDescription>
                         </CardHeader>
-                        <CardContent className="space-y-4">
-                            <div className="flex items-start gap-3">
-                                <div className="bg-primary/10 text-primary p-2 rounded-full">
-                                    <Briefcase className="h-5 w-5" />
-                                </div>
-                                <div>
-                                    <p className="font-semibold">3 novas vagas na sua área</p>
-                                    <p className="text-sm text-muted-foreground">Encontramos oportunidades em Tech.</p>
-                                </div>
-                            </div>
-                             <div className="flex items-start gap-3">
-                                <div className="bg-green-500/10 text-green-600 p-2 rounded-full">
-                                    <Users className="h-5 w-5" />
-                                </div>
-                                <div>
-                                    <p className="font-semibold">1 mentor disponível</p>
-                                    <p className="text-sm text-muted-foreground">Joana Silva, UX Designer, abriu agenda.</p>
-                                </div>
-                            </div>
+                        <CardContent className="mt-auto">
+                            <Button asChild variant="outline"><Link to="/dashboard/simulador/hr_manager/mesa">Experimentar</Link></Button>
                         </CardContent>
                     </Card>
                 </div>
 
                 <NewsFeed />
 
-                {/* Progress & Next Steps */}
                 <Card className="bg-card animate-fade-in" style={{ animationDelay: "250ms", animationFillMode: "backwards" }}>
                     <CardHeader>
-                        <div className="flex items-center gap-2">
-                           <TrendingUp className="h-6 w-6 text-progress" />
-                           <CardTitle>Sua Jornada de Desenvolvimento</CardTitle>
-                        </div>
+                        <CardTitle>Próximos passos</CardTitle>
                     </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div>
-                            <div className="flex justify-between items-center mb-2">
-                                <p className="text-sm font-medium">Progresso da Trilha</p>
-                                <p className="text-sm font-bold text-progress">25%</p>
-                            </div>
-                            <Progress value={25} className="w-full [&>div]:bg-progress" />
-                        </div>
-                        
-                        <div className="pt-4">
-                             <h3 className="font-semibold mb-3 text-lg">Próximos passos</h3>
-                             <div className="flex flex-wrap gap-4">
-                                <Button asChild>
-                                    <Link to="/dashboard/trilhas">Continuar trilha</Link>
-                                </Button>
-                                <Button asChild variant="outline">
-                                    <Link to="/dashboard/vagas">Ver novas vagas</Link>
-                                </Button>
-                                <Button asChild variant="outline">
-                                    <Link to="/dashboard/mentorias">Agendar mentoria</Link>
-                                </Button>
-                             </div>
-                        </div>
+                    <CardContent className="flex flex-wrap gap-4">
+                        <Button asChild><Link to="/dashboard/simulador">Ver todas as simulações</Link></Button>
+                        <Button asChild variant="outline"><Link to="/dashboard/futuro">Consultar salário e futuro</Link></Button>
+                        <Button asChild variant="outline"><Link to="/dashboard/relatorios">Abrir meu relatório</Link></Button>
                     </CardContent>
                 </Card>
-
             </div>
         </DashboardLayout>
     )

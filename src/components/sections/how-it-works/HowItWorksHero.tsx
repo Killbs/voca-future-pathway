@@ -10,7 +10,7 @@ const HowItWorksHero = () => {
           Transforme sua dúvida em <span className="brand-gradient-text">direção</span>
         </h1>
         <p className="max-w-3xl mx-auto text-lg text-muted-foreground mb-8 animate-[fade-in-up_0.7s]">
-          Nosso processo é desenhado para ser simples, rápido e revelador. Veja como damos clareza ao seu futuro profissional em apenas 4 passos.
+          Veja como o teste, sua persona e as simulações ajudam você a decidir, em quatro passos.
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center animate-[fade-in-up_0.9s]">
           <Button asChild size="lg" className="bg-primary hover:bg-primary/90 text-lg py-6 px-8">

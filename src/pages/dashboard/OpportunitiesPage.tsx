@@ -47,8 +47,9 @@ const OpportunitiesPage = () => {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Vagas & Oportunidades</h1>
           <p className="text-muted-foreground mt-2">
-            Encontre a vaga perfeita que se alinha com seu perfil e suas ambições.
+            Veja como será a busca de vagas quando esta área abrir.
           </p>
+          <p role="note" className="mt-4 rounded-md border border-amber-300 bg-amber-100 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">Em breve. As vagas e empresas abaixo são exemplos fictícios.</p>
         </div>
         
         <Card>
@@ -71,7 +72,7 @@ const OpportunitiesPage = () => {
 
         <div>
             <h2 className="text-xl font-semibold mb-4">
-                {filteredJobs.length} vagas encontradas
+                {filteredJobs.length} vagas de exemplo
             </h2>
             {filteredJobs.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

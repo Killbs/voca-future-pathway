@@ -50,7 +50,7 @@ const faqSections = [
       },
       {
         question: "Como funcionam as trilhas de aprendizado?",
-        answer: "Hoje você vê carreiras ligadas ao seu perfil e sugestões de formação. Os planos de estudo personalizados chegam em breve."
+        answer: "Hoje você vê carreiras ligadas ao seu perfil e, para algumas delas, sugestões de formação. Os planos de estudo personalizados chegam em breve."
       }
     ]
   }

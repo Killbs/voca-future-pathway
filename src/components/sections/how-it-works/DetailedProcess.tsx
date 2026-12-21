@@ -1,5 +1,6 @@
 
-import { PencilRuler, Bot, Handshake, AreaChart } from "lucide-react";
+import { PencilRuler, Bot, Handshake, Gamepad2 } from "lucide-react";
+import { coverage } from "@/data/coverage";
 
 const steps = [
   {
@@ -13,14 +14,14 @@ const steps = [
     description: "O resultado aparece na hora: sua persona profissional, com competências, estilo de trabalho e áreas de afinidade. Se houver empate entre dois perfis, você vê os dois."
   },
   {
-    icon: AreaChart,
-    title: "3. Salve e Explore Carreiras",
-    description: "Com a conta gratuita, você salva o resultado, consulta estimativas de salário e tendências das profissões cobertas e simula um dia de trabalho."
+    icon: Gamepad2,
+    title: "3. Salve e Experimente",
+    description: `Com a conta gratuita, você guarda o resultado, vive um dia de trabalho em uma das ${coverage.simulations} simulações e consulta salário e tendências de ${coverage.market} profissões.`
   },
   {
     icon: Handshake,
-    title: "4. Acelere sua Jornada Profissional",
-    description: "Em breve: mentores experientes, comunidades e vagas para tirar dúvidas e dar os próximos passos."
+    title: "4. Compare e Decida o Próximo Passo",
+    description: "Junte o que o teste mostrou com o que você sentiu na simulação e veja o que vale pesquisar mais. Em breve, também com mentores, comunidades e vagas."
   }
 ];
 
@@ -29,8 +30,8 @@ const DetailedProcess = () => {
     <section id="detailed-process" className="py-20 md:py-28 bg-muted">
       <div className="container mx-auto px-4 md:px-6">
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold">O Caminho Para Sua Vocação</h2>
-          <p className="text-muted-foreground mt-4 text-lg">Um processo de 4 passos, desenhado para ser o seu guia definitivo.</p>
+          <h2 className="text-3xl md:text-4xl font-bold">Do Teste à Experiência</h2>
+          <p className="text-muted-foreground mt-4 text-lg">Você começa sem cadastro e avança até onde quiser.</p>
         </div>
         <div className="grid md:grid-cols-2 gap-8">
             {steps.map((step, index) => (
