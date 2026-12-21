@@ -4,6 +4,7 @@ import { Clock, Gauge } from 'lucide-react';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import WorkdayDesk from '@/components/workday/WorkdayDesk';
 import WorkdayDebrief from '@/components/workday/WorkdayDebrief';
+import { SimulatorVideo } from '@/components/sections/simulator/SimulatorVideo';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { initialState, WorkdayState } from '@/features/workday/engine';
@@ -84,6 +85,10 @@ const Workday = ({ userId }: { userId: string }) => {
           <Button size="lg" className="min-h-11" onClick={() => setStarted(true)}>{hasProgress ? 'Continuar o dia' : 'Começar o dia'}</Button>
           <Button size="lg" variant="outline" className="h-auto min-h-11 whitespace-normal" asChild><Link to="/dashboard/simulador/hr_manager">Fazer a versão rápida, em texto</Link></Button>
         </div>
+        <section>
+          <h2 className="mb-3 text-xl font-semibold">Quer ver antes como funciona?</h2>
+          <SimulatorVideo />
+        </section>
       </div>
     </DashboardLayout>
   );
