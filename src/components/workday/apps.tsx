@@ -3,16 +3,20 @@ import { ArrowDown, ArrowLeft, ArrowUp, FileText, Paperclip, Reply, Send } from 
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
-import { deliveryBlocker, Desk, WorkdayEvent, WorkdayState } from '@/features/workday/engine';
+import { addEvent, deliveryBlocker, derive, Desk, WorkdayEvent, WorkdayState } from '@/features/workday/engine';
 import {
-  BIAS_REPLIES, BiasId, CANDIDATE_IDS, CandidateId, CLOSING, ClosingId, ContactId, CONTACTS, DOC_IDS, DocId, GLOSSARY, HELP, HelpId, JOB_DESCRIPTION, RESUMES,
+  CANDIDATE_IDS, CandidateId, ContactId, CONTACTS, DOC_IDS, DocId, GLOSSARY, JOB_DESCRIPTION, RESUMES,
 } from '@/features/workday/hrStory';
+import { isCrisis } from '@/features/workday/understand';
+import Composer, { SupportPanel } from './Composer';
 
 export type AppId = 'chat' | 'mail' | 'docs' | 'report' | 'glossary' | 'notes';
 
 export interface Selection {
   contact: ContactId | null;
   email: string | null;
+  /** E-mail novo sendo escrito para um candidato. */
+  compose: CandidateId | null;
   doc: DocId | null;
 }
 
@@ -57,23 +61,34 @@ const Empty = ({ children }: { children: React.ReactNode }) => (
 const rowClass = (active: boolean) =>
   cn('flex min-h-11 w-full items-center gap-3 border-b px-3 py-2.5 text-left text-sm hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring', active && 'bg-accent font-medium');
 
-const choiceClass = 'h-auto min-h-11 w-full justify-start whitespace-normal py-2 text-left font-normal';
+const TYPING_MS = 900;
+
+const chatHint = (contact: ContactId, desk: Desk): string => {
+  if (contact === 'davi' && desk.changed && !desk.bias) return 'O Davi quer saber o que você acha. Responda com as suas palavras.';
+  if (contact === 'marina' && desk.outcome === 'ok' && !desk.secondOption) return 'Diga o nome da segunda opção e o motivo.';
+  if (contact === 'marina' && desk.changed && !desk.outcome) return 'Pode perguntar sobre horário, perfil ou bolsa. A indicação vai pelo aplicativo Indicação.';
+  if (contact === 'helena') return 'Pode perguntar sobre a vaga, os currículos, o prazo ou o texto.';
+  return 'Resposta automática. Não escreva dados pessoais.';
+};
 
 export const ChatApp = ({ state, desk, selection, select, send }: AppProps) => {
   const { contact } = selection;
-  const thread = desk.messages.filter((m) => m.contact === contact);
+  const [typing, setTyping] = useState<ContactId | null>(null);
+  const isTyping = !!contact && typing === contact;
+  const all = desk.messages.filter((m) => m.contact === contact);
+  // A resposta já existe no histórico; enquanto "digita", só não aparece.
+  const thread = isTyping ? all.slice(0, all.map((m) => m.mine).lastIndexOf(true) + 1) : all;
   const end = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     end.current?.scrollIntoView?.({ block: 'nearest' });
-  }, [thread.length, contact]);
+  }, [thread.length, contact, isTyping]);
 
-  const questions = (Object.keys(HELP) as HelpId[]).filter((id) => {
-    if (state.log.some((e) => e.type === 'help' && e.id === id)) return false;
-    if (id === 'matricula') return desk.readDocs.includes('leticia');
-    if (id === 'comecar') return !desk.changed;
-    return desk.changed;
-  });
+  useEffect(() => {
+    if (!typing) return;
+    const timer = setTimeout(() => setTyping(null), TYPING_MS);
+    return () => clearTimeout(timer);
+  }, [typing]);
 
   return (
     <Split
@@ -106,28 +121,14 @@ export const ChatApp = ({ state, desk, selection, select, send }: AppProps) => {
                   </div>
                 </div>
               ))}
+              {isTyping && <p className="text-xs text-muted-foreground">{CONTACTS[contact].name.split(' ')[0]} está digitando…</p>}
               <div ref={end} />
             </div>
-            {contact === 'davi' && desk.changed && !desk.biasAnswered && (
-              <div className="max-h-[50%] space-y-2 overflow-y-auto border-t p-3">
-                <p className="text-xs font-medium text-muted-foreground">O que você responde?</p>
-                {(Object.keys(BIAS_REPLIES) as BiasId[]).map((id) => (
-                  <Button key={id} variant="outline" className={choiceClass} onClick={() => send({ type: 'bias', id })}>{BIAS_REPLIES[id].mine}</Button>
-                ))}
-              </div>
-            )}
-            {contact === 'helena' && !desk.finished && questions.length > 0 && (
-              <div className="space-y-2 border-t p-3">
-                <p className="text-xs font-medium text-muted-foreground">Perguntar à Helena</p>
-                <div className="flex flex-wrap gap-2">
-                  {questions.map((id) => (
-                    <Button key={id} variant="outline" size="sm" className="h-auto min-h-10 whitespace-normal text-left font-normal" onClick={() => send({ type: 'help', id })}>{HELP[id].question}</Button>
-                  ))}
-                </div>
-              </div>
-            )}
-            {contact === 'marina' && desk.changed && !desk.deliveries.length && (
-              <p className="border-t p-3 text-xs text-muted-foreground">A resposta para a Marina vai pelo aplicativo Indicação.</p>
+            {!desk.finished && (
+              <Composer
+                key={contact} id={`chat-${contact}`} label={`Mensagem para ${CONTACTS[contact].name}`} placeholder={`Escreva para ${CONTACTS[contact].name.split(' ')[0]}…`}
+                hint={chatHint(contact, desk)} disabled={isTyping} onSend={(text) => { setTyping(contact); send({ type: 'say', to: contact, text }); }}
+              />
             )}
           </>
         ) : <Empty>Escolha uma conversa para ler.</Empty>
@@ -137,14 +138,22 @@ export const ChatApp = ({ state, desk, selection, select, send }: AppProps) => {
 };
 
 export const MailApp = ({ state, desk, selection, select, send, open }: AppProps) => {
-  const email = desk.emails.find((e) => e.id === selection.email);
+  const { compose } = selection;
+  const email = compose ? undefined : desk.emails.find((e) => e.id === selection.email);
+  const back = () => select({ email: null, compose: null });
+  /** Envia e já abre a resposta. */
+  const write = (event: WorkdayEvent) => {
+    const replies = derive(addEvent(state, event).log).emails.filter((e) => !e.sent);
+    send(event);
+    select({ compose: null, email: replies[replies.length - 1].id });
+  };
   return (
     <Split
-      showDetail={!!email}
+      showDetail={!!email || !!compose}
       list={[...desk.emails].reverse().map((e) => {
         const unread = !e.sent && !state.seen.includes(e.id);
         return (
-          <button key={e.id} type="button" className={rowClass(e.id === email?.id)} onClick={() => select({ email: e.id })}>
+          <button key={e.id} type="button" className={rowClass(e.id === email?.id)} onClick={() => select({ email: e.id, compose: null })}>
             <span className="min-w-0 flex-1">
               <span className="flex justify-between gap-2 text-xs text-muted-foreground"><span className="truncate">{e.sent ? `Para: ${e.person}` : e.person}</span>{e.time}</span>
               <span className={cn('line-clamp-2', unread && 'font-semibold')}>{e.subject}</span>
@@ -154,9 +163,19 @@ export const MailApp = ({ state, desk, selection, select, send, open }: AppProps
         );
       })}
       detail={
-        email ? (
+        compose ? (
           <div className="min-h-0 flex-1 overflow-y-auto p-4">
-            <BackButton onClick={() => select({ email: null })} label="Voltar aos e-mails" />
+            <BackButton onClick={back} label="Voltar aos e-mails" />
+            <h3 className="font-semibold">Nova mensagem</h3>
+            <p className="mb-4 text-xs text-muted-foreground">Para: {RESUMES[compose].name}</p>
+            <Composer
+              key={compose} id="mail-new" kind="email" label="Sua mensagem" submitLabel="Enviar e-mail" placeholder={`Olá, ${RESUMES[compose].name.split(' ')[0]}!`}
+              hint="Pergunte o que ajuda a decidir: horário, experiência, curso ou motivação." onSend={(text) => write({ type: 'write', to: compose, text })}
+            />
+          </div>
+        ) : email ? (
+          <div className="min-h-0 flex-1 overflow-y-auto p-4">
+            <BackButton onClick={back} label="Voltar aos e-mails" />
             <h3 className="font-semibold">{email.subject}</h3>
             <p className="mb-4 text-xs text-muted-foreground">{email.sent ? 'Para' : 'De'}: {email.person}, {email.time}</p>
             <div className="space-y-3 text-sm">{email.body.map((p) => <p key={p}>{p}</p>)}</div>
@@ -170,14 +189,20 @@ export const MailApp = ({ state, desk, selection, select, send, open }: AppProps
                 </div>
               </div>
             )}
-            {email.id === 'caio' && !desk.finished && (
-              <div className="mt-6 space-y-2 border-t pt-4">
-                <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><Reply className="h-3.5 w-3.5" aria-hidden="true" /> Como você responde?</p>
-                {(Object.keys(CLOSING) as ClosingId[]).map((id) => (
-                  <Button key={id} variant="outline" className={choiceClass} onClick={() => { send({ type: 'close', id }); select({ email: 'caio-fim' }); }}>{CLOSING[id].label}</Button>
-                ))}
+            {!email.sent && !desk.finished && (email.candidate ? (
+              <div className="mt-6 space-y-3 border-t pt-4">
+                <Composer
+                  key={email.id} id="mail-reply" kind="email" label={`Responder a ${email.person}`} submitLabel="Enviar resposta" placeholder="Escreva sua resposta"
+                  hint={email.candidate === 'caio' && desk.outcome === 'ok' ? 'O Caio não ficou com a vaga. Conte o que aconteceu do jeito que você gostaria de ouvir.' : undefined}
+                  onSend={(text) => write({ type: 'write', to: email.candidate!, text })}
+                />
+                {email.candidate === 'caio' && desk.outcome === 'ok' && (
+                  <Button variant="ghost" className="min-h-11" onClick={() => write({ type: 'ignore' })}>Encerrar o dia sem responder</Button>
+                )}
               </div>
-            )}
+            ) : (
+              <Button variant="outline" className="mt-6 min-h-11" onClick={() => open('chat', { contact: email.person === CONTACTS.helena.name ? 'helena' : 'marina' })}><Reply aria-hidden="true" /> Responder por mensagem</Button>
+            ))}
           </div>
         ) : <Empty>Escolha um e-mail para ler.</Empty>
       }
@@ -198,7 +223,7 @@ const Sections = ({ sections }: { sections: { title: string; items: string[] }[]
   </div>
 );
 
-export const DocsApp = ({ state, desk, selection, select, send, open }: AppProps) => {
+export const DocsApp = ({ desk, selection, select, open }: AppProps) => {
   if (!desk.docsAvailable) return <Empty>Nenhum documento ainda. Eles chegam pelo e-mail da Helena.</Empty>;
   const { doc } = selection;
   const resume = doc && doc !== 'vaga' ? RESUMES[doc] : null;
@@ -221,13 +246,9 @@ export const DocsApp = ({ state, desk, selection, select, send, open }: AppProps
                 <h3 className="text-lg font-semibold">{resume.name}</h3>
                 <p className="text-sm text-muted-foreground">{resume.headline}</p>
                 <Sections sections={resume.sections} />
-                {state.seen.includes('mudanca') && !desk.finished && (
+                {!desk.finished && (
                   <div className="mt-6 border-t pt-4">
-                    {desk.asked.includes(doc as CandidateId) ? (
-                      <Button variant="outline" className="min-h-11" onClick={() => open('mail', { email: `re-${doc}` })}>Ver a resposta sobre o horário</Button>
-                    ) : (
-                      <Button variant="outline" className="h-auto min-h-11 whitespace-normal" onClick={() => send({ type: 'ask', id: doc as CandidateId })}><Send aria-hidden="true" /> Perguntar se consegue das 13h às 19h</Button>
-                    )}
+                    <Button variant="outline" className="h-auto min-h-11 whitespace-normal" onClick={() => open('mail', { compose: doc as CandidateId })}><Send aria-hidden="true" /> Escrever para {resume.name.split(' ')[0]}</Button>
                   </div>
                 )}
               </>
@@ -248,6 +269,7 @@ export const DocsApp = ({ state, desk, selection, select, send, open }: AppProps
 export const ReportApp = ({ state, desk, send, update, open }: AppProps) => {
   const accepted = desk.outcome === 'ok';
   const [tried, setTried] = useState(false);
+  const [support, setSupport] = useState(false);
   const blocker = deliveryBlocker(state, desk);
 
   const move = (index: number, delta: number) => {
@@ -256,17 +278,20 @@ export const ReportApp = ({ state, desk, send, update, open }: AppProps) => {
     update({ order: next });
   };
   const submit = () => {
+    if (isCrisis(state.draft)) { update({ draft: '' }); setSupport(true); return; }
     setTried(true);
     if (blocker) return;
     send({ type: 'deliver', order: state.order, text: state.draft.trim() });
     setTried(false);
-    open('mail', { email: `marina-${desk.deliveries.length + 1}` });
+    open('mail', { email: `marina-${desk.deliveries.length + 1}`, compose: null });
   };
+
+  if (support) return <SupportPanel onClose={() => setSupport(false)} />;
 
   return (
     <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4">
       <div>
-        <h3 className="font-semibold">Recomendação para o estágio</h3>
+        <h3 className="font-semibold">Indicação para o estágio</h3>
         <p className="text-sm text-muted-foreground">Para: Marina Couto, gerente de Atendimento</p>
       </div>
       <div>
@@ -291,7 +316,7 @@ export const ReportApp = ({ state, desk, send, update, open }: AppProps) => {
         <Textarea id="workday-text" rows={5} value={state.draft} readOnly={accepted} maxLength={800} placeholder="Marina, indico… porque…" onChange={(e) => update({ draft: e.target.value })} />
       </div>
       {accepted ? (
-        <p className="rounded-md bg-emerald-100 p-3 text-sm text-emerald-950 dark:bg-emerald-950 dark:text-emerald-100">Recomendação enviada e aceita pela Marina.</p>
+        <p className="rounded-md bg-emerald-100 p-3 text-sm text-emerald-950 dark:bg-emerald-950 dark:text-emerald-100">Indicação enviada e aceita pela Marina.</p>
       ) : (
         <div className="space-y-2">
           <Button className="min-h-11" onClick={submit}><Send aria-hidden="true" /> Enviar para a Marina</Button>

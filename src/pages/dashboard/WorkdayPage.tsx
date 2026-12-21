@@ -14,8 +14,8 @@ import { useAuth } from '@/hooks/useAuth';
 const TASKS = [
   'Entender o pedido da sua gestora',
   'Comparar quatro currículos com o que a vaga exige',
-  'Lidar com uma mudança no meio da manhã',
-  'Escrever e enviar sua recomendação',
+  'Conversar com colegas e candidatos, escrevendo com as suas palavras',
+  'Escrever sua indicação e defender a escolha',
   'Comparar sua decisão com a de uma profissional',
 ];
 
@@ -79,7 +79,7 @@ const Workday = ({ userId }: { userId: string }) => {
           <h2 className="mb-3 text-xl font-semibold">O que vai praticar</h2>
           <div className="flex flex-wrap gap-2">{SKILLS.map((s) => <Badge key={s} variant="secondary">{s}</Badge>)}</div>
         </section>
-        <p className="text-sm text-muted-foreground">Empresa, pessoas e currículos são fictícios. Não há nota, e você pode sair e continuar depois neste mesmo navegador. O que você escrever fica salvo só nele.</p>
+        <p className="text-sm text-muted-foreground">Empresa, pessoas e currículos são fictícios, e as respostas deles são automáticas: se alguém não entender, escreva de outro jeito. Não há nota, e você pode sair e continuar depois neste mesmo navegador. O que você escrever fica salvo só nele, então não coloque dados pessoais.</p>
         <div className="flex flex-wrap gap-3">
           <Button size="lg" className="min-h-11" onClick={() => setStarted(true)}>{hasProgress ? 'Continuar o dia' : 'Começar o dia'}</Button>
           <Button size="lg" variant="outline" className="h-auto min-h-11 whitespace-normal" asChild><Link to="/dashboard/simulador/hr_manager">Fazer a versão rápida, em texto</Link></Button>

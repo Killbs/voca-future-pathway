@@ -34,7 +34,7 @@ function write(key: string, value: unknown) {
 
 export function loadWorkday(userId: string): WorkdayState | null {
   const saved = read<WorkdayState>(sessionKey(userId));
-  return saved?.version === 1 && Array.isArray(saved.log) ? { ...initialState(), ...saved } : null;
+  return saved?.version === 2 && Array.isArray(saved.log) ? { ...initialState(), ...saved } : null;
 }
 export const saveWorkday = (userId: string, state: WorkdayState) => write(sessionKey(userId), state);
 export const loadExperience = (userId: string) => read<Experience>(experienceKey(userId));

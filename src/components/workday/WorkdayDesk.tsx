@@ -40,7 +40,7 @@ const WorkdayDesk = ({ state, setState, onExit, onFinish }: WorkdayDeskProps) =>
   const twoPanes = useWide('(min-width: 1024px)');
   const roomy = useWide('(min-width: 1280px)');
   const [opened, setOpened] = useState<AppId[]>(['chat']);
-  const [selection, setSelection] = useState<Selection>({ contact: 'helena', email: null, doc: null });
+  const [selection, setSelection] = useState<Selection>({ contact: 'helena', email: null, compose: null, doc: null });
   const [showSteps, setShowSteps] = useState(roomy);
   const [notices, setNotices] = useState<{ id: string; from: string; preview: string; go: () => void }[]>([]);
 
@@ -64,10 +64,10 @@ const WorkdayDesk = ({ state, setState, onExit, onFinish }: WorkdayDeskProps) =>
   useEffect(() => {
     const ids = [
       ...(chatVisible ? desk.messages.filter((m) => m.contact === selection.contact).map((m) => m.id) : []),
-      ...(mailVisible && selection.email ? [selection.email] : []),
+      ...(mailVisible && selection.email && !selection.compose ? [selection.email] : []),
     ].filter((id) => !state.seen.includes(id));
     if (ids.length) setState((s) => ({ ...s, seen: [...new Set([...s.seen, ...ids])] }));
-  }, [chatVisible, mailVisible, selection.contact, selection.email, desk.messages, state.seen, setState]);
+  }, [chatVisible, mailVisible, selection.contact, selection.email, selection.compose, desk.messages, state.seen, setState]);
 
   useEffect(() => {
     if (mailVisible && selection.email === 'pedido') send({ type: 'read-email', id: 'pedido' });
@@ -81,7 +81,7 @@ const WorkdayDesk = ({ state, setState, onExit, onFinish }: WorkdayDeskProps) =>
   useEffect(() => {
     const incoming = [
       ...desk.messages.filter((m) => !m.mine).map((m) => ({ id: m.id, from: CONTACTS[m.contact].name, preview: m.text[0], go: () => open('chat', { contact: m.contact }) })),
-      ...desk.emails.filter((e) => !e.sent).map((e) => ({ id: e.id, from: e.person, preview: e.subject, go: () => open('mail', { email: e.id }) })),
+      ...desk.emails.filter((e) => !e.sent).map((e) => ({ id: e.id, from: e.person, preview: e.subject, go: () => open('mail', { email: e.id, compose: null }) })),
     ];
     if (known.current) {
       const fresh = incoming.filter((i) => !known.current!.has(i.id));

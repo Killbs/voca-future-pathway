@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { derive, feedback, Phase, WorkdayState } from '@/features/workday/engine';
-import { ACTIVITIES, CandidateId, REFERENCE, RESUMES, SKILLS } from '@/features/workday/hrStory';
+import { ACTIVITIES, BIAS_EXAMPLE, CandidateId, CLOSING_EXAMPLE, REFERENCE, RESUMES, SKILLS } from '@/features/workday/hrStory';
 import { Experience, Feeling } from '@/features/workday/storage';
 import { findProfessionFutureVisionByKey } from '@/data/professionFutureVision';
 import type { EnneagramType } from '@/data/enneagramTypes';
@@ -22,6 +22,17 @@ interface WorkdayDebriefProps {
 
 const Order = ({ order }: { order: CandidateId[] }) => (
   <ol className="list-inside list-decimal space-y-1 text-sm">{order.map((id) => <li key={id}>{RESUMES[id].name}</li>)}</ol>
+);
+
+/** O que a pessoa escreveu ao lado de um exemplo — comparar, não corrigir. */
+const SideBySide = ({ title, mine, example }: { title: string; mine: string | null; example: string }) => (
+  <Card>
+    <CardHeader><CardTitle className="text-lg">{title}</CardTitle></CardHeader>
+    <CardContent className="grid gap-4 text-sm md:grid-cols-2">
+      <div><p className="mb-1 font-semibold">Você</p><p className="whitespace-pre-line break-words">{mine ?? 'Você preferiu não responder.'}</p></div>
+      <div><p className="mb-1 font-semibold">Helena</p><p>{example}</p></div>
+    </CardContent>
+  </Card>
 );
 
 const WOULD_DO: { value: Experience['wouldDo']; label: string }[] = [
@@ -45,7 +56,7 @@ const WorkdayDebrief = ({ state, experience, persona, setPhase, onSave, onRestar
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           <Card>
-            <CardHeader><CardTitle className="text-lg">Sua recomendação</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="text-lg">Sua indicação</CardTitle></CardHeader>
             <CardContent className="space-y-4"><Order order={mine.order} /><p className="whitespace-pre-line break-words text-sm">{mine.text}</p></CardContent>
           </Card>
           <Card>
@@ -63,11 +74,13 @@ const WorkdayDebrief = ({ state, experience, persona, setPhase, onSave, onRestar
             </dl>
           </CardContent>
         </Card>
+        <SideBySide title="Sua resposta ao Davi" mine={desk.biasText} example={BIAS_EXAMPLE} />
+        <SideBySide title="Seu retorno ao Caio" mine={desk.closingText} example={CLOSING_EXAMPLE} />
         <Card>
           <CardHeader><CardTitle className="text-lg">O que aconteceu na sua manhã</CardTitle></CardHeader>
           <CardContent>
             <ul className="space-y-4 text-sm">
-              {feedback(desk, state.log).map((item) => (
+              {feedback(desk).map((item) => (
                 <li key={item.title} className="flex gap-3">
                   {item.good
                     ? <CircleCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-400" aria-label="Ponto forte" />

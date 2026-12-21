@@ -32,6 +32,24 @@ describe('Mesa de trabalho', () => {
     expect(screen.getByRole('button', { name: 'Continuar o dia' })).toBeInTheDocument();
   });
 
+  it('conversa por texto livre e recebe resposta', async () => {
+    render(<WorkdayPage />, { wrapper: MemoryRouter });
+    click('Começar o dia');
+    fireEvent.change(screen.getByLabelText('Mensagem para Helena Prado'), { target: { value: 'Por onde eu começo?' } });
+    click('Enviar');
+    expect(screen.getByText('Por onde eu começo?')).toBeInTheDocument();
+    expect(await screen.findByText(/Comece pela descrição da vaga/, {}, { timeout: 2000 })).toBeInTheDocument();
+  });
+
+  it('fala de risco mostra ajuda e não é salva', () => {
+    render(<WorkdayPage />, { wrapper: MemoryRouter });
+    click('Começar o dia');
+    fireEvent.change(screen.getByLabelText('Mensagem para Helena Prado'), { target: { value: 'eu quero morrer' } });
+    click('Enviar');
+    expect(screen.getByRole('alert')).toHaveTextContent('188');
+    expect(JSON.stringify(window.localStorage)).not.toContain('morrer');
+  });
+
   it('explica por que ainda não dá para enviar a indicação', () => {
     render(<WorkdayPage />, { wrapper: MemoryRouter });
     click('Começar o dia');
