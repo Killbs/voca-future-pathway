@@ -12,7 +12,7 @@ const faqSections = [
     faqs: [
       {
         question: "O teste é confiável?",
-        answer: "Sim, nosso teste foi desenvolvido e validado por psicólogos e especialistas em carreira para garantir resultados precisos e úteis. Utilizamos algoritmos avançados e uma vasta base de dados para fornecer as recomendações mais alinhadas ao seu perfil."
+        answer: "Ele é uma ferramenta de autoconhecimento baseada no Eneagrama: ajuda você a refletir sobre suas motivações e seu estilo de trabalho. Não é um diagnóstico nem prevê sucesso em uma profissão. Use o resultado como ponto de partida para pesquisar carreiras."
       },
       {
         question: "Quanto tempo leva para fazer o teste?",

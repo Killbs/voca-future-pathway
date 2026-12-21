@@ -13,7 +13,7 @@ const faqItems = [
   },
   {
     question: "O resultado é realmente confiável?",
-    answer: "Sim. Nossos resultados têm uma alta taxa de precisão, pois combinam metodologias psicométricas validadas com uma IA que aprende e se aprimora constantemente. Além disso, são validados por especialistas em carreira."
+    answer: "Ele é uma ferramenta de autoconhecimento baseada no Eneagrama: ajuda você a refletir sobre suas motivações e seu estilo de trabalho. Não é um diagnóstico nem prevê sucesso em uma profissão. Use o resultado como ponto de partida para pesquisar carreiras."
   },
   {
     question: "O que acontece se eu não gostar das carreiras sugeridas?",

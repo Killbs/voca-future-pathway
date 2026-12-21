@@ -14,8 +14,8 @@ const features = [
   },
   {
     icon: ShieldCheck,
-    title: "Validação por Especialistas",
-    description: "Psicólogos e especialistas em carreira revisam e aprimoram constantemente nosso teste e nossos algoritmos para garantir a máxima relevância e confiabilidade."
+    title: "Ponto de partida, não veredito",
+    description: "O resultado ajuda você a se conhecer e a pesquisar carreiras. Ele não substitui a orientação de um profissional nem define o que você deve seguir."
   },
 ];
 
