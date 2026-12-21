@@ -11,6 +11,7 @@ import ProfileHeader from "@/components/profile/ProfileHeader"
 import ProfileCard from "@/components/profile/ProfileCard"
 import MascotDisplay from "@/components/profile/MascotDisplay"
 import AchievementBadge from "@/components/profile/AchievementBadge"
+import WorkdayCard from "@/components/workday/WorkdayCard"
 import RiasecCallout from "@/components/profile/RiasecCallout"
 import { allAchievements } from "@/data/achievements"
 import { Award, Lightbulb, Tag, Heart } from "lucide-react"
@@ -83,6 +84,7 @@ const ProfilePage = () => {
 
                 {/* Coluna da Direita */}
                 <div className="lg:col-span-2 xl:col-span-3 space-y-8">
+                     <WorkdayCard userId={user.id} onlyIfDone />
                      <RiasecCallout />
 
                      <Card className="bg-gradient-to-br from-primary/10 to-background">

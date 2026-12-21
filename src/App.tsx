@@ -34,6 +34,7 @@ import SettingsPage from "./pages/dashboard/SettingsPage";
 import CareerSimulatorPage from "./pages/CareerSimulatorPage";
 import SimulatorPage from "./pages/dashboard/SimulatorPage";
 import SimulationSessionPage from "./pages/dashboard/SimulationSessionPage";
+import WorkdayPage from "./pages/dashboard/WorkdayPage";
 import PurposePage from "./pages/PurposePage";
 import PurposeDiscoveryPage from "./pages/dashboard/PurposeDiscoveryPage";
 import PurposeJourneyPage from "./pages/dashboard/PurposeJourneyPage";
@@ -121,6 +122,17 @@ const App = () => (
                 `replace`; com id, recarrega o estado via
                 GET /simulator/sessions/:id (F5 no meio da simulação).
               */}
+              {/* Piloto "Mesa de trabalho" — rota estática vence a de :sessionId abaixo. */}
+              <Route
+                path="/dashboard/simulador/hr_manager/mesa"
+                element={
+                  <ProtectedRoute>
+                    <RequiresGuardianConsent>
+                      <WorkdayPage />
+                    </RequiresGuardianConsent>
+                  </ProtectedRoute>
+                }
+              />
               <Route
                 path="/dashboard/simulador/:professionKey/:sessionId?"
                 element={

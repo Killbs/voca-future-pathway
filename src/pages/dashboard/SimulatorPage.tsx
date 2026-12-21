@@ -1,9 +1,12 @@
 
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Gamepad2 } from "lucide-react";
+import WorkdayCard from "@/components/workday/WorkdayCard";
+import { useAuth } from "@/hooks/useAuth";
 import PersonaSimulator from "@/components/sections/simulator/PersonaSimulator";
 
 const SimulatorPage = () => {
+  const { user } = useAuth();
   return (
     <DashboardLayout>
       <div className="flex flex-col gap-8">
@@ -19,6 +22,8 @@ const SimulatorPage = () => {
           </div>
         </div>
         
+        {user && <WorkdayCard userId={user.id} />}
+
         <div className="mt-4">
             <PersonaSimulator />
         </div>
