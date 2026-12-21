@@ -20,7 +20,7 @@ const Header = () => {
   const { isAuthenticated } = useAuth();
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-sm">
+    <header className="fixed top-0 left-0 right-0 z-50 border-b border-border/60 bg-background/95 backdrop-blur-sm">
       <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
         <Link to="/" className="flex items-center shrink-0" aria-label="Seu Futuro — início">
           <Logo className="h-9" />
@@ -38,7 +38,7 @@ const Header = () => {
             <UserNav />
           ) : (
             <>
-              <Button asChild variant="outline" className="hidden md:inline-flex">
+              <Button asChild variant="ghost" className="hidden md:inline-flex">
                 <Link to="/login">Entrar</Link>
               </Button>
               <Button

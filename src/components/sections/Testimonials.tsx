@@ -38,8 +38,7 @@ const testimonials = [
 
 const Testimonials = () => {
   return (
-    <section id="testimonials" className="relative overflow-hidden py-20 md:py-28 bg-secondary/20">
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,rgba(0,0,255,0.05),transparent_70%)]"></div>
+    <section id="testimonials" className="relative overflow-hidden py-20 md:py-28 bg-muted">
       <div className="container mx-auto px-4 md:px-6">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <h2 className="text-3xl md:text-4xl font-bold tracking-tight">A galera que já tá no game</h2>
@@ -53,7 +52,7 @@ const Testimonials = () => {
             {testimonials.map((testimonial, index) => (
               <CarouselItem key={index} className="pl-4 md:basis-1/2 lg:basis-1/3">
                 <div className="p-1 h-full">
-                  <Card className="bg-background border-border p-6 flex flex-col justify-between h-full">
+                  <Card className="bg-card border-border p-6 flex flex-col justify-between h-full">
                     <CardContent className="p-0 flex flex-col items-center text-center flex-grow">
                       <Avatar className="w-24 h-24 mb-4 border-4 border-primary/50">
                         <AvatarImage src={testimonial.avatar} alt={testimonial.name} className="object-cover" />

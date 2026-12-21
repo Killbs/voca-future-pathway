@@ -4,26 +4,19 @@ import { Link } from "react-router-dom";
 
 const PurposeHero = () => {
   return (
-    <section className="relative h-[80vh] min-h-[500px] flex items-center justify-center text-center text-white">
-      <div className="absolute inset-0 bg-black/60 z-10"></div>
-      <img
-        src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?q=80&w=2074&auto=format&fit=crop"
-        alt="Pessoa no topo de uma montanha olhando o horizonte"
-        className="absolute inset-0 w-full h-full object-cover"
-      />
-      <div className="container relative z-20 px-4 md:px-6 animate-fade-in">
+    <section className="hero-surface relative flex min-h-[70svh] items-center justify-center pb-16 pt-28 text-center">
+      <div className="container px-4 md:px-6 animate-fade-in">
         <h1 className="text-4xl md:text-6xl font-bold tracking-tight brand-gradient-text">
           Entenda o que te motiva.
           <br />
           Escolha com mais clareza.
         </h1>
-        <p className="mt-4 max-w-2xl mx-auto text-lg md:text-xl text-gray-200">
+        <p className="mt-4 max-w-2xl mx-auto text-lg md:text-xl text-muted-foreground">
           Em dúvida entre continuar, mudar de curso ou recomeçar? O teste ajuda você a refletir sobre motivações, receios e jeito de trabalhar.
         </p>
-        <Button asChild size="lg" className="mt-8 glowing-btn">
+        <Button asChild size="lg" className="mt-8 h-auto min-h-12 px-8 py-3 text-lg">
           <Link to="/teste">
-            <span className="glowing-btn-inner"></span>
-            <span>Fazer meu teste gratuito</span>
+            Fazer meu teste gratuito
           </Link>
         </Button>
       </div>

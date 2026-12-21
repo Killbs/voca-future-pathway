@@ -23,7 +23,7 @@ const Benefits = () => {
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
           {benefits.map((benefit, index) => (
             <div key={index} className="bg-gradient-to-br from-primary/10 to-[hsl(var(--flourish))]/10 p-1 rounded-lg hover:shadow-xl hover:shadow-primary/10 transition-shadow duration-300">
-              <Card className="bg-background border-0 h-full p-6 text-center flex flex-col items-center">
+              <Card className="bg-card border-0 h-full p-6 text-center flex flex-col items-center">
                 <div className="bg-primary/10 rounded-full p-4 mb-4 inline-flex">
                   <benefit.icon className="h-8 w-8 text-primary" />
                 </div>
