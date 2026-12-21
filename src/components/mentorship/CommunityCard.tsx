@@ -1,5 +1,5 @@
 
-import { Button } from "@/components/ui/button";
+import ComingSoonButton from "@/components/common/ComingSoonButton";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChevronRight, LucideIcon } from "lucide-react";
 
@@ -42,9 +42,7 @@ const CommunityCard = ({ community }: CommunityCardProps) => {
         </ul>
       </CardContent>
       <CardFooter>
-        <Button variant="outline" className="w-full">
-          Entrar na Comunidade
-        </Button>
+        <ComingSoonButton className="w-full">Entrar na Comunidade</ComingSoonButton>
       </CardFooter>
     </Card>
   );

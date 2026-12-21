@@ -20,9 +20,12 @@ const TermsPlaceholderPage = () => (
           finalidades do produto, conforme a Lei Geral de Proteção de Dados (LGPD).
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex flex-wrap gap-4">
         <Link to="/cadastro" className="underline text-sm">
           Voltar para o cadastro
+        </Link>
+        <Link to="/" className="underline text-sm">
+          Ir para o início
         </Link>
       </CardContent>
     </Card>

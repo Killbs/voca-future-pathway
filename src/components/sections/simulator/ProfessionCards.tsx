@@ -1,3 +1,4 @@
+import ComingSoonButton from "@/components/common/ComingSoonButton";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { 
@@ -205,10 +206,15 @@ interface ProfessionCardsProps {
   professions?: Profession[];
   title?: string;
   description?: React.ReactNode;
+  id?: string;
 }
 
-const ProfessionCards = ({ isPreview = false, professions: professionsProp, title, description }: ProfessionCardsProps) => {
-  const professionsToRender = professionsProp ?? (isPreview ? professionsData.slice(0, 3) : professionsData);
+const ProfessionCards = ({ id, isPreview = false, professions: professionsProp, title, description }: ProfessionCardsProps) => {
+  const professions = professionsProp ?? (isPreview ? professionsData.slice(0, 3) : professionsData);
+  // Disponíveis primeiro (sort é estável: mantém a ordem dentro de cada grupo).
+  const professionsToRender = [...professions].sort(
+    (a, b) => Number(!!b.simulationRoute) - Number(!!a.simulationRoute),
+  );
 
   const defaultTitle = "Escolha sua primeira simulação";
   const defaultDescription = isPreview
@@ -218,7 +224,7 @@ const ProfessionCards = ({ isPreview = false, professions: professionsProp, titl
   const ActionButton = ({ profession }: { profession: Profession }) => {
     if (isPreview) {
       return (
-        <Button variant="outline" className="w-full mt-4 group" asChild>
+        <Button variant="outline" className="h-auto min-h-10 w-full mt-4 group whitespace-normal" asChild>
           <Link to="/login">
             <Lock className="mr-2 h-4 w-4" />
             {profession.actionText}
@@ -227,12 +233,12 @@ const ProfessionCards = ({ isPreview = false, professions: professionsProp, titl
       );
     }
     // 5 profissões com simulação real neste corte (ver docs/backlog.md e
-    // backend/src/simulator/story-beats/). As outras 15 continuam sem
-    // `onClick`, decisão consciente do dono do produto (fora de escopo
-    // mexer nelas agora).
+    // backend/src/simulator/story-beats/). As demais continuam sem
+    // simulação, decisão consciente do dono do produto (fora de escopo
+    // mexer nelas agora) e aparecem como "Em breve", depois das disponíveis.
     if (profession.simulationRoute) {
       return (
-        <Button variant="outline" className="w-full mt-4 group" asChild>
+        <Button variant="outline" className="h-auto min-h-10 w-full mt-4 group whitespace-normal" asChild>
           <Link to={profession.simulationRoute}>
             {profession.actionText}
             <ArrowRight className="ml-2 h-4 w-4 transform group-hover:translate-x-1 transition-transform" />
@@ -242,15 +248,12 @@ const ProfessionCards = ({ isPreview = false, professions: professionsProp, titl
     }
 
     return (
-      <Button variant="outline" className="w-full mt-4 group">
-        {profession.actionText}
-        <ArrowRight className="ml-2 h-4 w-4 transform group-hover:translate-x-1 transition-transform" />
-      </Button>
+      <ComingSoonButton className="w-full mt-4">{profession.actionText}</ComingSoonButton>
     );
   };
 
   return (
-    <section>
+    <section id={id} className="scroll-mt-20">
       <div className="container mx-auto px-4 md:px-6">
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-bold tracking-tight">{title ?? defaultTitle}</h2>
@@ -259,7 +262,7 @@ const ProfessionCards = ({ isPreview = false, professions: professionsProp, titl
           </p>
         </div>
         {professionsToRender.length > 0 ? (
-          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
             {professionsToRender.map((profession, index) => (
               <Card key={profession.title} className="flex flex-col animate-fade-in" style={{ animationDelay: `${index * 150}ms` }}>
                 <CardHeader className="items-center text-center">

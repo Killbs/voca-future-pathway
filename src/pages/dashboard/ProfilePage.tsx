@@ -1,5 +1,6 @@
 
 import DashboardLayout from "@/components/layout/DashboardLayout"
+import TestNextSteps from "@/components/test/TestNextSteps"
 import TestResults from "@/components/test/TestResults"
 import { useAuth } from "@/hooks/useAuth"
 import { useNavigate } from "react-router-dom"
@@ -121,6 +122,7 @@ const ProfilePage = () => {
                                inconsistentTypeIds: user.enneagramV2?.inconsistentTypeIds ?? [],
                              }}
                              onRetake={handleRetake}
+                             nextSteps={<TestNextSteps isAuthenticated />}
                            />
                         </CardContent>
                     </Card>

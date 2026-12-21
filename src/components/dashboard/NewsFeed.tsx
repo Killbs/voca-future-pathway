@@ -2,7 +2,7 @@
 import { useAuth } from "@/hooks/useAuth";
 import { newsData } from "@/data/newsData";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Newspaper, Lightbulb, Link as LinkIcon } from "lucide-react";
+import { Newspaper, Lightbulb } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 const NewsFeed = () => {
@@ -42,11 +42,8 @@ const NewsFeed = () => {
                             <div className="flex-1">
                                 <h4 className="font-semibold text-base">{article.title}</h4>
                                 <p className="text-sm text-muted-foreground mt-1">{article.summary}</p>
-                                <div className="flex items-center justify-between mt-2">
+                                <div className="mt-2">
                                      <Badge variant="outline">{article.source}</Badge>
-                                     <a href="#" onClick={(e) => e.preventDefault()} className="text-sm text-primary opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 cursor-pointer">
-                                        Ler mais <LinkIcon className="h-3 w-3" />
-                                     </a>
                                 </div>
                             </div>
                         </div>

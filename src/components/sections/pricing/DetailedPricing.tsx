@@ -1,7 +1,9 @@
 
+import ComingSoonButton from "@/components/common/ComingSoonButton";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Check } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const DetailedPricing = () => {
   return (
@@ -22,7 +24,7 @@ const DetailedPricing = () => {
               </ul>
             </CardContent>
             <CardFooter>
-              <Button className="w-full" variant="outline">Começar agora</Button>
+              <Button className="w-full" asChild><Link to="/teste">Começar agora</Link></Button>
             </CardFooter>
           </Card>
 
@@ -43,7 +45,7 @@ const DetailedPricing = () => {
               </ul>
             </CardContent>
             <CardFooter>
-              <Button className="w-full bg-primary hover:bg-primary/90">Assinar Premium</Button>
+              <ComingSoonButton className="w-full">Assinar Premium</ComingSoonButton>
             </CardFooter>
           </Card>
 
@@ -62,7 +64,7 @@ const DetailedPricing = () => {
               </ul>
             </CardContent>
             <CardFooter>
-              <Button className="w-full" variant="outline">Entre em contato</Button>
+              <ComingSoonButton className="w-full">Entre em contato</ComingSoonButton>
             </CardFooter>
           </Card>
         </div>

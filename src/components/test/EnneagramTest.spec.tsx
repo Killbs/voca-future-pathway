@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { readPendingTestResult, clearPendingTestResult } from '@/lib/pendingTestResult';
 import EnneagramTest from './EnneagramTest';
 import { enneagramTestSequence } from '@/data/enneagramTestSequence';
 
@@ -11,7 +13,7 @@ vi.mock('@/hooks/useAuth', () => ({
 }));
 
 function renderTest() {
-  return render(<EnneagramTest />);
+  return render(<EnneagramTest />, { wrapper: MemoryRouter });
 }
 
 /**
@@ -69,6 +71,8 @@ async function answerSequenceWithPlan(forcedChoicePlan: number[], reverseValue: 
 
 describe('EnneagramTest', () => {
   beforeEach(() => {
+    clearPendingTestResult();
+    window.scrollTo = vi.fn();
     mockSaveTestResult.mockReset();
     mockSaveTestResult.mockResolvedValue(undefined);
     mockUseAuth.mockReturnValue({ isAuthenticated: false, saveTestResult: mockSaveTestResult });
@@ -93,6 +97,9 @@ describe('EnneagramTest', () => {
     // Nota de transparência (seção 8 do doc) deve acompanhar qualquer tela de resultado.
     expect(screen.getByText(/Não existe evidência científica robusta de que o Eneagrama/i)).toBeInTheDocument();
     expect(mockSaveTestResult).not.toHaveBeenCalled();
+    // Continuidade: guarda o resultado e oferece salvar na conta.
+    expect(readPendingTestResult()?.resultTypeId).toBe(1);
+    expect(screen.getByRole('link', { name: /Salvar meu resultado/i })).toHaveAttribute('href', '/cadastro');
   });
 
   it('usuário autenticado: persiste o resultado v2 via saveTestResult com o shape esperado pelo backend', async () => {
@@ -103,6 +110,8 @@ describe('EnneagramTest', () => {
 
     await waitFor(() => expect(mockSaveTestResult).toHaveBeenCalledTimes(1));
     const payload = mockSaveTestResult.mock.calls[0][0];
+    expect(readPendingTestResult()).toBeNull();
+    expect(screen.getByRole('link', { name: /Simular uma carreira/i })).toHaveAttribute('href', '/dashboard/simulador');
     expect(payload.algorithmVersion).toBe('v2');
     expect(payload.resultTypeId).toBe(1);
     expect(payload.answers).toEqual([1, 4, 7, 1, 2, 3, 1, 2, 3, 1, 2, 3]);

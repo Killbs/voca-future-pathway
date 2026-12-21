@@ -1,4 +1,5 @@
 
+import ComingSoonButton from "@/components/common/ComingSoonButton";
 import { useAuth } from "@/hooks/useAuth";
 import { useUpdateUserSetting } from "@/hooks/useUpdateUserSetting";
 import { useForm } from "react-hook-form";
@@ -48,7 +49,7 @@ const PersonalDataSection = () => {
                                 <AvatarFallback>{user.name?.split(' ').map(n => n[0]).join('').toUpperCase()}</AvatarFallback>
                             </Avatar>
                             <div>
-                                <Button type="button" variant="outline">Alterar Foto</Button>
+                                <ComingSoonButton>Alterar Foto</ComingSoonButton>
                                 <p className="text-xs text-muted-foreground mt-2">JPG, GIF ou PNG. Máximo de 800K.</p>
                             </div>
                         </div>
@@ -77,7 +78,7 @@ const PersonalDataSection = () => {
 
                         <div className="space-y-2">
                           <Label>Senha</Label>
-                          <Button type="button" variant="outline">Alterar senha</Button>
+                          <ComingSoonButton>Alterar senha</ComingSoonButton>
                         </div>
                     </CardContent>
                     <CardFooter className="border-t px-6 py-4">
