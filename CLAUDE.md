@@ -24,6 +24,7 @@ Detalhes e decisões técnicas: `docs/architecture.md`.
 - Chamadas HTTP devem seguir boas práticas (status codes corretos, tratamento de erro, etc.).
 
 ## Documentação
+- `memory.md` — memória da última sessão: o que mudou, decisões e pendências
 - `docs/product.md` — visão de produto, personas, estágio atual
 - `docs/backlog.md` — o que já existe e o que falta
 - `docs/architecture.md` — stack e decisões técnicas
