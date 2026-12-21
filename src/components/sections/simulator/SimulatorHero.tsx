@@ -30,7 +30,7 @@ const SimulatorHero = () => {
               </a>
             </Button>
             <Button size="lg" variant="outline" className="border-foreground/30 bg-transparent" onClick={() => scrollToSection("video")}>
-              <Play className="mr-2 h-5 w-5" /> Ver em 50 segundos
+              <Play className="mr-2 h-5 w-5" /> Ver como funciona
             </Button>
           </div>
         </div>

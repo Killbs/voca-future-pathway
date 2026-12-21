@@ -57,8 +57,8 @@ O fundo da abertura usava o mesmo roxo e laranja do título e dos botões, e ele
 | Trechos reprovados em 10 páginas, no computador (claro / escuro) | 0 | 10 / 12 | 0 / 0 |
 
 ### Vídeo do Simulador
-- Vídeo de 50 segundos, sem som e com legendas, gravado na própria Mesa de trabalho de RH. Aparece na página pública do Simulador e na entrada da Mesa (`SimulatorVideo.tsx`, arquivos em `public/videos/`), com versão vertical para celular.
-- Mostra a interface sem entregar as respostas do caso. Se a interface mudar bastante, precisa ser gravado de novo.
+- Vídeo de 47 segundos que explica o simulador de forma geral, com telas da Mesa de trabalho de RH, legendas e música de fundo original, gerada por código (sem questão de direitos). Aparece na página pública do Simulador e na entrada da Mesa (`SimulatorVideo.tsx`, arquivos em `public/videos/`), com versão vertical para celular.
+- Explica a plataforma, não o passo a passo do caso, e não entrega as respostas. Se a interface mudar bastante, precisa ser gravado de novo.
 
 ### Promessas x plataforma (PRs 8 e 9)
 - No menu, no rodapé e na página inicial, Como Funciona vem antes de Benefícios.

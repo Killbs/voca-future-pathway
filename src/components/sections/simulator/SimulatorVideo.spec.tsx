@@ -6,7 +6,7 @@ import SimulatorVideoSection from './SimulatorVideo';
 const setup = (mobile: boolean) => {
   window.matchMedia = vi.fn().mockReturnValue({ matches: mobile });
   render(<SimulatorVideoSection />);
-  return screen.getByLabelText(/como funciona um dia de trabalho/) as HTMLVideoElement;
+  return screen.getByLabelText(/como funciona o simulador/) as HTMLVideoElement;
 };
 
 describe('vídeo do simulador', () => {
@@ -25,6 +25,6 @@ describe('vídeo do simulador', () => {
     expect(video).not.toHaveAttribute('autoplay');
     expect(video).toHaveAttribute('controls');
     fireEvent.click(screen.getByText('Ler a descrição do vídeo'));
-    expect(screen.getAllByRole('listitem')).toHaveLength(8);
+    expect(screen.getAllByRole('listitem')).toHaveLength(9);
   });
 });
