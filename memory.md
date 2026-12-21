@@ -4,7 +4,7 @@ O que mudou na plataforma nesta sessão, por quê e o que ficou em aberto. Leia 
 
 ## Estado atual
 - O site publicado é a **vitrine em modo demonstração**: qualquer e-mail e senha entram, e os dados ficam só no navegador. O backend não está publicado.
-- Testes do front: 274 passando. Para saber em que commit a `main` está, use `git log`.
+- Testes do front: 277 passando. Para saber em que commit a `main` está, use `git log`.
 
 ## O que foi publicado
 
@@ -55,6 +55,10 @@ O fundo da abertura usava o mesmo roxo e laranja do título e dos botões, e ele
 | Começo de "Descubra seu futuro" | 3 | 1,3 | 8,5 |
 | Botão principal | 3 | 1,5 | 3,5 |
 | Trechos reprovados em 10 páginas, no computador (claro / escuro) | 0 | 10 / 12 | 0 / 0 |
+
+### Vídeo do Simulador
+- Vídeo de 47 segundos que explica o simulador de forma geral, com telas da Mesa de trabalho de RH, legendas e música de fundo original, gerada por código (sem questão de direitos). Aparece na abertura da página pública do Simulador, acima do botão "Conheça as simulações", e na entrada da Mesa (`SimulatorVideo.tsx`, arquivos em `public/videos/`), com versão vertical para celular.
+- Explica a plataforma, não o passo a passo do caso, e não entrega as respostas. Se a interface mudar bastante, precisa ser gravado de novo.
 
 ### Promessas x plataforma (PRs 8 e 9)
 - No menu, no rodapé e na página inicial, Como Funciona vem antes de Benefícios.

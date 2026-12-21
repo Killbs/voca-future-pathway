@@ -1,5 +1,6 @@
 
 import { Button } from "@/components/ui/button";
+import { SimulatorVideo } from "./SimulatorVideo";
 import { Gamepad2 } from "lucide-react";
 
 const SimulatorHero = () => {
@@ -14,7 +15,10 @@ const SimulatorHero = () => {
           <p className="mt-6 max-w-2xl mx-auto text-lg md:text-xl text-muted-foreground animate-fade-in" style={{ animationDelay: '200ms' }}>
             Com o Career Simulator, você experimenta a rotina, os desafios e as conquistas de diversas carreiras antes de tomar a sua decisão.
           </p>
-          <div className="mt-8 flex justify-center animate-fade-in" style={{ animationDelay: '400ms' }}>
+          <div className="mx-auto mt-10 max-w-3xl text-left animate-fade-in" style={{ animationDelay: '300ms' }}>
+            <SimulatorVideo />
+          </div>
+          <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row animate-fade-in" style={{ animationDelay: '400ms' }}>
             <Button size="lg" asChild className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transform hover:scale-105 transition-transform">
               <a
                 href="#profissoes"
