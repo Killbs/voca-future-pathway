@@ -14,7 +14,7 @@ O que mudou na plataforma nesta sessão, por quê e o que ficou em aberto. Leia 
 | [#3](https://github.com/Killbs/voca-future-pathway/pull/3) | Texto honesto sobre o teste, sem "validado por psicólogos" |
 | [#4](https://github.com/Killbs/voca-future-pathway/pull/4) | Entradas por perfil e coerência da área pública |
 | [#5](https://github.com/Killbs/voca-future-pathway/pull/5) | Piloto "Mesa de trabalho": um dia em RH, com conversa escrita |
-| PR da branch `feat/cores-area-publica` | Novas cores da área pública, novo logo e este arquivo |
+| [#7](https://github.com/Killbs/voca-future-pathway/pull/7) | Novas cores da área pública, novo logo e este arquivo |
 
 ### Navegabilidade e preços (PR 2)
 - Menu no celular, âncoras, posição da rolagem, página 404 e próximos passos depois do teste.
