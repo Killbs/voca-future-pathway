@@ -8,6 +8,7 @@ import { EnneagramType } from '@/data/enneagramTypes';
 import { WingResult } from '@/utils/enneagramCalculator';
 import { resolveEnneagramFromTestResult } from '@/utils/enneagramResolution';
 import { getMeAttachingPendingResult } from '@/lib/pendingTestResult';
+import { clearWorkday } from '@/features/workday/storage';
 import { isDemoMode } from '@/demo/demoMode';
 import { toast } from 'sonner';
 
@@ -238,6 +239,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     if (!session) return;
     await api.deleteMe();
     clearMockExtras(session.user.id);
+    clearWorkday(session.user.id);
     await supabase.auth.signOut();
     queryClient.removeQueries({ queryKey: ['me'] });
     window.location.href = HOME_URL;

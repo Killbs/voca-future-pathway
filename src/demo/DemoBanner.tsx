@@ -1,4 +1,5 @@
 import { FlaskConical } from 'lucide-react';
+import { WORKDAY_PREFIX } from '@/features/workday/storage';
 import { clearPendingTestResult } from '@/lib/pendingTestResult';
 
 /**
@@ -9,7 +10,7 @@ const DemoBanner = () => {
   const resetDemo = () => {
     if (!window.confirm('Apagar todos os dados de demonstração deste navegador?')) return;
     Object.keys(window.localStorage)
-      .filter((key) => key.startsWith('seufuturo-demo:') || key.startsWith('mock_user_extras:'))
+      .filter((key) => key.startsWith('seufuturo-demo:') || key.startsWith('mock_user_extras:') || key.startsWith(WORKDAY_PREFIX))
       .forEach((key) => window.localStorage.removeItem(key));
     clearPendingTestResult();
     window.location.hash = '#/';

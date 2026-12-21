@@ -37,6 +37,8 @@ export interface Profession {
    * do dono do produto — ver contexto da tarefa).
    */
   simulationRoute?: string;
+  /** Formato "Mesa de trabalho" (piloto). Quando existe, o cartão leva a ele. */
+  workdayRoute?: string;
 }
 
 export const professionsData: Profession[] = [
@@ -161,6 +163,7 @@ export const professionsData: Profession[] = [
     actionText: "Simular dia de Gestor(a) de RH",
     tags: ["recursos humanos", "rh", "coaching", "mediação de conflitos"],
     simulationRoute: "/dashboard/simulador/hr_manager",
+    workdayRoute: "/dashboard/simulador/hr_manager/mesa",
   },
   {
     icon: <ClipboardList className="h-10 w-10 text-chart-7" />,
@@ -249,7 +252,7 @@ const ProfessionCards = ({ id, isPreview = false, isAuthenticated = false, profe
     if (profession.simulationRoute) {
       return (
         <Button variant="outline" className="h-auto min-h-10 w-full mt-4 group whitespace-normal" asChild>
-          <Link to={profession.simulationRoute}>
+          <Link to={profession.workdayRoute ?? profession.simulationRoute}>
             {profession.actionText}
             <ArrowRight className="ml-2 h-4 w-4 transform group-hover:translate-x-1 transition-transform" />
           </Link>
