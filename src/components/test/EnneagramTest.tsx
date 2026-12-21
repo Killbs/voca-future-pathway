@@ -104,7 +104,7 @@ const EnneagramTest = () => {
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <p className="text-muted-foreground">Pronto para começar sua jornada de autoconhecimento?</p>
+                    <p className="text-muted-foreground">São 21 respostas rápidas, no seu ritmo. Você vê o resultado sem criar conta.</p>
                 </CardContent>
                 <CardFooter className="flex justify-center">
                     <Button size="lg" onClick={() => setTestStarted(true)}>

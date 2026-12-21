@@ -1,16 +1,17 @@
 
+import { isDemoMode } from "@/demo/demoMode";
 import { BrainCircuit, Dna, ShieldCheck } from "lucide-react";
 
 const features = [
   {
     icon: BrainCircuit,
-    title: "Inteligência Artificial Avançada",
-    description: "Utilizamos algoritmos de machine learning para analisar suas respostas e identificar padrões complexos que conectam seus interesses a carreiras de sucesso."
+    title: "IA onde ela ajuda",
+    description: `O resultado do teste vem de uma pontuação transparente das suas respostas. A IA entra no simulador de carreira, que cria cenas de um dia de trabalho.${isDemoMode ? " Nesta demonstração, as cenas são roteiros prontos." : ""}`
   },
   {
     icon: Dna,
-    title: "Baseado em Psicometria",
-    description: "Nosso teste é fundamentado em teorias psicométricas validadas, como a Teoria das Inteligências Múltiplas e o Modelo RIASEC de Holland, garantindo resultados precisos."
+    title: "Baseado no Eneagrama",
+    description: "O teste usa os nove perfis do Eneagrama, uma ferramenta de autoconhecimento sobre motivações, medos e estilo de trabalho. Ele não tem evidência científica robusta para prever sucesso profissional."
   },
   {
     icon: ShieldCheck,
@@ -24,8 +25,8 @@ const TechBehind = () => {
     <section className="py-20 md:py-28 bg-background">
       <div className="container mx-auto px-4 md:px-6">
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold">A Ciência por Trás da Clareza</h2>
-          <p className="text-muted-foreground mt-4 text-lg">Combinamos tecnologia de ponta e ciência psicológica para oferecer uma análise vocacional que você pode confiar.</p>
+          <h2 className="text-3xl md:text-4xl font-bold">Como Chegamos ao Resultado</h2>
+          <p className="text-muted-foreground mt-4 text-lg">O que o teste faz, e o que ele não faz.</p>
         </div>
         <div className="grid md:grid-cols-3 gap-8">
           {features.map((feature, index) => (

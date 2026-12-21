@@ -12,3 +12,18 @@ describe('afirmações sobre o teste', () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe('coerência da área pública', () => {
+  const offendersFor = (pattern: RegExp) =>
+    Object.entries(sources).filter(([, text]) => pattern.test(text)).map(([file]) => file);
+
+  it.each([
+    ['método que o teste não usa', /algoritmos de machine learning|Inteligências Múltiplas|Ikigai|Golden Circle|algoritmos de IA/i],
+    ['duração sem medição', /\d+ a \d+ minutos/i],
+    ['respostas anônimas', /são anônimas/i],
+    ['cadastro antes do teste', /Cadastre-se e Faça o Teste/i],
+    ['formas de pagamento inexistentes', /MasterCard|via Pix/i],
+  ])('não afirma: %s', (_nome, pattern) => {
+    expect(offendersFor(pattern)).toEqual([]);
+  });
+});

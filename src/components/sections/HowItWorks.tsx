@@ -4,23 +4,23 @@ import { PencilRuler, Bot, Handshake, AreaChart } from "lucide-react";
 const steps = [
   {
     icon: PencilRuler,
-    title: "Cadastre-se e Faça o Teste",
-    description: "Responda nosso teste vocacional inteligente e rápido. Leva só alguns minutos!"
+    title: "Faça o Teste",
+    description: "Responda 21 perguntas rápidas. Não precisa de cadastro."
   },
   {
     icon: Bot,
-    title: "Receba sua Análise",
-    description: "Receba seu perfil e sua persona profissional, com insights sobre suas aptidões."
+    title: "Veja seu Resultado",
+    description: "Veja na hora sua persona profissional, suas competências e áreas de afinidade."
   },
   {
     icon: AreaChart,
-    title: "Explore suas Trilhas",
-    description: "Acesse recomendações de cursos, trilhas, carreiras e vagas de emprego ideais para você."
+    title: "Salve e Explore",
+    description: "Crie sua conta grátis para salvar o resultado, ver dados das profissões e simular um dia de trabalho."
   },
   {
     icon: Handshake,
     title: "Acelere sua Jornada",
-    description: "Conte com mentores e a comunidade para tirar dúvidas e acelerar seu desenvolvimento."
+    description: "Em breve: mentores, comunidades e vagas para apoiar seus próximos passos."
   }
 ];
 

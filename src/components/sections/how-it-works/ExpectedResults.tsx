@@ -5,23 +5,23 @@ import { CheckCircle2, LineChart, Target, UserCircle } from "lucide-react";
 const results = [
   {
     icon: UserCircle,
-    title: "Perfil Vocacional Completo",
-    description: "Uma análise profunda de seus interesses, habilidades, valores e tipo de personalidade profissional."
+    title: "Persona Profissional",
+    description: "Sua persona profissional, com competências e estilo de trabalho ligados às suas motivações."
   },
   {
     icon: Target,
-    title: "Carreiras Compatíveis",
-    description: "Uma lista de profissões alinhadas ao seu perfil, com dados sobre mercado de trabalho e salários."
+    title: "Áreas de Afinidade",
+    description: "Áreas de afinidade com o seu perfil. Com a conta, estimativas de salário e tendências para as profissões já cobertas."
   },
   {
     icon: LineChart,
-    title: "Trilhas de Desenvolvimento",
-    description: "Recomendações personalizadas de cursos, livros e habilidades para você se preparar para o futuro."
+    title: "Caminhos de Formação",
+    description: "Com a conta, sugestões de formação para as carreiras ligadas ao seu perfil."
   },
   {
     icon: CheckCircle2,
-    title: "Plano de Ação",
-    description: "Passos práticos e tangíveis para você começar a construir sua carreira dos sonhos imediatamente."
+    title: "Simulação de Carreira",
+    description: "Com a conta, simulações de um dia de trabalho para testar a profissão antes de decidir."
   }
 ];
 
@@ -31,7 +31,7 @@ const ExpectedResults = () => {
       <div className="container mx-auto px-4 md:px-6">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <h2 className="text-3xl md:text-4xl font-bold">O Que Você Vai Receber</h2>
-          <p className="text-muted-foreground mt-4 text-lg">Seu resultado é mais do que um simples relatório. É um mapa completo para o seu futuro profissional.</p>
+          <p className="text-muted-foreground mt-4 text-lg">Um ponto de partida para pesquisar e comparar carreiras.</p>
         </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
           {results.map((result, index) => (

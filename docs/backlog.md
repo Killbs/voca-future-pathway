@@ -22,6 +22,8 @@ Ideias em estágio bruto, ainda sem validação nem escopo, ficam em `docs/futur
 
 - **Navegabilidade mínima (Onda 1 do diagnóstico UX)** — implementado em 2026-12-21. Menu na área logada no celular; próximo passo na tela de resultado; resultado do teste de visitante anexado à conta no primeiro acesso (`src/lib/pendingTestResult.ts`, só `sessionStorage`, nunca sobrescreve persona existente); login automático após cadastro; âncoras `#id` trocadas por rolagem (quebravam com HashRouter); ações sem funcionalidade marcadas "Em breve" (`ComingSoonButton`); páginas abrem no topo; faixa da demo não cobre mais o Sair; tela de bloqueio de menor com menu e volta; 404 em português. Pendente: validar o percurso com usuários reais.
 
+- **Coerência da área pública** — implementado em 2026-12-21, a partir da simulação de 3 perfis. Entrada por momento na home (`Audiences`); textos alinhados ao teste real (Eneagrama, 21 perguntas, sem cadastro, sem promessa de IA/RIASEC/precisão/pagamento), com `claims.spec.ts` impedindo regressão; `/proposito` passou a descrever o próprio teste, porque a jornada de propósito logada ainda é mock com resultado fixo; prévia do simulador só com simulações reais e levando ao cadastro.
+
 ## Backlog priorizado
 
 Criticidade: **P0** bloqueia lançamento com usuário real (risco legal/segurança) · **P1** próximo corte, core da proposta de valor · **P2** importante, não urgente · **P3** depois.

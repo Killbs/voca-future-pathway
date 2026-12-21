@@ -4,19 +4,19 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 const faqItems = [
   {
     question: "Posso cancelar meu plano Premium a qualquer momento?",
-    answer: "Sim, você pode cancelar sua assinatura a qualquer momento através do seu painel de controle. Seu acesso Premium continuará ativo até o final do período de faturamento atual."
+    answer: "Sim. Ainda não abrimos assinaturas; quando abrirmos, você poderá cancelar quando quiser e manter o acesso até o fim do período pago."
   },
   {
     question: "Qual é a política de reembolso?",
-    answer: "Oferecemos uma garantia de satisfação de 7 dias. Se você não estiver satisfeito com o plano Premium nos primeiros 7 dias, entre em contato com nosso suporte para solicitar um reembolso total."
+    answer: "Ainda não há cobrança na plataforma. As condições de reembolso serão publicadas aqui antes da abertura das assinaturas."
   },
   {
     question: "Como funcionam as sessões de mentoria?",
-    answer: "As sessões de mentoria são agendadas online com um de nossos especialistas em carreira. Você poderá escolher o profissional que melhor se adequa às suas necessidades e agendar um horário conveniente."
+    answer: "As mentorias chegam em breve. A ideia é que você escolha um profissional e agende uma conversa on-line."
   },
   {
-    question: "O plano para Empresas & Escolas é personalizável?",
-    answer: "Totalmente. Entendemos que cada organização tem necessidades únicas. Entre em contato conosco para discutirmos uma solução personalizada que atenda aos seus objetivos e orçamento."
+    question: "Como funciona o plano para Empresas & Escolas?",
+    answer: "O valor de referência é por aluno, por mês. A contratação ainda não está aberta."
   }
 ]
 

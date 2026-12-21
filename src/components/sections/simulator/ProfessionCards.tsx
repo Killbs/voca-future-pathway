@@ -207,10 +207,20 @@ interface ProfessionCardsProps {
   title?: string;
   description?: React.ReactNode;
   id?: string;
+  /** Na prévia, quem já está logado vai direto à simulação. */
+  isAuthenticated?: boolean;
 }
 
-const ProfessionCards = ({ id, isPreview = false, professions: professionsProp, title, description }: ProfessionCardsProps) => {
-  const professions = professionsProp ?? (isPreview ? professionsData.slice(0, 3) : professionsData);
+const availableCount = professionsData.filter((p) => p.simulationRoute).length;
+
+/** Prévia pública: só simulações que funcionam, de áreas diferentes. */
+const PREVIEW_ROUTES = ["dev_software", "ux_ui_designer", "hr_manager"].map((key) => `/dashboard/simulador/${key}`);
+export const previewProfessions = professionsData.filter(
+  (p) => p.simulationRoute && PREVIEW_ROUTES.includes(p.simulationRoute),
+);
+
+const ProfessionCards = ({ id, isPreview = false, isAuthenticated = false, professions: professionsProp, title, description }: ProfessionCardsProps) => {
+  const professions = professionsProp ?? (isPreview ? previewProfessions : professionsData);
   // Disponíveis primeiro (sort é estável: mantém a ordem dentro de cada grupo).
   const professionsToRender = [...professions].sort(
     (a, b) => Number(!!b.simulationRoute) - Number(!!a.simulationRoute),
@@ -218,14 +228,14 @@ const ProfessionCards = ({ id, isPreview = false, professions: professionsProp, 
 
   const defaultTitle = "Escolha sua primeira simulação";
   const defaultDescription = isPreview
-    ? "Experimente uma prévia de algumas carreiras. Faça login para desbloquear todas e começar sua jornada!"
+    ? `Já são ${availableCount} simulações disponíveis, e outras estão em preparação. Crie sua conta grátis para começar. Menores de 18 anos precisam da autorização do responsável.`
     : "Cada simulação é uma porta de entrada para uma nova realidade profissional. Qual você vai abrir primeiro?";
 
   const ActionButton = ({ profession }: { profession: Profession }) => {
-    if (isPreview) {
+    if (isPreview && !isAuthenticated) {
       return (
         <Button variant="outline" className="h-auto min-h-10 w-full mt-4 group whitespace-normal" asChild>
-          <Link to="/login">
+          <Link to="/cadastro">
             <Lock className="mr-2 h-4 w-4" />
             {profession.actionText}
           </Link>

@@ -3,12 +3,12 @@ import { Rocket, BrainCircuit, Target, Briefcase, Users, Sparkles } from "lucide
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 
 const benefits = [
-  { icon: Rocket, title: "Teste Vocacional Avançado", description: "Descubra sua paixão com nosso teste baseado em IA que entende você de verdade." },
+  { icon: Rocket, title: "Teste Vocacional", description: "Entenda o que te motiva e que áreas combinam com você, com um teste baseado no Eneagrama." },
   { icon: BrainCircuit, title: "Persona Profissional", description: "Crie um perfil dinâmico que destaca seu potencial único para o mercado de trabalho." },
-  { icon: Target, title: "Trilhas Personalizadas", description: "Receba um roteiro de estudos e projetos práticos focado na carreira dos seus sonhos." },
-  { icon: Briefcase, title: "Vagas que dão match", description: "Conectamos você a vagas de estágio e emprego que combinam com seu perfil." },
-  { icon: Users, title: "Comunidades", description: "Faça networking com gente da sua área e construa uma rede de contatos valiosa." },
-  { icon: Sparkles, title: "Mentorias Exclusivas", description: "Acelere seu desenvolvimento com a ajuda de mentores experientes do mercado." },
+  { icon: Target, title: "Caminhos de Formação", description: "Veja carreiras ligadas ao seu perfil e sugestões de formação para elas." },
+  { icon: Briefcase, title: "Vagas que dão match", description: "Em breve: vagas de estágio e emprego que combinam com seu perfil." },
+  { icon: Users, title: "Comunidades", description: "Em breve: um espaço para trocar experiências com pessoas da sua área." },
+  { icon: Sparkles, title: "Mentorias", description: "Em breve: conversas com quem já vive a profissão." },
 ];
 
 const Benefits = () => {

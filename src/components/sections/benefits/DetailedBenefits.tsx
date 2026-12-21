@@ -5,8 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 const detailedBenefits = [
   { 
     icon: Rocket, 
-    title: "Teste Vocacional Avançado",
-    description: "Nosso teste utiliza algoritmos de IA para analisar suas paixões, habilidades e personalidade, fornecendo um relatório completo com as carreiras mais compatíveis." 
+    title: "Teste Vocacional",
+    description: "São 21 perguntas baseadas no Eneagrama sobre suas motivações e seu jeito de trabalhar. O resultado mostra sua persona e áreas de afinidade." 
   },
   { 
     icon: BrainCircuit, 
@@ -15,23 +15,23 @@ const detailedBenefits = [
   },
   { 
     icon: Target, 
-    title: "Trilhas de Aprendizagem Personalizadas",
-    description: "Com base no seu perfil, criamos um roteiro de estudos com cursos, livros e projetos práticos para você desenvolver as habilidades necessárias para a carreira dos seus sonhos."
+    title: "Caminhos de Formação",
+    description: "Veja carreiras ligadas ao seu perfil e sugestões de formação para cada uma. Roteiros de estudo completos chegam em breve."
   },
   { 
     icon: Briefcase, 
     title: "Vagas e Oportunidades Alinhadas",
-    description: "Conectamos você a vagas de estágio, trainee e emprego que combinam perfeitamente com sua persona profissional e seus objetivos de carreira."
+    description: "Em breve: vagas de estágio, trainee e emprego alinhadas à sua persona e aos seus objetivos."
   },
   { 
     icon: Users, 
     title: "Networking com Comunidades Profissionais",
-    description: "Participe de comunidades exclusivas da sua área de interesse, troque experiências, tire dúvidas e construa uma rede de contatos valiosa desde o início."
+    description: "Em breve: comunidades por área de interesse para trocar experiências e tirar dúvidas."
   },
   { 
     icon: Sparkles, 
     title: "Sessões de Mentoria e Coaching",
-    description: "Tenha acesso a mentores experientes e sessões de coaching para acelerar seu desenvolvimento, refinar suas metas e superar desafios na sua jornada."
+    description: "Em breve: conversas com profissionais experientes para refinar suas metas."
   },
   { 
     icon: BarChart, 
