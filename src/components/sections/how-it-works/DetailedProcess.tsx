@@ -1,5 +1,6 @@
 
 import { PencilRuler, Bot, Handshake, Gamepad2 } from "lucide-react";
+import { SimulatorVideo } from "@/components/sections/simulator/SimulatorVideo";
 import { coverage } from "@/data/coverage";
 
 const steps = [
@@ -45,6 +46,11 @@ const DetailedProcess = () => {
                   </div>
                 </div>
             ))}
+        </div>
+        <div className="mx-auto mt-16 max-w-3xl">
+          <h3 className="mb-2 text-center text-2xl font-bold">Veja o passo 3 na prática</h3>
+          <p className="mb-6 text-center text-muted-foreground">Como funciona o simulador, com o exemplo de um dia em RH.</p>
+          <SimulatorVideo />
         </div>
       </div>
     </section>

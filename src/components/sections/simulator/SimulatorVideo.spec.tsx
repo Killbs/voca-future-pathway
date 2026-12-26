@@ -10,6 +10,13 @@ const setup = (mobile: boolean) => {
 };
 
 describe('vídeo do simulador', () => {
+  it('aparece em Como Funciona e no Simulador', async () => {
+    const { readFileSync } = await import('node:fs');
+    for (const f of ['how-it-works/DetailedProcess', 'simulator/SimulatorHero']) {
+      expect(readFileSync(`src/components/sections/${f}.tsx`, 'utf8')).toContain('<SimulatorVideo />');
+    }
+  });
+
   afterEach(() => vi.restoreAllMocks());
 
   it.each([[false, 'simulador-rh'], [true, 'simulador-rh-celular']])('celular=%s usa %s e o arquivo existe', (mobile, name) => {
