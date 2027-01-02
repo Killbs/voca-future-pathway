@@ -31,7 +31,7 @@ describe('navegação', () => {
   });
 
   it.each([
-    ['estudante', {}, ['Painel', 'Minha Persona', 'Carreiras', 'Simulador', 'Meu relatório', 'Configurações']],
+    ['estudante', {}, ['Painel', 'Minha Persona', 'Carreiras', 'Simulador', 'Meu relatório', 'VagasEm breve', 'MentoriasEm breve', 'Configurações']],
     ['escola', { accountType: 'escola' }, ['Minha escola', 'Carreiras', 'Simulador', 'Configurações']],
   ])('menu de %s, com o item aceso também nas páginas de dentro', async (_name, user, labels) => {
     auth.user = user;

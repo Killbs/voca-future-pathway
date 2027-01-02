@@ -21,6 +21,7 @@ import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
 import TermsPlaceholderPage from "./pages/TermsPlaceholderPage";
 import DashboardPage from "./pages/dashboard/DashboardPage";
+import PlannedPage from "./pages/dashboard/PlannedPage";
 import CareersPage from "./pages/dashboard/CareersPage";
 import ValuesPage from "./pages/dashboard/ValuesPage";
 import MomentPage from "./pages/dashboard/MomentPage";
@@ -91,9 +92,11 @@ const App = () => (
               <Route path="/dashboard/valores" element={<ProtectedRoute><ValuesPage /></ProtectedRoute>} />
               <Route path="/dashboard/momento" element={<ProtectedRoute><MomentPage /></ProtectedRoute>} />
               <Route path="/dashboard/escola" element={<ProtectedRoute><SchoolPage /></ProtectedRoute>} />
-              {/* Endereços antigos: o conteúdo mudou de lugar ou ainda não existe. */}
+              <Route path="/dashboard/vagas" element={<ProtectedRoute><PlannedPage area="vagas" /></ProtectedRoute>} />
+              <Route path="/dashboard/mentorias" element={<ProtectedRoute><PlannedPage area="mentorias" /></ProtectedRoute>} />
+              {/* Endereços antigos: o conteúdo mudou de lugar. */}
               <Route path="/dashboard/futuro" element={<OldFuturePage />} />
-              {[["proposito", "valores"], ["proposito/jornada", "valores"], ["trilhas", "carreiras"], ["vagas", "carreiras"], ["mentorias", "carreiras"]].map(([from, to]) => (
+              {[["proposito", "valores"], ["proposito/jornada", "valores"], ["trilhas", "carreiras"]].map(([from, to]) => (
                 <Route key={from} path={`/dashboard/${from}`} element={<Navigate to={`/dashboard/${to}`} replace />} />
               ))}
               <Route path="/dashboard/carreiras/:key" element={<ProtectedRoute><CareerPage /></ProtectedRoute>} />

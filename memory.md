@@ -4,7 +4,7 @@ O que mudou na plataforma nesta sessão, por quê e o que ficou em aberto. Leia 
 
 ## Estado atual
 - O site publicado é a **vitrine em modo demonstração**: qualquer e-mail e senha entram, e os dados ficam só no navegador. O backend não está publicado.
-- Testes do front: 497 passando no PR da área logada. Para saber em que commit a `main` está, use `git log`.
+- Testes do front: 499 passando. Para saber em que commit a `main` está, use `git log`.
 
 ## O que foi publicado
 
@@ -57,11 +57,11 @@ Nasceu da segunda análise da Forage, com a simulação percorrida com envios: o
 - Visual de cartões coloridos, uma cena por tela; tocar avança, e dá para voltar. Ícone e cor são da cena, nunca da opção, para não induzir a resposta.
 - **Quem está logado não sai do painel:** o teste roda em `/dashboard/teste`, `/teste` redireciona quem tem sessão, e o logo do menu leva ao painel. `testVersions.spec.ts` impede links da área logada para páginas públicas.
 
-### Área logada coerente (jan/2027, PR aberto, ainda não publicado)
+### Área logada coerente (jan/2027, PR 20)
 - Motivo: avaliação com quatro perfis (17, 19 e 35 anos, e coordenadora) mostrou telas que enganavam, recomendações diferentes em cada aba e nada para escolas.
-- **Menu:** Painel, Minha Persona, Carreiras, Simulador, Meu relatório e Configurações. Endereços antigos redirecionam.
+- **Menu:** Painel, Minha Persona, Carreiras, Simulador, Meu relatório, Vagas e Mentorias (as duas com selo "Em breve") e Configurações. Endereços antigos redirecionam.
 - **Onde fica cada coisa:** plano em `src/features/plan`, momento de vida em `src/features/moment`, escola em `src/features/school`, dados das carreiras em `src/data/careerDetails.ts`.
-- **Decisões tomadas sem o Kayubi, para ele confirmar:** vagas e mentorias saíram do menu em vez de ficarem como "em breve"; a leitura em voz saiu de Acessibilidade porque não existia; quem já trabalha usa as ferramentas de transição; a escola vê andamento por nome, nunca persona; empate nas sugestões segue a ordem do interesse.
+- **Validado pelo Kayubi em 02/01/2027.** Ele pediu para manter Vagas e Mentorias no menu, porque serão desenvolvidas (`PlannedPage.tsx`, sem vaga nem mentor de exemplo). Outras decisões: a leitura em voz saiu de Acessibilidade porque não existia; quem já trabalha usa as ferramentas de transição; a escola vê andamento por nome, nunca persona; empate nas sugestões segue a ordem do interesse.
 - Salário é o de contratação em todos os níveis de experiência. Não chamar de "salário de entrada".
 
 ### Minha Persona e Dashboard (jan/2027)

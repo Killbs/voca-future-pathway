@@ -10,6 +10,8 @@ import {
   Settings,
   Gamepad2,
   Compass,
+  Briefcase,
+  Users,
   type LucideIcon,
 } from "lucide-react"
 import {
@@ -24,6 +26,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { useAuth } from "@/hooks/useAuth"
+import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { isDemoMode } from "@/demo/demoMode"
 
@@ -86,6 +89,8 @@ interface MenuItem {
   label: string
   icon: LucideIcon
   color: MenuColor
+  /** Área planejada: abre uma página que explica o que vem. */
+  soon?: boolean
 }
 
 /**
@@ -102,6 +107,12 @@ const studentMenu: { items: MenuItem[] }[] = [
       { href: "/dashboard/carreiras", label: "Carreiras", icon: Compass, color: "green" },
       { href: "/dashboard/simulador", label: "Simulador", icon: Gamepad2, color: "orange" },
       { href: "/dashboard/relatorios", label: "Meu relatório", icon: FileText, color: "amber" },
+    ],
+  },
+  {
+    items: [
+      { href: "/dashboard/vagas", label: "Vagas", icon: Briefcase, color: "sky", soon: true },
+      { href: "/dashboard/mentorias", label: "Mentorias", icon: Users, color: "teal", soon: true },
     ],
   },
   { items: [{ href: "/dashboard/configuracoes", label: "Configurações", icon: Settings, color: "gray" }] },
@@ -159,6 +170,7 @@ const DashboardSidebar = () => {
                       <Link to={item.href} onClick={closeMobileMenu}>
                         <item.icon className={cn(!isActive && iconRestClasses[item.color])} />
                         <span>{item.label}</span>
+                        {item.soon && <Badge variant="secondary" className="ml-auto px-2 font-normal">Em breve</Badge>}
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>

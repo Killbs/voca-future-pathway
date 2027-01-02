@@ -193,7 +193,7 @@ Substitui a Visão de Futuro, as Trilhas e as abas de Relatórios descritas na s
 - **`src/data/careerDetails.ts`** tem salário, formação e leitura de mercado das 24 carreiras. Salário: Novo Caged, out/2025 a set/2026, na tabulação do ViniEnsina; soma todos os níveis de experiência e só carteira assinada. Atualização manual.
 - **Sem migration:** momento de vida usa `profiles.status`; valores, planos, curso atual, dúvidas, habilidades e tipo de conta ficam em `profiles.preferences`.
 - **LGPD:** `GET /me/export` e `DELETE /me/journey`, com equivalentes na demonstração. O export não inclui o CPF, só informa se existe.
-- **Endereços antigos** (`/futuro`, `/trilhas`, `/proposito`, `/vagas`, `/mentorias`) redirecionam em `App.tsx`.
+- **Endereços antigos** (`/futuro`, `/trilhas`, `/proposito`) redirecionam em `App.tsx`.
 
 ## Visão de Futuro da Profissão — Fase 1 implementada em 2026-08-19
 

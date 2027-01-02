@@ -5,6 +5,7 @@ import { coverage } from '@/data/coverage';
 import { TEXT_ONLY, TEXT_SIMULATIONS, textRoute } from '@/data/textSimulations';
 import { WORKDAYS } from '@/features/workdays';
 import { DEMO_STORIES } from '@/demo/demoScenes';
+import PlannedPage from '@/pages/dashboard/PlannedPage';
 import SimulatorPage from '@/pages/dashboard/SimulatorPage';
 import DetailedBenefits from './benefits/DetailedBenefits';
 
@@ -30,6 +31,13 @@ describe('promessas x plataforma', () => {
     expect(screen.getByRole('heading', { name: 'Planejado' })).toBeInTheDocument();
     expect(screen.getByText(new RegExp(`entre ${coverage.simulations} simulações`))).toBeInTheDocument();
     expect(screen.getByText(new RegExp(`para ${coverage.education} carreiras, e salário de contratação, com fonte, para ${coverage.market}`))).toBeInTheDocument();
+  });
+
+  it.each(['vagas', 'mentorias'] as const)('%s aparece como "Em breve", sem exemplo inventado e com um caminho que funciona', (area) => {
+    const { container } = render(<PlannedPage area={area} />, { wrapper: MemoryRouter });
+    expect(screen.getByText('Em breve')).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/R\$|exemplo|candidatar|agendar/i);
+    expect(screen.getAllByRole('link')).toHaveLength(1);
   });
 
   it('a área logada não oferece o que não existe nem mostra nota de desenvolvimento', () => {
