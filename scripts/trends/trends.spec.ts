@@ -21,7 +21,7 @@ describe('coleta', () => {
   });
   it('deixa de fora concurso, benefício e citação solta a trabalho', () => {
     const raw = (title: string, summary = '') => ({ title, summary, outlet: 'a', url: `https://a/${title.length}`, date: '2027-01-02' });
-    expect(prepare([raw('Concurso tem 300 vagas'), raw('Salário mínimo passa a valer'), raw('10 séries do ano', 'Um profissional em apuros')], now)).toEqual([]);
+    expect(prepare([raw('Profissionais largam emprego por conteúdo erótico'), raw('Concurso tem 300 vagas'), raw('Salário mínimo passa a valer'), raw('10 séries do ano', 'Um profissional em apuros')], now)).toEqual([]);
     expect(prepare([raw('O que muda em 2027', 'Novas habilidades e profissões ganham espaço')], now)).toHaveLength(1);
   });
   it('não quebra com código de caractere inválido', () => expect(clean('a &#x110000; b', 20)).toBe('a b'));

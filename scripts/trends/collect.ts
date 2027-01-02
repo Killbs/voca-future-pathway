@@ -83,7 +83,7 @@ export function parseFeed(xml: string, outlet: string): Raw[] {
 
 const WORK = /\b(profiss\w+|emprego\w*|vagas?|mercado de trabalho|carreiras?|contrata\w+|mao de obra|qualifica\w+|habilidades?|competencias?|estagi\w+|salari\w+|trabalhador\w*|futuro do trabalho)\b/g;
 /** Notícia de trabalho que não diz nada sobre para onde o mercado vai, ou que não cabe a menores. */
-const NOISE = /\b(morr\w+|mort[eo]s?|acidente\w*|pres[oa]s?|policia\w*|crime\w*|assassin\w*|estupr\w*|assedi\w*|suicid\w*|apostas?|bets?|loteria|eleic\w+|candidat[oa] a (prefeit\w+|governador\w*|president\w+)|futebol|gabarito|concursos?|seletivos?|processo seletivo|edital|editais|sisu|encceja|enem|vestibular\w*|abono|pis|fgts|inss|bolsa familia|salario[ -](minimo|maternidade|paternidade)|licenca[ -](maternidade|paternidade)|decimo terceiro|mei|horoscopo)\b/;
+const NOISE = /\b(morr\w+|mort[eo]s?|acidente\w*|pres[oa]s?|policia\w*|crime\w*|assassin\w*|estupr\w*|assedi\w*|suicid\w*|erotic\w*|porno\w*|onlyfans|prostitu\w*|sexual\w*|drogas?|apostas?|bets?|loteria|eleic\w+|candidat[oa] a (prefeit\w+|governador\w*|president\w+)|futebol|gabarito|concursos?|seletivos?|processo seletivo|edital|editais|sisu|encceja|enem|vestibular\w*|abono|pis|fgts|inss|bolsa familia|salario[ -](minimo|maternidade|paternidade)|licenca[ -](maternidade|paternidade)|decimo terceiro|mei|horoscopo)\b/;
 
 const hits = (text: string) => new Set(plain(text).match(WORK) ?? []);
 /** Palavra de trabalho no título, ou duas diferentes no conjunto: uma só no resumo costuma ser acaso. */
