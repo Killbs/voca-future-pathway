@@ -16,7 +16,8 @@ const TASKS = [
   'Entender o pedido da sua gestora',
   'Comparar quatro currículos com o que a vaga exige',
   'Conversar com colegas e candidatos, escrevendo com as suas palavras',
-  'Escrever sua indicação e defender a escolha',
+  'Escrever sua indicação e melhorar o texto com a devolutiva',
+  'Conferir um anúncio feito por IA antes de ele ser publicado',
   'Comparar sua decisão com a de uma profissional',
 ];
 
@@ -68,7 +69,7 @@ const Workday = ({ userId }: { userId: string }) => {
           <h1 className="text-3xl font-bold">Trabalhe um dia em RH</h1>
           <p className="mt-3 text-lg text-muted-foreground">Você é analista júnior na {COMPANY} e precisa indicar alguém para uma vaga de estágio até o meio-dia.</p>
           <div className="mt-4 flex flex-wrap gap-4 text-sm">
-            <span className="flex items-center gap-2"><Clock className="h-4 w-4" aria-hidden="true" /> Cerca de 15 minutos</span>
+            <span className="flex items-center gap-2"><Clock className="h-4 w-4" aria-hidden="true" /> Cerca de 20 minutos</span>
             <span className="flex items-center gap-2"><Gauge className="h-4 w-4" aria-hidden="true" /> Não precisa de experiência</span>
           </div>
         </div>

@@ -1,19 +1,27 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Check, Circle, ClipboardCheck, FolderOpen, ListChecks, LogOut, LucideIcon, Mail, MessagesSquare, NotebookPen, X } from 'lucide-react';
+import { BookOpen, Check, Circle, ClipboardCheck, FolderOpen, ListChecks, LogOut, LucideIcon, Mail, MessagesSquare, NotebookPen, SpellCheck, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { isDemoMode } from '@/demo/demoMode';
-import { addEvent, derive, isGroupDone, stepGroups, WorkdayEvent, WorkdayState } from '@/features/workday/engine';
+import { addEvent, derive, isGroupDone, nextPulse, Pulse, stepGroups, WorkdayEvent, WorkdayState } from '@/features/workday/engine';
 import { COMPANY, CONTACTS } from '@/features/workday/hrStory';
 import { AppId, AppProps, ChatApp, DocsApp, GlossaryApp, MailApp, NotesApp, ReportApp, Selection } from './apps';
+import ReviewApp from './ReviewApp';
 
 const APPS: { id: AppId; label: string; icon: LucideIcon; Component: (props: AppProps) => React.ReactNode }[] = [
   { id: 'chat', label: 'Mensagens', icon: MessagesSquare, Component: ChatApp },
   { id: 'mail', label: 'E-mail', icon: Mail, Component: MailApp },
   { id: 'docs', label: 'Arquivos', icon: FolderOpen, Component: DocsApp },
   { id: 'report', label: 'Indicação', icon: ClipboardCheck, Component: ReportApp },
+  { id: 'review', label: 'Revisão', icon: SpellCheck, Component: ReviewApp },
   { id: 'glossary', label: 'Glossário', icon: BookOpen, Component: GlossaryApp },
   { id: 'notes', label: 'Notas', icon: NotebookPen, Component: NotesApp },
+];
+
+const PULSE_OPTIONS: { value: Pulse; label: string }[] = [
+  { value: 'gostei', label: 'Gostei' },
+  { value: 'neutro', label: 'Tanto faz' },
+  { value: 'nao-gostei', label: 'Não gostei' },
 ];
 
 /** Duas janelas lado a lado só quando cabem. */
@@ -91,6 +99,11 @@ const WorkdayDesk = ({ state, setState, onExit, onFinish }: WorkdayDeskProps) =>
   }, [desk.messages, desk.emails, open]);
   const activeNotice = notices.find((n) => !state.seen.includes(n.id));
 
+  // A pergunta só aparece quando não há aviso esperando: o trabalho vem antes.
+  const pulse = activeNotice && !desk.finished ? null : nextPulse(state, desk);
+  // O aplicativo só existe quando há algo para revisar.
+  const apps = APPS.filter((a) => a.id !== 'review' || desk.ad.available);
+
   const unread: Partial<Record<AppId, number>> = {
     chat: desk.messages.filter((m) => !m.mine && !state.seen.includes(m.id)).length,
     mail: desk.emails.filter((e) => !e.sent && !state.seen.includes(e.id)).length,
@@ -128,10 +141,20 @@ const WorkdayDesk = ({ state, setState, onExit, onFinish }: WorkdayDeskProps) =>
           </div>
         )}
       </div>
+      {pulse && (
+        <div role="group" aria-label={pulse.question} className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-violet-100 px-4 py-2 text-sm text-violet-950">
+          <p>{pulse.question}</p>
+          <div className="flex gap-2">
+            {PULSE_OPTIONS.map(({ value, label }) => (
+              <button key={value} type="button" className="min-h-10 rounded-md border border-violet-900 bg-white px-3 font-medium hover:bg-violet-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-900" onClick={() => update({ pulses: { ...state.pulses, [pulse.id]: value } })}>{label}</button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="relative flex min-h-0 flex-1 flex-col-reverse md:flex-row">
         <nav aria-label="Aplicativos" className="flex shrink-0 justify-around bg-black/40 p-1 md:w-24 md:flex-col md:justify-start md:gap-1 md:p-2">
-          {APPS.map(({ id, label, icon: Icon }) => (
+          {apps.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               type="button"

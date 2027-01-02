@@ -33,8 +33,11 @@ function write(key: string, value: unknown) {
 }
 
 export function loadWorkday(userId: string): WorkdayState | null {
-  const saved = read<WorkdayState>(sessionKey(userId));
-  return saved?.version === 2 && Array.isArray(saved.log) ? { ...initialState(), ...saved } : null;
+  const saved = read<Omit<WorkdayState, 'version'> & { version: number }>(sessionKey(userId));
+  if (!saved || !Array.isArray(saved.log)) return null;
+  if (saved.version === 3) return { ...initialState(), ...saved, version: 3 };
+  // Formato anterior: o dia em andamento recomeça, mas quem já concluiu continua vendo o resumo.
+  return saved.phase === 'done' ? { ...initialState(), phase: 'done' } : null;
 }
 export const saveWorkday = (userId: string, state: WorkdayState) => write(sessionKey(userId), state);
 export const loadExperience = (userId: string) => read<Experience>(experienceKey(userId));

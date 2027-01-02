@@ -1,4 +1,4 @@
-import type { BiasId, CandidateId, ClosingId } from './hrStory';
+import type { BiasId, CandidateId, ClosingId, CriterionId } from './hrStory';
 
 /**
  * Interpretação por regras do que a pessoa escreve — sem IA e sem enviar
@@ -43,9 +43,10 @@ export function readBiasReply(text: string): DaviIntent {
   return null;
 }
 
-export type HelenaTopic = 'crianca' | 'matricula' | 'horario' | 'decisao' | 'texto' | 'desempate' | 'prazo' | 'comecar' | 'retorno' | 'oi' | 'obrigado' | null;
+export type HelenaTopic = 'anuncio' | 'crianca' | 'matricula' | 'horario' | 'decisao' | 'texto' | 'desempate' | 'prazo' | 'comecar' | 'retorno' | 'oi' | 'obrigado' | null;
 export function readHelenaQuestion(text: string): HelenaTopic {
   const t = normalize(text);
+  if (/\b(anuncio|ficha|beneficio\w*|plano de saude|publicar|(a|uma|pela|da) ia)\b/.test(t)) return 'anuncio';
   if (/\b(filh\w+|crianca|davi|discrimin\w*|situacao familiar|mora longe)\b/.test(t)) return 'crianca';
   if (/\b(formad\w*|formou|matricul\w*|terminou o curso|ja concluiu)\b/.test(t)) return 'matricula';
   if (/\b(prazo|que horas|ate quando|quanto tempo|meio.dia|atras\w*)\b/.test(t)) return 'prazo';
@@ -112,4 +113,17 @@ export function argumentsIn(text: string): string[] {
     /\b(escrev\w*|escrit\w*|redac\w*|texto\w*|comunica\w*|whatsapp|chat|mensage\w*)\b/.test(t) && 'a escrita',
     /\b(experiencia|atend\w*|padaria|public\w*|client\w*|cursinho|voluntari\w*)\b/.test(t) && 'a experiência',
   ].filter((x): x is string => !!x);
+}
+
+/** O Caio já perguntou o motivo: aqui basta a resposta falar dele. */
+export const givesReason = (text: string) => has(text, /\b(horario|turno|tarde|aula\w*|13h?|19h?)\b/);
+
+/** Critérios da indicação que o texto ainda não cumpre. */
+export function reportGaps(text: string, first: CandidateId): CriterionId[] {
+  const reasons = argumentsIn(text);
+  return [
+    !mentioned(text).includes(first) && 'quem',
+    reasons.length < 2 && 'motivos',
+    !reasons.includes('o horário') && 'horario',
+  ].filter((x): x is CriterionId => !!x);
 }

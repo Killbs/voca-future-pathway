@@ -3,7 +3,7 @@ import { ArrowRight, BriefcaseBusiness } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ACTIVITIES } from '@/features/workday/hrStory';
-import { loadExperience, loadWorkday } from '@/features/workday/storage';
+import { Feeling, loadExperience, loadWorkday } from '@/features/workday/storage';
 
 export const WORKDAY_ROUTE = '/dashboard/simulador/hr_manager/mesa';
 
@@ -16,10 +16,12 @@ const WorkdayCard = ({ userId, onlyIfDone = false }: { userId: string; onlyIfDon
   const inProgress = !experience && !!loadWorkday(userId);
   if (onlyIfDone && !experience) return null;
 
-  const liked = experience ? ACTIVITIES.filter((a) => experience.feelings[a.id] === 'gostei').map((a) => a.label.toLowerCase()) : [];
+  const felt = (feeling: Feeling) => ACTIVITIES.filter((a) => experience?.feelings[a.id] === feeling).map((a) => a.label.toLowerCase()).join(', ');
+  const liked = felt('gostei');
+  const disliked = felt('nao-gostei');
   const text = experience
-    ? liked.length ? `Você gostou de ${liked.join(', ')}.` : 'Você concluiu o dia e registrou o que achou.'
-    : 'Receba mensagens, analise quatro currículos, lide com um imprevisto e defenda sua escolha. Cerca de 15 minutos.';
+    ? [liked && `Você gostou de: ${liked}.`, disliked && `Não gostou de: ${disliked}.`].filter(Boolean).join(' ') || 'Você concluiu o dia e registrou o que achou.'
+    : 'Receba mensagens, analise quatro currículos, lide com um imprevisto, defenda sua escolha e corrija um texto feito por IA. Cerca de 20 minutos.';
 
   return (
     <Card className="border-primary/30 bg-primary/5">

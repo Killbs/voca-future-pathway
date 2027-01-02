@@ -6,13 +6,14 @@
  * (veda discriminação por situação familiar no acesso ao trabalho).
  */
 export type CandidateId = 'bianca' | 'caio' | 'leticia' | 'joao';
-export type DocId = 'vaga' | CandidateId;
+export type DocId = 'vaga' | 'ficha' | CandidateId;
 export type ContactId = 'helena' | 'marina' | 'davi';
 export type BiasId = 'criterio' | 'helena' | 'aceitar';
 export type ClosingId = 'especifica' | 'generica' | 'nada';
 
 export const COMPANY = 'Vereda Móveis';
 export const CANDIDATE_IDS: CandidateId[] = ['bianca', 'caio', 'joao', 'leticia'];
+/** Documentos do pedido da Helena; a `ficha` chega depois, com o anúncio. */
 export const DOC_IDS: DocId[] = ['vaga', ...CANDIDATE_IDS];
 
 export const CONTACTS: Record<ContactId, { name: string; role: string; initials: string; color: string }> = {
@@ -86,6 +87,7 @@ export const GLOSSARY: { term: string; meaning: string }[] = [
   { term: 'Requisito desejável', meaning: 'Ajuda a desempatar, mas não elimina ninguém.' },
   { term: 'Viés', meaning: 'Julgar alguém por algo que não tem relação com o trabalho, muitas vezes sem perceber.' },
   { term: 'Banco de talentos', meaning: 'Lista de pessoas que não entraram agora, mas podem ser chamadas em outra vaga.' },
+  { term: 'Ficha da vaga', meaning: 'Documento interno com o que foi aprovado para a vaga. É a fonte oficial: o anúncio só pode dizer o que está nela.' },
   { term: 'Devolutiva', meaning: 'Resposta dada ao candidato sobre o resultado do processo.' },
   { term: 'Termo de compromisso', meaning: 'Documento do estágio, assinado pelo estudante, pela empresa e pela instituição de ensino.' },
 ];
@@ -107,8 +109,9 @@ export const BIAS_REPLIES: Record<BiasId, { davi: string; helena?: string }> = {
   },
 };
 
-type HelenaKey = 'oi' | 'obrigado' | 'comecar' | 'matricula' | 'decisao' | 'desempate' | 'horario' | 'texto' | 'prazo' | 'crianca' | 'retorno' | 'nao-entendi' | 'respeito';
+type HelenaKey = 'anuncio' | 'oi' | 'obrigado' | 'comecar' | 'matricula' | 'decisao' | 'desempate' | 'horario' | 'texto' | 'prazo' | 'crianca' | 'retorno' | 'nao-entendi' | 'respeito';
 export const HELENA_SAYS: Record<HelenaKey, string> = {
+  anuncio: 'Leia uma frase por vez e procure a mesma informação na ficha. O que não está na ficha não entra, e toda exigência precisa ter relação com o trabalho.',
   oi: 'Oi! Pode falar. Está tudo no e-mail que mandei; se tiver dúvida sobre a vaga ou sobre algum currículo, me escreve.',
   obrigado: 'Imagina! Estou por aqui.',
   comecar: 'Comece pela descrição da vaga. Separe o que é obrigatório do que é desejável e só depois abra os currículos. Assim você compara todo mundo pela mesma régua.',
@@ -193,6 +196,10 @@ export const SECOND_OPTION = {
   unknown: 'Não peguei o nome. Quem seria?',
 };
 
+/** Primeira resposta vaga: o Caio pergunta e a pessoa pode tentar de novo. */
+export const CLOSING_ASK_WHY = 'Ok, obrigado pelo retorno. Teria como saber o que faltou no meu perfil?';
+export const CLOSING_CRITERIA = ['Diz com clareza o resultado', 'Explica o motivo real, em uma frase'];
+
 export const CLOSING_CONFUSED = 'Desculpa, não entendi. Ainda estou no processo ou não?';
 export const CLOSING_APPROVED = 'Sério? Que notícia boa! Mas liguei para confirmar e a Marina disse que a vaga já foi preenchida. Qual das duas informações está certa?';
 
@@ -203,7 +210,7 @@ export const CLOSING: Record<ClosingId, { result: string }> = {
     result: 'Poxa, que pena, mas obrigado por explicar! Quase ninguém responde, então isso já ajuda bastante.',
   },
   generica: {
-    result: 'Ok, obrigado pelo retorno. Teria como saber o que faltou no meu perfil?',
+    result: 'Tudo bem. Obrigado pelo retorno, de qualquer forma.',
   },
   nada: {
     result: 'Oi, tudo bem? Só para saber se ainda estou no processo, porque preciso responder a outra empresa hoje.',
@@ -222,13 +229,31 @@ export const REFERENCE: { order: CandidateId[]; why: Record<CandidateId, string>
   text: 'Marina, indico a Bianca. Ela está matriculada, confirmou das 13h às 19h e, na padaria, organizou as respostas do WhatsApp e reduziu reclamações. O João é a segunda opção: escreve muito bem, mas ainda não atendeu público. O Caio tem aula nesse horário, e a Letícia já se formou.',
 };
 
-export const SKILLS = ['Ler currículos com critério', 'Lidar com mudança de prioridade', 'Escrever uma recomendação', 'Decidir com ética', 'Dar uma resposta difícil'];
+export const SKILLS = ['Ler currículos com critério', 'Lidar com mudança de prioridade', 'Escrever uma recomendação', 'Conferir um texto feito por IA', 'Decidir com ética', 'Dar uma resposta difícil'];
 
 export const ACTIVITIES: { id: string; label: string }[] = [
   { id: 'comparar', label: 'Ler e comparar currículos' },
   { id: 'conversar', label: 'Falar com várias pessoas ao mesmo tempo' },
   { id: 'mudanca', label: 'Refazer o plano quando algo muda' },
   { id: 'escrever', label: 'Escrever para convencer alguém' },
+  { id: 'revisar', label: 'Conferir e corrigir um texto' },
   { id: 'regras', label: 'Seguir regras e leis' },
   { id: 'dificil', label: 'Dar uma notícia que a pessoa não queria' },
+];
+
+export type CriterionId = 'quem' | 'motivos' | 'horario';
+/** O que a Marina espera do texto: visível antes do envio e usado na devolutiva. */
+export const REPORT_CRITERIA: { id: CriterionId; label: string; missing: string }[] = [
+  { id: 'quem', label: 'Diz o nome de quem você indica em primeiro lugar', missing: 'Não achei no texto o nome de quem você está indicando.' },
+  { id: 'motivos', label: 'Traz pelo menos dois motivos ligados à vaga', missing: 'Por que essa pessoa? Preciso de pelo menos dois motivos ligados à vaga.' },
+  { id: 'horario', label: 'Mostra que a pessoa pode assumir o horário', missing: 'E o horário novo, a pessoa consegue? O texto não fala disso.' },
+];
+
+/** Pergunta rápida logo depois de cada tipo de tarefa. Os ids são os de ACTIVITIES. */
+export const PULSES: { id: string; question: string }[] = [
+  { id: 'comparar', question: 'Você gostou de ler e comparar os currículos?' },
+  { id: 'mudanca', question: 'E de lidar com a mudança em cima da hora?' },
+  { id: 'escrever', question: 'Você gostou de escrever e defender sua indicação?' },
+  { id: 'revisar', question: 'Você gostou de conferir e corrigir o anúncio?' },
+  { id: 'dificil', question: 'Como foi dar uma notícia difícil? Você gostou dessa parte?' },
 ];
