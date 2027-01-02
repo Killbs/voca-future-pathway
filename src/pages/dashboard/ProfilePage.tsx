@@ -22,7 +22,7 @@ const ProfilePage = () => {
     const navigate = useNavigate();
 
     const handleRetake = () => {
-        navigate('/teste');
+        navigate('/dashboard/teste');
     }
 
     if (!user) {
@@ -42,7 +42,7 @@ const ProfilePage = () => {
                         <CardContent>
                             <p className="mb-4">Faça o teste para descobrir seu perfil e ver recomendações de carreira personalizadas.</p>
                             <Button asChild>
-                                <Link to="/teste">Fazer meu teste gratuito</Link>
+                                <Link to="/dashboard/teste">Fazer meu teste gratuito</Link>
                             </Button>
                         </CardContent>
                     </Card>

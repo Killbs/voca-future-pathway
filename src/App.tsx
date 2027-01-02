@@ -36,6 +36,7 @@ import SimulatorPage from "./pages/dashboard/SimulatorPage";
 import SimulationSessionPage from "./pages/dashboard/SimulationSessionPage";
 import WorkdayPage from "./pages/dashboard/WorkdayPage";
 import CasePage from "./pages/dashboard/CasePage";
+import DashboardTestPage from "./pages/dashboard/DashboardTestPage";
 import PurposePage from "./pages/PurposePage";
 import PurposeDiscoveryPage from "./pages/dashboard/PurposeDiscoveryPage";
 import PurposeJourneyPage from "./pages/dashboard/PurposeJourneyPage";
@@ -103,6 +104,7 @@ const App = () => (
               <Route path="/dashboard/vagas" element={<ProtectedRoute><OpportunitiesPage /></ProtectedRoute>} />
               <Route path="/dashboard/relatorios" element={<ProtectedRoute><ReportsPage /></ProtectedRoute>} />
               <Route path="/dashboard/configuracoes" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
+              <Route path="/dashboard/teste" element={<ProtectedRoute><DashboardTestPage /></ProtectedRoute>} />
               <Route
                 path="/dashboard/simulador"
                 element={

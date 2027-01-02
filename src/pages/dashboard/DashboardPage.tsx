@@ -80,7 +80,7 @@ const DashboardPage = () => {
                                 </div>
                              ) : (
                                 <Button asChild>
-                                    <Link to="/teste">Fazer o teste <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                                    <Link to="/dashboard/teste">Fazer o teste <ArrowRight className="ml-2 h-4 w-4" /></Link>
                                 </Button>
                              )}
                         </CardContent>

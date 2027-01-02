@@ -7,6 +7,7 @@ import type { CreateTestResultPayload, MeResponse } from '@/lib/api';
  * de ser anexado à conta da próxima pessoa. Nada sai do navegador até o login.
  */
 const KEY = 'seufuturo:pending-test-result';
+const NAME_KEY = 'seufuturo:pending-test-name';
 
 function logWarn(message: string, error: unknown) {
   console.warn(JSON.stringify({ level: 'warn', scope: 'pending-test-result', message, error: String(error) }));
@@ -34,9 +35,28 @@ export function readPendingTestResult(): CreateTestResultPayload | null {
 
 export function clearPendingTestResult(): void {
   try {
+    window.sessionStorage.removeItem(NAME_KEY);
     window.sessionStorage.removeItem(KEY);
   } catch (error) {
     logWarn('falha ao limpar resultado pendente', error);
+  }
+}
+
+/** Nome dito no teste, só para já vir preenchido no cadastro. Some com o resultado pendente. */
+export function savePendingName(name: string): void {
+  try {
+    window.sessionStorage.setItem(NAME_KEY, name);
+  } catch (error) {
+    logWarn('falha ao guardar nome', error);
+  }
+}
+
+export function readPendingName(): string {
+  try {
+    return window.sessionStorage.getItem(NAME_KEY) ?? '';
+  } catch (error) {
+    logWarn('falha ao ler nome', error);
+    return '';
   }
 }
 

@@ -26,6 +26,10 @@ export interface EnneagramResultSummary {
 interface TestResultsProps {
   result: EnneagramResultSummary;
   onRetake: () => void;
+  /** Linha acima do nome da persona, ex.: "Ana, sua persona é". */
+  greeting?: string;
+  /** Como ler o resultado no momento de vida da pessoa. */
+  intro?: string;
   /** Ações de continuidade, logo abaixo do título (ver TestNextSteps). */
   nextSteps?: ReactNode;
 }
@@ -83,7 +87,7 @@ const PersonaCard = ({ resultType }: { resultType: EnneagramType }) => (
   </>
 );
 
-const TestResults = ({ result, onRetake, nextSteps }: TestResultsProps) => {
+const TestResults = ({ result, onRetake, nextSteps, greeting = 'Sua persona é', intro }: TestResultsProps) => {
   const { primaryTypeId, isTie, tiedTypeIds, secondaryTendencyTypeId, wing, inconsistentTypeIds } = result;
   const hasInconsistencyNote = inconsistentTypeIds.length > 0;
 
@@ -99,7 +103,7 @@ const TestResults = ({ result, onRetake, nextSteps }: TestResultsProps) => {
             <div className="flex items-center gap-4">
               <Award className="h-16 w-16 shrink-0" />
               <div className="min-w-0">
-                <p className="text-sm font-medium opacity-80">Sua Persona Profissional</p>
+                <p className="text-sm font-medium opacity-80">{greeting}</p>
                 <CardTitle className="text-3xl font-extrabold leading-tight tracking-tighter break-words">
                   Combinação entre {tiedTypes.map((t) => t.name).join(" e ")}
                 </CardTitle>
@@ -107,6 +111,7 @@ const TestResults = ({ result, onRetake, nextSteps }: TestResultsProps) => {
             </div>
           </CardHeader>
           <CardContent className="p-5 sm:p-8 space-y-8">
+            {intro && <p className="text-lg">{intro}</p>}
             {nextSteps}
             <p className="text-muted-foreground">
               Seu teste indicou uma combinação forte entre {tiedTypes.map((t) => `${t.id} — ${t.name}`).join(" e ")}. Em
@@ -129,7 +134,7 @@ const TestResults = ({ result, onRetake, nextSteps }: TestResultsProps) => {
             <TransparencyNote />
             <div className="text-center mt-8">
               <Button variant="outline" size="lg" onClick={onRetake}>
-                Recalcular minha persona
+                Refazer o teste
               </Button>
             </div>
           </CardContent>
@@ -151,7 +156,7 @@ const TestResults = ({ result, onRetake, nextSteps }: TestResultsProps) => {
             <div className="flex items-center gap-4">
                 <Award className="h-10 w-10 sm:h-16 sm:w-16 shrink-0" />
                 <div className="min-w-0">
-                    <p className="text-sm font-medium opacity-80">Sua Persona Profissional</p>
+                    <p className="text-sm font-medium opacity-80">{greeting}</p>
                     <CardTitle className="text-2xl sm:text-4xl font-extrabold leading-tight tracking-tighter break-words">
                         {resultType.professionalTitle}
                     </CardTitle>
@@ -159,6 +164,7 @@ const TestResults = ({ result, onRetake, nextSteps }: TestResultsProps) => {
             </div>
         </CardHeader>
         <CardContent className="p-5 sm:p-8 space-y-8">
+          {intro && <p className="text-lg">{intro}</p>}
           {nextSteps}
           {(wing || secondaryType) && (
             <div className="flex flex-wrap gap-3 text-sm">
@@ -186,7 +192,7 @@ const TestResults = ({ result, onRetake, nextSteps }: TestResultsProps) => {
 
           <div className="text-center mt-8">
             <Button variant="outline" size="lg" onClick={onRetake}>
-              Recalcular minha persona
+              Refazer o teste
             </Button>
           </div>
         </CardContent>
