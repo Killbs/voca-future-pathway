@@ -96,7 +96,7 @@ function Probe() {
           auth.updateUser({
             status: 'Universidade',
             journeyObjective: 'Me desenvolver',
-            achievements: [1, 2, 3],
+            interests: ['Jogos'],
           })
         }
       >
@@ -139,7 +139,7 @@ describe('AuthContext', () => {
     expect(screen.getByTestId('authenticated').textContent).toBe('false');
   });
 
-  it('com sessão válida, busca o perfil e expõe o usuário combinando backend + preferences + mock extras', async () => {
+  it('com sessão válida, busca o perfil e expõe o usuário combinando backend + preferences', async () => {
     mockGetSession.mockResolvedValue({ data: { session: fakeSession } });
     mockGetMe.mockResolvedValue(fakeProfile);
 
@@ -148,9 +148,7 @@ describe('AuthContext', () => {
     await waitFor(() => expect(screen.getByTestId('authenticated').textContent).toBe('true'));
     expect(screen.getByTestId('name').textContent).toBe('Ana');
     expect(screen.getByTestId('journeyObjective').textContent).toBe('Explorar');
-    // achievements/mascotId/hobbies continuam mock (fora de escopo deste
-    // corte) — mas o usuário ainda não fez o teste (testResult=null), então
-    // enneagramResult deve ser null, não sorteado.
+    // Sem teste feito (testResult=null), não há persona — nada é sorteado.
     expect(screen.getByTestId('enneagram').textContent).toBe('');
   });
 
@@ -306,7 +304,7 @@ describe('AuthContext', () => {
     );
   });
 
-  it('updateUser separa campos core/preferences (vão pro PATCH /me) dos campos mock (ficam só no localStorage)', async () => {
+  it('updateUser separa campos core de preferences, e os interesses vão para o backend', async () => {
     mockGetSession.mockResolvedValue({ data: { session: fakeSession } });
     mockGetMe.mockResolvedValue(fakeProfile);
     mockUpdateMe.mockResolvedValue(fakeProfile);
@@ -319,12 +317,9 @@ describe('AuthContext', () => {
     await waitFor(() =>
       expect(mockUpdateMe).toHaveBeenCalledWith({
         status: 'Universidade',
-        preferences: { journeyObjective: 'Me desenvolver' },
+        preferences: { journeyObjective: 'Me desenvolver', interests: ['Jogos'] },
       }),
     );
-    // achievements não é campo de backend — não deve vazar pro PATCH /me.
-    const callArg = mockUpdateMe.mock.calls[0][0];
-    expect(callArg).not.toHaveProperty('achievements');
   });
 
   it('deleteAccount chama DELETE /me e depois signOut', async () => {
