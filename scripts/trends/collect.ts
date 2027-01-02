@@ -15,19 +15,25 @@ type Raw = Omit<NewsItem, 'id'>;
 export const log = (level: 'info' | 'warn' | 'error', message: string, extra: object = {}) =>
   console[level](JSON.stringify({ level, scope: 'trends', message, ...extra }));
 
-/** Agência Brasil: reprodução livre com crédito. */
-const FEEDS = ['economia', 'educacao', 'geral'].map((name) => `https://agenciabrasil.ebc.com.br/rss/${name}/feed.xml`);
-
-/** GDELT: índice aberto de notícias, uso livre com citação. Busca em inglês sobre a tradução das matérias. */
-const QUERIES = [
-  '("labor market" OR "job market")',
-  '("future of work" OR "professions of the future")',
-  '("shortage of professionals" OR "qualified labor" OR "skilled labor")',
-  '("artificial intelligence" AND (jobs OR professionals))',
-  '("nursing professionals" OR "health professionals") (hiring OR vacancies)',
-  '(engineers OR programmers OR developers) (hiring OR vacancies)',
-  '("creative economy" OR "audiovisual sector" OR "fashion industry")',
-  '("tourism jobs" OR "green jobs" OR "teacher shortage")',
+/**
+ * RSS abertos, testados a partir do GitHub em jan/2027. O site mostra só título
+ * (ao passar o mouse), veículo, data e link; o resumo do feed serve de base
+ * para a IA e não é republicado. O GDELT foi testado e descartado: recusa ou
+ * estoura o tempo na maioria das consultas feitas pelo GitHub.
+ */
+const FEEDS: [outlet: string, url: string][] = [
+  ['Agência Brasil', 'https://agenciabrasil.ebc.com.br/rss/economia/feed.xml'],
+  ['Agência Brasil', 'https://agenciabrasil.ebc.com.br/rss/educacao/feed.xml'],
+  ['G1', 'https://g1.globo.com/rss/g1/trabalho-e-carreira/'],
+  ['Forbes Brasil', 'https://forbes.com.br/carreira/feed/'],
+  ['Fast Company Brasil', 'https://fastcompanybrasil.com/worklife/feed/'],
+  ['Você RH', 'https://vocerh.abril.com.br/feed'],
+  ['The Conversation', 'https://theconversation.com/br/articles.atom'],
+  ['Agência Sebrae', 'https://agenciasebrae.com.br/feed/'],
+  ['Porvir', 'https://porvir.org/feed/'],
+  ['Jornal da USP', 'https://jornal.usp.br/feed/'],
+  ['Agência IBGE', 'https://agenciadenoticias.ibge.gov.br/agencia-rss'],
+  ['Canaltech', 'https://canaltech.com.br/rss/'],
 ];
 
 /** Estudos conferidos à mão. Dão peso a uma tendência, junto com pelo menos uma notícia. */
@@ -64,30 +70,24 @@ const safeUrl = (text: string) => {
   }
 };
 
+/** RSS (`item`) ou Atom (`entry`). */
 export function parseFeed(xml: string, outlet: string): Raw[] {
-  return [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/g)].flatMap(([, body]) => {
-    const tag = (name: string) => body.match(new RegExp(`<${name}\\b[^>]*>([\\s\\S]*?)</${name}>`))?.[1] ?? '';
-    const url = safeUrl(clean(tag('link'), 500));
-    const date = new Date(clean(tag('pubDate'), 60));
+  return [...xml.matchAll(/<(item|entry)\b[^>]*>([\s\S]*?)<\/\1>/g)].flatMap(([, , body]) => {
+    const tag = (...names: string[]) => names.map((name) => body.match(new RegExp(`<${name}\\b[^>]*>([\\s\\S]*?)</${name}>`))?.[1]).find(Boolean) ?? '';
+    const url = safeUrl(clean(tag('link'), 500) || clean(body.match(/<link\b[^>]*\bhref="([^"]+)"/)?.[1] ?? '', 500));
+    const date = new Date(clean(tag('pubDate', 'published'), 60));
     const title = clean(tag('title'), 200);
-    return url && title && !Number.isNaN(date.getTime()) ? [{ title, summary: clean(tag('description'), 400), outlet, url, date: date.toISOString().slice(0, 10) }] : [];
+    return url && title && !Number.isNaN(date.getTime()) ? [{ title, summary: clean(tag('description', 'summary'), 400), outlet, url, date: date.toISOString().slice(0, 10) }] : [];
   });
 }
 
-interface GdeltArticle { url?: string; title?: string; seendate?: string; domain?: string }
-export function parseGdelt(json: { articles?: GdeltArticle[] }): Raw[] {
-  return (json.articles ?? []).flatMap(({ url, title, seendate, domain }) => {
-    const link = safeUrl(url ?? '');
-    const date = seendate?.match(/^(\d{4})(\d{2})(\d{2})/);
-    // O GDELT separa a pontuação dos títulos com espaços.
-    const text = clean(title ?? '', 200).replace(/ ([,.:;!?%])/g, '$1');
-    return link && date && text && domain ? [{ title: text, summary: '', outlet: domain.replace(/^www\./, ''), url: link, date: date.slice(1).join('-') }] : [];
-  });
-}
-
-const WORK = /\b(profiss\w+|emprego\w*|vagas?|mercado de trabalho|carreiras?|contrata\w+|mao de obra|qualifica\w+|habilidades?|competencias?|estagi\w+|salari\w+|trabalhador\w*|futuro do trabalho)\b/;
+const WORK = /\b(profiss\w+|emprego\w*|vagas?|mercado de trabalho|carreiras?|contrata\w+|mao de obra|qualifica\w+|habilidades?|competencias?|estagi\w+|salari\w+|trabalhador\w*|futuro do trabalho)\b/g;
 /** Notícia de trabalho que não diz nada sobre para onde o mercado vai, ou que não cabe a menores. */
-const NOISE = /\b(morr\w+|mort[eo]s?|acidente\w*|pres[oa]s?|policia\w*|crime\w*|assassin\w*|estupr\w*|assedi\w*|suicid\w*|apostas?|bets?|loteria|eleic\w+|candidat[oa] a (prefeit\w+|governador\w*|president\w+)|futebol|gabarito)\b/;
+const NOISE = /\b(morr\w+|mort[eo]s?|acidente\w*|pres[oa]s?|policia\w*|crime\w*|assassin\w*|estupr\w*|assedi\w*|suicid\w*|apostas?|bets?|loteria|eleic\w+|candidat[oa] a (prefeit\w+|governador\w*|president\w+)|futebol|gabarito|concursos?|seletivos?|processo seletivo|edital|editais|sisu|encceja|enem|vestibular\w*|abono|pis|fgts|inss|bolsa familia|salario[ -](minimo|maternidade|paternidade)|licenca[ -](maternidade|paternidade)|decimo terceiro|mei|horoscopo)\b/;
+
+const hits = (text: string) => new Set(plain(text).match(WORK) ?? []);
+/** Palavra de trabalho no título, ou duas diferentes no conjunto: uma só no resumo costuma ser acaso. */
+const aboutWork = (title: string, summary: string) => hits(title).size > 0 || hits(`${title} ${summary}`).size > 1;
 
 const words = (text: string) => new Set(plain(text).match(/[a-z0-9]{4,}/g) ?? []);
 /** A mesma matéria republicada por vários sites conta uma vez só, senão uma agência viraria "três fontes". */
@@ -103,7 +103,7 @@ export function prepare(raw: Raw[], now = new Date(), maxDays = 60, limit = 120)
   const kept: Raw[] = [];
   for (const item of [...raw].sort((a, b) => b.date.localeCompare(a.date))) {
     const text = plain(`${item.title} ${item.summary}`);
-    if (item.date < oldest || item.date > today || !WORK.test(text) || NOISE.test(text)) continue;
+    if (item.date < oldest || item.date > today || !aboutWork(item.title, item.summary) || NOISE.test(text)) continue;
     if (kept.length < limit && !kept.some((other) => other.url === item.url || sameStory(other.title, item.title))) kept.push(item);
   }
   return kept.map((item, i) => ({ id: `n${i + 1}`, ...item }));
@@ -122,23 +122,11 @@ async function get(url: string): Promise<Response | null> {
 
 export async function collect(): Promise<NewsItem[]> {
   const raw: Raw[] = [];
-  for (const url of FEEDS) {
+  for (const [outlet, url] of FEEDS) {
     const response = await get(url);
-    if (response) raw.push(...parseFeed(await response.text(), 'Agência Brasil'));
-  }
-  for (const query of QUERIES) {
-    const params = new URLSearchParams({ query: `${query} sourcelang:portuguese sourcecountry:brazil`, mode: 'artlist', format: 'json', timespan: '30d', maxrecords: '75', sort: 'hybridrel' });
-    const response = await get(`https://api.gdeltproject.org/api/v2/doc/doc?${params}`);
-    if (response) {
-      const text = await response.text();
-      try {
-        raw.push(...parseGdelt(JSON.parse(text)));
-      } catch {
-        log('warn', 'GDELT não devolveu JSON', { query, text: text.slice(0, 120) });
-      }
-    }
-    // O GDELT pede intervalo entre consultas.
-    await new Promise((resolve) => setTimeout(resolve, 6_000));
+    const found = response ? parseFeed(await response.text(), outlet) : [];
+    if (response && found.length === 0) log('warn', 'fonte sem itens', { url });
+    raw.push(...found);
   }
   const items = prepare(raw);
   log('info', 'coleta concluída', { brutas: raw.length, aproveitadas: items.length, veiculos: new Set(items.map((item) => item.outlet)).size });

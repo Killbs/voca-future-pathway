@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { CAREERS } from '../../src/features/portrait/careers';
 import { review, write } from './ai';
-import { clean, type NewsItem, parseFeed, parseGdelt, prepare, STUDIES } from './collect';
+import { clean, type NewsItem, parseFeed, prepare, STUDIES } from './collect';
 import { check, type Draft, select } from './validate';
 
 const now = new Date('2027-01-04T12:00:00Z');
@@ -15,9 +15,14 @@ describe('coleta', () => {
     const xml = '<rss><channel><item><title>Falta mão de obra</title><link>https://agenciabrasil.ebc.com.br/x</link><description>&lt;p&gt;Sobram &lt;b&gt;vagas&lt;/b&gt; &amp;amp; cursos&lt;/p&gt;</description><pubDate>Mon, 26 Oct 2026 15:22:00 -0300</pubDate></item><item><title>Link ruim</title><link>javascript:alert(1)</link><pubDate>Mon, 26 Oct 2026 15:22:00 -0300</pubDate></item></channel></rss>';
     expect(parseFeed(xml, 'Agência Brasil')).toEqual([{ title: 'Falta mão de obra', summary: 'Sobram vagas & cursos', outlet: 'Agência Brasil', url: 'https://agenciabrasil.ebc.com.br/x', date: '2026-10-26' }]);
   });
-  it('lê o GDELT e ignora itens incompletos', () => {
-    expect(parseGdelt({ articles: [{ url: 'https://www.x.com.br/1', title: 'Vagas crescem 12 % , diz estudo', seendate: '20270102T101500Z', domain: 'www.x.com.br' }, { title: 'sem link' }] })).toEqual([{ title: 'Vagas crescem 12%, diz estudo', summary: '', outlet: 'x.com.br', url: 'https://www.x.com.br/1', date: '2027-01-02' }]);
-    expect(parseGdelt({})).toEqual([]);
+  it('lê Atom, com o link no atributo', () => {
+    const xml = '<feed><entry><title type="html">O futuro do trabalho</title><link rel="alternate" type="text/html" href="https://theconversation.com/x"/><published>2026-12-30T10:00:00Z</published><summary>Resumo</summary></entry></feed>';
+    expect(parseFeed(xml, 'The Conversation')).toEqual([{ title: 'O futuro do trabalho', summary: 'Resumo', outlet: 'The Conversation', url: 'https://theconversation.com/x', date: '2026-12-30' }]);
+  });
+  it('deixa de fora concurso, benefício e citação solta a trabalho', () => {
+    const raw = (title: string, summary = '') => ({ title, summary, outlet: 'a', url: `https://a/${title.length}`, date: '2027-01-02' });
+    expect(prepare([raw('Concurso tem 300 vagas'), raw('Salário mínimo passa a valer'), raw('10 séries do ano', 'Um profissional em apuros')], now)).toEqual([]);
+    expect(prepare([raw('O que muda em 2027', 'Novas habilidades e profissões ganham espaço')], now)).toHaveLength(1);
   });
   it('não quebra com código de caractere inválido', () => expect(clean('a &#x110000; b', 20)).toBe('a b'));
   it('fica com trabalho, tira ruído, matéria velha e a mesma matéria em outro site', () => {
