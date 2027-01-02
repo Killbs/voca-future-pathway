@@ -221,6 +221,10 @@
 /* Relatório impresso ou salvo em PDF. */
 @media print {
   @page { margin: 16mm; }
-  body { background: #fff; }
+  body, .dashboard-shell { background: #fff !important; }
+  .dashboard-shell > .peer { display: none !important; }
+  .dashboard-shell * { transition: none !important; }
+  /* Papel é sempre claro, mesmo para quem usa o tema escuro. */
+  :root, .dark { --background: 0 0% 100%; --card: 0 0% 100%; --foreground: 0 0% 10%; --card-foreground: 0 0% 10%; --muted-foreground: 0 0% 32%; --border: 0 0% 85%; }
   a { text-decoration: none; }
 }

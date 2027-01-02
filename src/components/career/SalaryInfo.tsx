@@ -23,7 +23,7 @@ const SalaryInfo = ({ career }: { career: CareerKey }) => {
         ))}
       </dl>
       <p className="text-sm text-muted-foreground">
-        {count(salary.hires)} contratações em 12 meses.{salary.change !== null && ` Em quatro anos, o valor do meio ${trend(salary.change)}.`} Não inclui autônomos, PJ nem servidores públicos. Fonte:{' '}
+        {count(salary.hires)} contratações em 12 meses.{salary.change !== null && ` Em quatro anos, o valor do meio ${trend(salary.change)}.`} Soma quem está começando e quem já tem experiência. Não inclui autônomos, PJ nem servidores públicos. Fonte:{' '}
         <a className="underline" href={SALARY_SOURCE.url} target="_blank" rel="noopener noreferrer">{SALARY_SOURCE.label}</a>, {SALARY_SOURCE.period}.
       </p>
     </div>

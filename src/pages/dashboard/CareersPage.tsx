@@ -27,7 +27,7 @@ const CareersPage = () => {
       <div className="mx-auto max-w-6xl space-y-10">
         <header>
           <h1 className="text-3xl font-bold">Carreiras</h1>
-          <p className="mt-2 max-w-2xl text-muted-foreground">Rotina, formação, salário de entrada e um plano para explorar cada uma.</p>
+          <p className="mt-2 max-w-2xl text-muted-foreground">Rotina, formação, salário de contratação e um plano para explorar cada uma.</p>
         </header>
 
         <PlanList user={portrait.user} />
@@ -60,7 +60,7 @@ const CareersPage = () => {
                         <Link to={careerUrl(career.key)} className="block rounded-lg px-2 py-3 hover:bg-primary/10">
                           <span className="font-semibold">{career.label}</span>
                           <span className="block text-sm text-muted-foreground">{career.about}</span>
-                          <span className="mt-1 block text-sm">{[salary ? `Entrada: ${money(salary.mid)}` : 'Renda variável', WORKDAYS.some((day) => day.key === career.key) && 'Tem um dia para viver'].filter(Boolean).join(' · ')}</span>
+                          <span className="mt-1 block text-sm">{[salary ? `Na contratação: ${money(salary.mid)}` : 'Sem dado de salário', WORKDAYS.some((day) => day.key === career.key) && 'Tem um dia para viver'].filter(Boolean).join(' · ')}</span>
                         </Link>
                       </li>
                     );

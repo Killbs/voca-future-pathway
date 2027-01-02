@@ -7,7 +7,7 @@ const benefits = [
   { icon: Rocket, title: "Teste Vocacional", description: "Entenda o que te motiva e que áreas combinam com você, com um teste baseado no Eneagrama." },
   { icon: BrainCircuit, title: "Persona Profissional", description: "Veja competências, estilo de trabalho e carreiras ligadas às suas respostas." },
   { icon: Gamepad2, title: "Um dia na profissão", description: `Experimente uma das ${coverage.simulations} simulações de trabalho antes de decidir. ${coverage.updated} já estão no formato atualizado.` },
-  { icon: Compass, title: "Carreiras", description: `Rotina, formação e salário de entrada de ${coverage.education} carreiras, com as que combinam com você primeiro.` },
+  { icon: Compass, title: "Carreiras", description: `Rotina, formação e salário de contratação de ${coverage.education} carreiras, com as que combinam com você primeiro.` },
   { icon: ListChecks, title: "Plano para explorar", description: "Cinco passos pequenos para testar uma carreira antes de apostar nela." },
   { icon: FileText, title: "Relatório", description: "Tudo o que você descobriu em uma página, para imprimir ou mostrar a quem te orienta." },
 ];

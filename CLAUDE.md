@@ -29,7 +29,8 @@ Detalhes e decisões técnicas: `docs/architecture.md`.
 - `docs/backlog.md` — o que já existe e o que falta
 - `docs/architecture.md` — stack e decisões técnicas
 - `docs/future-features.md` — ideias futuras em estágio bruto, ainda sem validação nem escopo
-- `docs/visao-de-futuro-spec.md` — spec da Visão de Futuro da Profissão
+- `docs/visao-de-futuro-spec.md` — spec da Visão de Futuro da Profissão (histórico: a tela virou a página de cada carreira)
+- `docs/visao-escolas.md` — área para escolas: o que existe na demonstração e o que falta
 - `docs/motor-de-tendencias.md` — como as tendências do mercado são coletadas, escritas e publicadas
 - `docs/eneagrama-teste-completo.md` — instrumento do Eneagrama v2
 - `REVIEW.md` — política de revisão (bugs → segurança → compliance LGPD)

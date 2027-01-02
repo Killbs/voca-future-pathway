@@ -17,7 +17,7 @@ export function useUpdateUserSetting() {
   return async (patch: Partial<User>, successMessage: string): Promise<void> => {
     try {
       await updateUser(patch);
-      toast.success(successMessage);
+      toast.success(successMessage, { id: 'ajuste-salvo' });
     } catch (error) {
       toast.error(
         error instanceof Error

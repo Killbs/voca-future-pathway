@@ -49,7 +49,7 @@ const ChangeMoment = ({ user, suggestions }: { user: User; suggestions: Suggesti
                     <Link className="text-lg font-semibold underline-offset-4 hover:underline" to={careerUrl(item.key)}>{item.label}</Link>
                     <p><span className="font-medium">Você já leva:</span> {have.length > 0 ? have.join(', ').toLowerCase() : 'ainda nada desta lista'}.</p>
                     <p><span className="font-medium">Falta desenvolver:</span> {missing.length > 0 ? missing.join(', ').toLowerCase() : 'nada desta lista'}.</p>
-                    {salary && <p><span className="font-medium">Salário de entrada:</span> metade das contratações paga até {money(salary.mid)}.</p>}
+                    {salary && <p><span className="font-medium">Salário na contratação:</span> metade das contratações paga até {money(salary.mid)}.</p>}
                     {shortcuts[0] && <p><span className="font-medium">Caminho mais curto:</span> {shortcuts[0]}.</p>}
                   </li>
                 );

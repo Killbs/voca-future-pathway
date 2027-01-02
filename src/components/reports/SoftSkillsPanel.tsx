@@ -22,8 +22,8 @@ const levelStyles: Record<string, string> = {
  */
 const SoftSkillsPanel = ({ softSkills }: SoftSkillsPanelProps) => {
   return (
-    <div className="grid md:grid-cols-2 gap-8 items-start">
-      <div>
+    <div className="grid items-start gap-8 md:grid-cols-2 print:block">
+      <div className="print:hidden">
         <h4 className="font-semibold text-lg mb-4 text-center">Radar de Soft Skills</h4>
         <SoftSkillsRadar data={softSkills} />
       </div>
