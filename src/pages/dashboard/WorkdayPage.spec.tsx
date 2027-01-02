@@ -3,7 +3,9 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import WorkdayPage from './WorkdayPage';
 import WorkdayCard from '@/components/workday/WorkdayCard';
-import { clearWorkday, loadWorkday, saveExperience } from '@/features/workday/storage';
+import { clearWorkday, loadWorkday, saveExperience, saveWorkday } from '@/features/workday/storage';
+import { initialState, WorkdayEvent } from '@/features/workday/engine';
+import { DOC_IDS } from '@/features/workday/hrStory';
 
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'u1', enneagramResult: null }, logout: vi.fn() }) }));
 
@@ -63,5 +65,38 @@ describe('Mesa de trabalho', () => {
     render(<><WorkdayCard userId="u1" /><WorkdayCard userId="u2" /></>, { wrapper: MemoryRouter });
     expect(screen.getByText('Você viveu um dia em RH')).toBeInTheDocument();
     expect(screen.getByText('Novo: trabalhe um dia em RH')).toBeInTheDocument();
+  });
+
+  it('corrige o anúncio da IA, recebe comentário e registra se gostou', () => {
+    const text = 'Marina, indico a Bianca: tem matrícula ativa e consegue cumprir o novo horário.';
+    const base = initialState();
+    const log: WorkdayEvent[] = [
+      { type: 'read-email', id: 'pedido' }, ...DOC_IDS.map((id): WorkdayEvent => ({ type: 'read-doc', id })),
+      { type: 'say', to: 'davi', text: 'Não, isso não é critério.' }, { type: 'deliver', order: base.order, text }, { type: 'read-doc', id: 'ficha' },
+    ];
+    saveWorkday('u1', { ...base, log, draft: text, pulses: { comparar: 'neutro', mudanca: 'neutro', escrever: 'neutro' } });
+    render(<WorkdayPage />, { wrapper: MemoryRouter });
+    click('Continuar o dia');
+    app('Revisão');
+    click(/^Corrigir: O horário/);
+    fireEvent.change(screen.getByLabelText('Nova versão da frase'), { target: { value: 'O horário é de segunda a sexta, das 9h às 18h.' } });
+    click('Salvar frase');
+    click('Enviar para a Helena');
+    expect(screen.getByText(/Tudo isto está na ficha/)).toBeInTheDocument();
+    expect(screen.queryByText(/Compare os dias/)).not.toBeInTheDocument();
+    click(/^Corrigir: Oferecemos/);
+    fireEvent.change(screen.getByLabelText('Nova versão da frase'), { target: { value: 'Oferecemos vale-transporte e vale-refeição.' } });
+    click('Salvar frase');
+    click(/^Corrigir: Buscamos/);
+    click('Retirar do anúncio');
+    click('Enviar de novo para a Helena');
+    expect(screen.getByText('Anúncio aprovado pela Helena e publicado.')).toBeInTheDocument();
+  });
+
+  it('quem concluiu no formato anterior continua vendo o resumo; dia pela metade recomeça', () => {
+    window.localStorage.setItem('seufuturo-workday:hr:u1', JSON.stringify({ version: 2, phase: 'done', log: [] }));
+    expect(loadWorkday('u1')?.phase).toBe('done');
+    window.localStorage.setItem('seufuturo-workday:hr:u1', JSON.stringify({ version: 2, phase: 'work', log: [] }));
+    expect(loadWorkday('u1')).toBeNull();
   });
 });

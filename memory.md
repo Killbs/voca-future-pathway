@@ -44,6 +44,14 @@ Nasceu da análise da Forage: trabalhar em vez de ler e escolher. Rota `/dashboa
 | `src/features/workday/storage.ts` | Progresso no navegador, por usuário |
 | `src/components/workday/` | Telas |
 
+### Piloto de RH: devolutiva, revisão de IA e "você gostou disto?" (jan/2027)
+Nasceu da segunda análise da Forage, com a simulação percorrida com envios: o que prende é entregar, receber devolutiva e refazer.
+- **Critérios visíveis** antes do envio da indicação, da revisão do anúncio e do retorno ao Caio (`Criteria.tsx`).
+- **Devolutiva e nova tentativa:** a Marina devolve o texto que não cumpre os critérios e diz o que falta. Resposta vaga ao Caio abre uma segunda chance. Limites evitam que alguém fique preso se a regra errar: 2 devoluções do texto e 3 envios do anúncio.
+- **Conferir o anúncio feito por IA** (`adReview.ts`, `ReviewApp.tsx`): três erros plantados, corrigidos pela ficha oficial, com comentários da Helena em cada frase. Entra depois da indicação aceita; só então chega o e-mail do Caio.
+- **"Você gostou disto?"** depois de cada tipo de tarefa. Já vem marcado na reflexão e aparece ao lado do que o teste disse da persona.
+- Formato salvo na versão 3: dia pela metade recomeça; quem já concluiu continua vendo o resumo.
+
 ### Cores e logo da área pública
 O fundo da abertura usava o mesmo roxo e laranja do título e dos botões, e eles sumiam.
 - Todas as páginas de apresentação abrem com o **mesmo fundo roxo-escuro**, com título claro e botão roxo (`dark hero-surface` em `src/index.css`). O corpo das páginas é lilás bem claro, a mesma família da área logada.
@@ -90,7 +98,8 @@ O fundo da abertura usava o mesmo roxo e laranja do título e dos botões, e ele
 - [ ] Trilhas de Desenvolvimento lista mentorias e vagas como se já existissem.
 - [ ] Planos: o Gratuito cita "artigos e guias", que não existem.
 - [ ] Trocar o logo antigo nos materiais fora do repositório, como os documentos do TCC.
-- [ ] Testar o piloto com cinco pessoas antes de levar o formato às outras quatro profissões. Medir o tempo: os 15 minutos são estimativa.
+- [ ] Testar o piloto com cinco pessoas antes de levar o formato às outras quatro profissões. Medir o tempo (os 20 minutos são estimativa), quantas refazem a entrega depois da devolutiva e quantas desistem.
+- [ ] O vídeo do simulador não mostra a revisão do anúncio nem a devolutiva.
 - [ ] Anotar as frases que os personagens não entendem e decidir se vale publicar o backend e usar IA (traz custo por uso).
 - [ ] Página pública de Profissões (sugestão 4), adiada para depois do piloto. Os salários atuais são estimativas: buscar fonte oficial ou manter a ressalva.
 - [ ] Demais sugestões dos três perfis: 6 e 8 a 14.

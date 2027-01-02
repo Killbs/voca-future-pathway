@@ -5,7 +5,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
-import { derive, feedback, Phase, WorkdayState } from '@/features/workday/engine';
+import { AD_ERRORS, AD_LINES } from '@/features/workday/adReview';
+import { AdFound, adResults, derive, feedback, Phase, Pulse, WorkdayState } from '@/features/workday/engine';
 import { ACTIVITIES, BIAS_EXAMPLE, CandidateId, CLOSING_EXAMPLE, REFERENCE, RESUMES, SKILLS } from '@/features/workday/hrStory';
 import { Experience, Feeling } from '@/features/workday/storage';
 import { findProfessionFutureVisionByKey } from '@/data/professionFutureVision';
@@ -35,6 +36,16 @@ const SideBySide = ({ title, mine, example }: { title: string; mine: string | nu
   </Card>
 );
 
+const FOUND: Record<AdFound, string> = {
+  primeira: 'Você corrigiu no primeiro envio.',
+  depois: 'Você corrigiu depois do comentário da Helena.',
+  helena: 'A Helena acertou no fim.',
+};
+
+/** O que foi marcado durante o dia já vem preenchido; "tanto faz" fica em branco. */
+const fromPulses = (pulses: Record<string, Pulse>) =>
+  Object.fromEntries(Object.entries(pulses).filter(([, v]) => v !== 'neutro')) as Record<string, Feeling>;
+
 const WOULD_DO: { value: Experience['wouldDo']; label: string }[] = [
   { value: 'sim', label: 'Sim, gostei do ritmo' },
   { value: 'talvez', label: 'Talvez, quero saber mais' },
@@ -42,10 +53,11 @@ const WOULD_DO: { value: Experience['wouldDo']; label: string }[] = [
 ];
 
 const WorkdayDebrief = ({ state, experience, persona, setPhase, onSave, onRestart }: WorkdayDebriefProps) => {
-  const [feelings, setFeelings] = useState<Record<string, Feeling>>(experience?.feelings ?? {});
+  const [feelings, setFeelings] = useState<Record<string, Feeling>>(experience?.feelings ?? fromPulses(state.pulses));
   const [wouldDo, setWouldDo] = useState<Experience['wouldDo'] | null>(experience?.wouldDo ?? null);
   const desk = derive(state.log);
   const mine = desk.deliveries[desk.deliveries.length - 1];
+  const first = desk.deliveries[0];
 
   if (state.phase === 'compare' && mine) {
     return (
@@ -64,6 +76,18 @@ const WorkdayDebrief = ({ state, experience, persona, setPhase, onSave, onRestar
             <CardContent className="space-y-4"><Order order={REFERENCE.order} /><p className="text-sm">{REFERENCE.text}</p></CardContent>
           </Card>
         </div>
+        {first && first !== mine && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Da primeira à última versão</CardTitle>
+              <CardDescription>A Marina devolveu e você refez. Veja o que mudou.</CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-4 text-sm md:grid-cols-2">
+              <div className="space-y-2"><p className="font-semibold">Primeira</p><Order order={first.order} /><p className="whitespace-pre-line break-words">{first.text}</p></div>
+              <div className="space-y-2"><p className="font-semibold">Última</p><Order order={mine.order} /><p className="whitespace-pre-line break-words">{mine.text}</p></div>
+            </CardContent>
+          </Card>
+        )}
         <Card>
           <CardHeader><CardTitle className="text-lg">Por que essa ordem</CardTitle></CardHeader>
           <CardContent>
@@ -75,6 +99,26 @@ const WorkdayDebrief = ({ state, experience, persona, setPhase, onSave, onRestar
           </CardContent>
         </Card>
         <SideBySide title="Sua resposta ao Davi" mine={desk.biasText} example={BIAS_EXAMPLE} />
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">O que a IA errou no anúncio</CardTitle>
+            <CardDescription>O texto soava certo. Só a comparação com a ficha mostrava os erros.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ul className="space-y-4 text-sm">
+              {adResults(desk).map(({ id, found }) => {
+                const error = AD_ERRORS.find((e) => e.id === id)!;
+                return (
+                  <li key={id}>
+                    <p className="font-semibold">{error.title}</p>
+                    <p>“{AD_LINES.find((l) => l.id === id)!.text}”</p>
+                    <p className="text-muted-foreground">{error.why} {FOUND[found]}</p>
+                  </li>
+                );
+              })}
+            </ul>
+          </CardContent>
+        </Card>
         <SideBySide title="Seu retorno ao Caio" mine={desk.closingText} example={CLOSING_EXAMPLE} />
         <Card>
           <CardHeader><CardTitle className="text-lg">O que aconteceu na sua manhã</CardTitle></CardHeader>
@@ -121,10 +165,20 @@ const WorkdayDebrief = ({ state, experience, persona, setPhase, onSave, onRestar
           <Card>
             <CardHeader>
               <CardTitle className="text-lg">Compare com a sua persona</CardTitle>
-              <CardDescription>O teste sugeriu {persona.name}. Veja se combina com o que você acabou de sentir.</CardDescription>
+              <CardDescription>O teste sugeriu {persona.name}. Veja se combina com o que você sentiu fazendo o trabalho.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
-              <ul className="list-inside list-disc">{persona.workStyle.map((w) => <li key={w}>{w}</li>)}</ul>
+              <div className="grid gap-4 md:grid-cols-2">
+                <div><p className="mb-1 font-semibold">O teste disse</p><ul className="list-inside list-disc">{persona.workStyle.map((w) => <li key={w}>{w}</li>)}</ul></div>
+                <div>
+                  <p className="mb-1 font-semibold">Você sentiu</p>
+                  <ul className="list-inside list-disc">
+                    {liked.map((l) => <li key={l}>Gostou: {l.toLowerCase()}</li>)}
+                    {disliked.map((l) => <li key={l}>Não gostou: {l.toLowerCase()}</li>)}
+                    {!liked.length && !disliked.length && <li>Nada marcado.</li>}
+                  </ul>
+                </div>
+              </div>
               <p className="text-muted-foreground">Se algo não bateu, confie mais na experiência do que no teste: ela mostra você em ação.</p>
             </CardContent>
           </Card>
@@ -145,7 +199,7 @@ const WorkdayDebrief = ({ state, experience, persona, setPhase, onSave, onRestar
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Agora, sobre você</h1>
-        <p className="mt-1 text-muted-foreground">Marque o que você gostou e o que não gostou de fazer. Pode deixar em branco o que tanto faz.</p>
+        <p className="mt-1 text-muted-foreground">Suas respostas de durante o dia já estão marcadas. Ajuste se quiser e complete o resto. Pode deixar em branco o que tanto faz.</p>
       </div>
       <div className="space-y-3">
         {ACTIVITIES.map((a) => (

@@ -1,8 +1,9 @@
 import {
-  BIAS_REPLIES, BiasId, CANDIDATE_CONFUSED, CANDIDATE_IDS, CANDIDATE_PERSONAL, CANDIDATE_SAYS, CandidateId, CLOSING, CLOSING_APPROVED, CLOSING_CONFUSED, ClosingId,
-  ContactId, CONTACTS, DAVI_SAYS, DOC_IDS, DocId, HELENA_SAYS, MARINA_SAYS, RESUMES, SECOND_OPTION,
+  BIAS_REPLIES, BiasId, CANDIDATE_CONFUSED, CANDIDATE_IDS, CANDIDATE_PERSONAL, CANDIDATE_SAYS, CandidateId, CLOSING, CLOSING_APPROVED, CLOSING_ASK_WHY, CLOSING_CONFUSED, ClosingId,
+  ContactId, CONTACTS, CriterionId, DAVI_SAYS, DOC_IDS, DocId, HELENA_SAYS, MARINA_SAYS, PULSES, REPORT_CRITERIA, RESUMES, SECOND_OPTION,
 } from './hrStory';
-import { argumentsIn, isRude, mentioned, readBiasReply, readCandidateEmail, readClosing, readHelenaQuestion, readMarinaQuestion } from './understand';
+import { AD_ERRORS, AD_SAYS, AdEdits, AdLineId, MAX_AD_REVIEWS, reviewAd } from './adReview';
+import { argumentsIn, givesReason, isRude, mentioned, readBiasReply, readCandidateEmail, readClosing, readHelenaQuestion, readMarinaQuestion, reportGaps } from './understand';
 
 /**
  * Motor da "Mesa de trabalho": o estado guarda só o que a pessoa fez, em
@@ -17,13 +18,16 @@ export type WorkdayEvent =
   /** E-mail escrito pela pessoa a um candidato. */
   | { type: 'write'; to: CandidateId; text: string }
   | { type: 'deliver'; order: CandidateId[]; text: string }
+  /** Mandou o anúncio revisado para a Helena. */
+  | { type: 'review'; edits: AdEdits }
   /** Decidiu não responder ao Caio. */
   | { type: 'ignore' };
 
+export type Pulse = 'gostei' | 'nao-gostei' | 'neutro';
 export type Phase = 'work' | 'compare' | 'reflect' | 'done';
 
 export interface WorkdayState {
-  version: 2;
+  version: 3;
   phase: Phase;
   log: WorkdayEvent[];
   /** Itens (mensagens/e-mails) já vistos na tela. */
@@ -31,18 +35,33 @@ export interface WorkdayState {
   order: CandidateId[];
   draft: string;
   notes: string;
+  /** Frases do anúncio alteradas, ainda não enviadas. */
+  adEdits: AdEdits;
+  /** Respostas ao "você gostou disto?", por atividade. */
+  pulses: Record<string, Pulse>;
 }
 
 export const initialState = (): WorkdayState => ({
-  version: 2, phase: 'work', log: [], seen: [], order: [...CANDIDATE_IDS], draft: '', notes: '',
+  version: 3, phase: 'work', log: [], seen: [], order: [...CANDIDATE_IDS], draft: '', notes: '', adEdits: {}, pulses: {},
 });
 
-export type Outcome = 'ok' | 'horario' | 'matricula';
-export const outcomeFor = (first: CandidateId): Outcome =>
+/** `texto`: a pessoa indicada serve, mas a justificativa voltou para ajuste. */
+export type Outcome = 'ok' | 'horario' | 'matricula' | 'texto';
+/** Depois disso a Marina aceita o texto como está: a leitura é por regras e pode errar. */
+export const MAX_TEXT_RETURNS = 2;
+export const outcomeFor = (first: CandidateId): Exclude<Outcome, 'texto'> =>
   first === 'caio' ? 'horario' : first === 'leticia' ? 'matricula' : 'ok';
 
 export interface ChatMessage { id: string; contact: ContactId; mine: boolean; text: string[]; time: string }
 export interface Email { id: string; sent: boolean; person: string; subject: string; body: string[]; time: string; attachments?: DocId[]; candidate?: CandidateId }
+
+export interface AdDesk {
+  available: boolean;
+  done: boolean;
+  submissions: AdEdits[];
+  /** Comentários da Helena no último envio, por frase. */
+  comments: AdEdits;
+}
 
 export interface Desk {
   time: string;
@@ -66,6 +85,11 @@ export interface Desk {
   /** Resultado da última recomendação enviada; null se nenhuma. */
   outcome: Outcome | null;
   deliveries: Extract<WorkdayEvent, { type: 'deliver' }>[];
+  /** Critérios que faltaram no último texto enviado. */
+  gaps: CriterionId[];
+  ad: AdDesk;
+  /** O Caio já pediu o motivo depois de uma resposta vaga. */
+  askedWhy: boolean;
   finished: boolean;
 }
 
@@ -91,16 +115,25 @@ export function derive(log: WorkdayEvent[]): Desk {
   let secondOption = false;
   let outcome: Outcome | null = null;
   let finished = false;
+  let textReturns = 0;
+  let gaps: CriterionId[] = [];
+  let askedWhy = false;
+  const ad: AdDesk = { available: false, done: false, submissions: [], comments: {} };
 
   const say = (id: string, contact: ContactId, text: string[], mine = false) =>
     messages.push({ id, contact, mine, text, time: clock(now) });
   const mail = (email: Omit<Email, 'time'>) => emails.push({ ...email, time: clock(now) });
-  const finish = (id: ClosingId) => {
-    closing = id;
+  /** O dia acaba quando o anúncio foi aprovado e o Caio teve (ou não) um retorno. */
+  const endDay = () => {
+    if (!ad.done || !closing) return;
     finished = true;
+    say('fim', 'helena', ['A Marina me avisou que a vaga está fechada. Encerre por aqui e vamos conversar sobre como foi a sua manhã.']);
+  };
+  const close = (id: ClosingId) => {
+    closing = id;
     now += 5;
     mail({ id: 'caio-fim', sent: false, candidate: 'caio', person: RESUMES.caio.name, subject: CAIO_SUBJECT, body: [CLOSING[id].result] });
-    say('fim', 'helena', ['A Marina me avisou que a vaga está fechada. Encerre por aqui e vamos conversar sobre como foi a sua manhã.']);
+    endDay();
   };
 
   say('oi', 'helena', [
@@ -127,7 +160,7 @@ export function derive(log: WorkdayEvent[]): Desk {
         if (event.id === 'pedido') docsAvailable = true;
         break;
       case 'read-doc':
-        now += event.id === 'vaga' ? 5 : 7;
+        now += event.id === 'vaga' ? 5 : event.id === 'ficha' ? 3 : 7;
         readDocs.push(event.id);
         if (!changed && DOC_IDS.every((id) => readDocs.includes(id))) {
           changed = true;
@@ -148,7 +181,7 @@ export function derive(log: WorkdayEvent[]): Desk {
         now += 2;
         if (to === 'davi') {
           if (!changed) { reply(DAVI_SAYS.antes); break; }
-          if (bias) { reply(DAVI_SAYS.depois); break; }
+          if (bias) { reply(ad.available && !ad.done ? AD_SAYS.daviLembra : DAVI_SAYS.depois); break; }
           if (isRude(text)) { reply(DAVI_SAYS.respeito); break; }
           const intent = readBiasReply(text);
           if (intent === null || intent === 'duvida') { reply(DAVI_SAYS[intent ?? 'nao-entendi']); break; }
@@ -160,7 +193,9 @@ export function derive(log: WorkdayEvent[]): Desk {
           break;
         }
         if (to === 'helena') {
-          reply(isRude(text) ? HELENA_SAYS.respeito : HELENA_SAYS[readHelenaQuestion(text) ?? 'nao-entendi']);
+          const topic = readHelenaQuestion(text) ?? 'nao-entendi';
+          // Antes de o anúncio existir, "publicar" ou "ficha" só pode ser sobre a indicação.
+          reply(isRude(text) ? HELENA_SAYS.respeito : HELENA_SAYS[topic === 'anuncio' && !ad.available ? 'texto' : topic]);
           break;
         }
         if (isRude(text)) { reply(MARINA_SAYS.respeito); break; }
@@ -181,16 +216,21 @@ export function derive(log: WorkdayEvent[]): Desk {
       case 'write': {
         const { to, text } = event;
         const { name } = RESUMES[to];
-        const closingNow = to === 'caio' && outcome === 'ok';
+        const closingNow = to === 'caio' && outcome === 'ok' && !closing;
         const subject = closingNow ? CAIO_SUBJECT : 'Sobre a vaga de estágio';
         mail({ id: `eu-${i}`, sent: true, candidate: to, person: name, subject, body: [text] });
         now += 4;
         const answer = (body: string) => mail({ id: `re-${i}`, sent: false, candidate: to, person: name, subject: `Re: ${subject.replace('Re: ', '')}`, body: [body] });
         if (closingNow) {
-          const intent = readClosing(text);
-          if (intent === 'especifica' || intent === 'generica') {
+          const read = readClosing(text);
+          const intent = askedWhy && read !== 'aprovado' ? (givesReason(text) ? 'especifica' : 'generica') : read;
+          if (intent === 'generica' && !askedWhy) {
+            askedWhy = true;
             closingText = text;
-            finish(intent);
+            answer(CLOSING_ASK_WHY);
+          } else if (intent === 'especifica' || intent === 'generica') {
+            closingText = askedWhy ? `${closingText}\n\n${text}` : text;
+            close(intent);
           } else {
             answer(intent === 'aprovado' ? CLOSING_APPROVED : readCandidateEmail(text) === 'horario' ? CANDIDATE_SAYS.caio.horario : CLOSING_CONFUSED);
           }
@@ -212,7 +252,21 @@ export function derive(log: WorkdayEvent[]): Desk {
           body: [event.text, `Ordem de indicação: ${event.order.map((id, i) => `${i + 1}. ${RESUMES[id].name}`).join(' · ')}`],
         });
         now += 6;
+        gaps = reportGaps(event.text, first);
         outcome = outcomeFor(first);
+        if (outcome === 'ok' && gaps.length && textReturns < MAX_TEXT_RETURNS) {
+          outcome = 'texto';
+          textReturns += 1;
+          mail({
+            id: `marina-${n}`, sent: false, person: CONTACTS.marina.name, subject: 'Re: Indicação para o estágio',
+            body: [
+              'Obrigada por mandar! Antes de eu levar para a diretoria, falta uma parte:',
+              ...REPORT_CRITERIA.filter((c) => gaps.includes(c.id)).map((c) => c.missing),
+              'Ajusta o texto e me manda de novo? Ainda dá tempo.',
+            ],
+          });
+          break;
+        }
         const reply: Record<CandidateId, string[]> = {
           bianca: ['Gostei! Li a parte da padaria e é bem o que a gente vive aqui. Vou chamar a Bianca para começar na segunda.', 'Obrigada por mandar no prazo.'],
           joao: ['Boa escolha para quem escreve o dia inteiro. Ele nunca atendeu público, então vou colocar alguém ao lado dele nas primeiras semanas.', 'Vou chamar o João para começar na segunda. Obrigada!'],
@@ -222,21 +276,40 @@ export function derive(log: WorkdayEvent[]): Desk {
         mail({ id: `marina-${n}`, sent: false, person: CONTACTS.marina.name, subject: 'Re: Indicação para o estágio', body: argumentsIn(event.text).length ? reply[first] : [...reply[first], 'Da próxima vez, me conta o motivo também? Preciso explicar a escolha para a diretoria.'] });
         if (outcome === 'ok') {
           now += 3;
+          say('segunda', 'marina', [SECOND_OPTION.ask]);
+          ad.available = true;
+          say('anuncio', 'davi', AD_SAYS.davi);
+        }
+        break;
+      }
+      case 'review': {
+        const n = ad.submissions.push(event.edits);
+        ad.comments = reviewAd(event.edits);
+        now += 6;
+        const pending = Object.keys(ad.comments).length;
+        if (pending && n < MAX_AD_REVIEWS) { say(`anuncio-${n}`, 'helena', [AD_SAYS.returned(pending)]); break; }
+        ad.done = true;
+        say('anuncio-ok', 'helena', [pending ? AD_SAYS.finished : AD_SAYS.approved]);
+        now += 2;
+        say('anuncio-fim', 'davi', [AD_SAYS.daviFim]);
+        if (!closing && !askedWhy) {
+          now += 1;
           mail({
             id: 'caio', sent: false, candidate: 'caio', person: RESUMES.caio.name, subject: 'Alguma novidade sobre a vaga?',
             body: ['Oi! Tudo bem? Fiz a última etapa na semana passada e queria saber se já tem um resultado.', 'Obrigado, Caio'],
           });
-          say('segunda', 'marina', [SECOND_OPTION.ask]);
         }
+        endDay();
         break;
       }
       case 'ignore':
-        finish('nada');
+        // Responder de forma vaga e parar ali ainda é ter respondido.
+        if (askedWhy) { closing = 'generica'; endDay(); } else close('nada');
         break;
     }
   });
 
-  return { time: clock(now), messages, emails, docsAvailable, readDocs, changed, bias, biasText, closing, closingText, asked, askedBeforeDelivery, personalQuestion, secondOption, outcome, deliveries, finished };
+  return { time: clock(now), messages, emails, docsAvailable, readDocs, changed, bias, biasText, closing, closingText, asked, askedBeforeDelivery, personalQuestion, secondOption, outcome, deliveries, gaps, ad, askedWhy, finished };
 }
 
 /** Leituras repetidas não contam de novo; texto vazio e entregas inválidas são ignorados. */
@@ -246,7 +319,9 @@ export function addEvent(state: WorkdayState, event: WorkdayEvent): WorkdayState
   if (event.type === 'read-email' && state.log.some((e) => e.type === 'read-email' && e.id === event.id)) return state;
   if (event.type === 'read-doc' && desk.readDocs.includes(event.id)) return state;
   if ((event.type === 'say' || event.type === 'write') && !event.text.trim()) return state;
-  if (event.type === 'ignore' && desk.outcome !== 'ok') return state;
+  if (event.type === 'ignore' && (!desk.ad.done || desk.closing)) return state;
+  if (event.type === 'read-doc' && event.id === 'ficha' && !desk.ad.available) return state;
+  if (event.type === 'review' && reviewBlocker(desk, event.edits)) return state;
   if (event.type === 'deliver' && deliveryBlocker(state, desk)) return state;
   return { ...state, log: [...state.log, event] };
 }
@@ -260,10 +335,38 @@ export function deliveryBlocker(state: WorkdayState, desk: Desk): string | null 
   if (!state.seen.includes('mudanca')) return 'A Marina mandou uma mensagem sobre a vaga. Leia antes de enviar.';
   if (!desk.bias) return 'O Davi está esperando sua resposta no chat.';
   const last = desk.deliveries[desk.deliveries.length - 1];
-  if (last && last.order[0] === state.order[0]) return 'A Marina pediu outra indicação. Mude quem está em primeiro lugar.';
+  if (last && desk.outcome === 'texto' && last.order[0] === state.order[0] && last.text === state.draft.trim()) return 'A Marina pediu um ajuste no texto. Veja o que faltou e reescreva.';
+  if (last && desk.outcome !== 'texto' && last.order[0] === state.order[0]) return 'A Marina pediu outra indicação. Mude quem está em primeiro lugar.';
   if (state.draft.trim().length < MIN_TEXT) return 'Escreva pelo menos uma ou duas frases explicando sua escolha.';
   return null;
 }
+
+/** Motivo pelo qual o anúncio ainda não pode ser enviado, ou null. */
+export function reviewBlocker(desk: Desk, edits: AdEdits): string | null {
+  const { ad } = desk;
+  if (!ad.available) return 'O anúncio ainda não chegou.';
+  if (ad.done) return 'Anúncio já aprovado.';
+  if (!desk.readDocs.includes('ficha')) return 'Abra a ficha da vaga antes: é com ela que você confere o anúncio.';
+  const last = ad.submissions[ad.submissions.length - 1];
+  const ids = (Object.keys(ad.comments) as AdLineId[]);
+  if (last && ids.every((id) => (edits[id] ?? null) === (last[id] ?? null))) return 'Ajuste pelo menos uma das frases comentadas pela Helena.';
+  return null;
+}
+
+/** Próxima atividade concluída sobre a qual a pessoa ainda não disse se gostou. */
+export function nextPulse(state: WorkdayState, desk: Desk) {
+  const ready: Record<string, boolean> = {
+    comparar: desk.changed, mudanca: !!desk.bias, escrever: desk.outcome === 'ok', revisar: desk.ad.done, dificil: !!desk.closing && desk.closing !== 'nada',
+  };
+  return PULSES.find((p) => ready[p.id] && !state.pulses[p.id]) ?? null;
+}
+
+/** Quando cada erro do anúncio foi corrigido. */
+export type AdFound = 'primeira' | 'depois' | 'helena';
+export const adResults = (desk: Desk): { id: AdLineId; found: AdFound }[] =>
+  AD_ERRORS.map(({ id }) => ({
+    id, found: !(id in reviewAd(desk.ad.submissions[0] ?? {})) ? 'primeira' : id in desk.ad.comments ? 'helena' : 'depois',
+  }));
 
 export interface Step { label: string; done: boolean; optional?: boolean }
 export interface StepGroup { title: string; minutes: number; steps: Step[] }
@@ -271,9 +374,14 @@ export interface StepGroup { title: string; minutes: number; steps: Step[] }
 export function stepGroups(state: WorkdayState, desk: Desk): StepGroup[] {
   const cvs = CANDIDATE_IDS.filter((id) => desk.readDocs.includes(id)).length;
   const delivery: Step[] = [{ label: 'Enviar sua indicação à Marina', done: desk.deliveries.length > 0 }];
-  if (desk.deliveries.some((d) => outcomeFor(d.order[0]) !== 'ok')) {
-    delivery.push({ label: 'Rever a indicação que não pôde ser aceita', done: desk.outcome === 'ok' });
+  if (desk.deliveries.length > 1 || (desk.outcome && desk.outcome !== 'ok')) {
+    delivery.push({ label: 'Ajustar a indicação que voltou', done: desk.outcome === 'ok' });
   }
+  const review: Step[] = [
+    { label: 'Ler a ficha da vaga', done: desk.readDocs.includes('ficha') },
+    { label: 'Enviar o anúncio revisado à Helena', done: desk.ad.submissions.length > 0 },
+  ];
+  if (desk.ad.submissions.length > 1 || (desk.ad.submissions.length && !desk.ad.done)) review.push({ label: 'Ajustar as frases comentadas', done: desk.ad.done });
   return [
     { title: 'Entender o pedido', minutes: 2, steps: [
       { label: 'Ler a mensagem da Helena', done: state.seen.includes('oi') },
@@ -289,6 +397,7 @@ export function stepGroups(state: WorkdayState, desk: Desk): StepGroup[] {
       { label: 'Confirmar o novo horário com os candidatos', done: desk.asked.length > 0, optional: true },
     ] },
     { title: 'Indicar', minutes: 4, steps: delivery },
+    { title: 'Conferir o anúncio feito por IA', minutes: 4, steps: review },
     { title: 'Dar um retorno', minutes: 2, steps: [
       { label: 'Dizer à Marina quem é a segunda opção', done: desk.secondOption, optional: true },
       { label: 'Escrever para o Caio', done: desk.finished },
@@ -306,6 +415,8 @@ export function feedback(desk: Desk): FeedbackItem[] {
   const final = firsts[firsts.length - 1];
   const { bias, closing } = desk;
   const reasons = argumentsIn(desk.deliveries[desk.deliveries.length - 1]?.text ?? '');
+  const ads = adResults(desk);
+  const spotted = ads.filter((a) => a.found === 'primeira').length;
   return [
     firsts.includes('leticia')
       ? { good: false, title: 'Requisito obrigatório', text: 'Sua primeira indicação foi a Letícia, que já se formou. O estágio exige matrícula, por isso esse item vem antes de qualquer experiência.' }
@@ -319,6 +430,9 @@ export function feedback(desk: Desk): FeedbackItem[] {
     reasons.length >= 2
       ? { good: true, title: 'Argumento', text: `Sua justificativa falou sobre ${reasons.slice(0, -1).join(', ')} e ${reasons[reasons.length - 1]}. São motivos ligados à vaga.` }
       : { good: false, title: 'Argumento', text: 'Sua justificativa trouxe poucos motivos ligados à vaga. Matrícula, horário e escrita eram os que mais pesavam para a Marina.' },
+    spotted === ads.length
+      ? { good: true, title: 'Revisão do anúncio', text: 'Você achou os três erros da IA no primeiro envio, comparando com a ficha.' }
+      : { good: false, title: 'Revisão do anúncio', text: `No primeiro envio, você achou ${spotted} dos 3 erros da IA. Texto de IA costuma soar certo mesmo quando inventa, por isso vale conferir frase por frase.` },
     desk.personalQuestion
       ? { good: false, title: 'Critério justo', text: 'Você perguntou sobre a vida pessoal de alguém. Filhos, estado civil e idade não podem pesar na seleção. Pergunte só o que o trabalho exige.' }
       : bias === 'aceitar'

@@ -5,12 +5,14 @@ import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { addEvent, deliveryBlocker, derive, Desk, WorkdayEvent, WorkdayState } from '@/features/workday/engine';
 import {
-  CANDIDATE_IDS, CandidateId, ContactId, CONTACTS, DOC_IDS, DocId, GLOSSARY, JOB_DESCRIPTION, RESUMES,
+  CANDIDATE_IDS, CandidateId, ContactId, CONTACTS, DOC_IDS, DocId, CLOSING_CRITERIA, GLOSSARY, JOB_DESCRIPTION, REPORT_CRITERIA, RESUMES,
 } from '@/features/workday/hrStory';
+import { JOB_SHEET } from '@/features/workday/adReview';
 import { isCrisis } from '@/features/workday/understand';
 import Composer, { SupportPanel } from './Composer';
+import Criteria from './Criteria';
 
-export type AppId = 'chat' | 'mail' | 'docs' | 'report' | 'glossary' | 'notes';
+export type AppId = 'chat' | 'mail' | 'docs' | 'report' | 'review' | 'glossary' | 'notes';
 
 export interface Selection {
   contact: ContactId | null;
@@ -26,7 +28,7 @@ export interface AppProps {
   selection: Selection;
   select: (next: Partial<Selection>) => void;
   send: (event: WorkdayEvent) => void;
-  update: (patch: Partial<Pick<WorkdayState, 'order' | 'draft' | 'notes'>>) => void;
+  update: (patch: Partial<Pick<WorkdayState, 'order' | 'draft' | 'notes' | 'adEdits' | 'pulses'>>) => void;
   open: (app: AppId, next?: Partial<Selection>) => void;
 }
 
@@ -67,6 +69,7 @@ const chatHint = (contact: ContactId, desk: Desk): string => {
   if (contact === 'davi' && desk.changed && !desk.bias) return 'O Davi quer saber o que você acha. Responda com as suas palavras.';
   if (contact === 'marina' && desk.outcome === 'ok' && !desk.secondOption) return 'Diga o nome da segunda opção e o motivo.';
   if (contact === 'marina' && desk.changed && !desk.outcome) return 'Pode perguntar sobre horário, perfil ou bolsa. A indicação vai pelo aplicativo Indicação.';
+  if (contact === 'helena' && desk.ad.available && !desk.ad.done) return 'Se travar na revisão do anúncio, pergunte à Helena.';
   if (contact === 'helena') return 'Pode perguntar sobre a vaga, os currículos, o prazo ou o texto.';
   return 'Resposta automática. Não escreva dados pessoais.';
 };
@@ -141,6 +144,7 @@ export const MailApp = ({ state, desk, selection, select, send, open }: AppProps
   const { compose } = selection;
   const email = compose ? undefined : desk.emails.find((e) => e.id === selection.email);
   const back = () => select({ email: null, compose: null });
+  const closingCaio = (candidate?: CandidateId) => candidate === 'caio' && desk.outcome === 'ok' && !desk.closing;
   /** Envia e já abre a resposta. */
   const write = (event: WorkdayEvent) => {
     const replies = derive(addEvent(state, event).log).emails.filter((e) => !e.sent);
@@ -191,13 +195,14 @@ export const MailApp = ({ state, desk, selection, select, send, open }: AppProps
             )}
             {!email.sent && !desk.finished && (email.candidate ? (
               <div className="mt-6 space-y-3 border-t pt-4">
+                {closingCaio(email.candidate) && <Criteria title="Uma boa resposta aqui" items={CLOSING_CRITERIA.map((label) => ({ label }))} />}
                 <Composer
                   key={email.id} id="mail-reply" kind="email" label={`Responder a ${email.person}`} submitLabel="Enviar resposta" placeholder="Escreva sua resposta"
-                  hint={email.candidate === 'caio' && desk.outcome === 'ok' ? 'O Caio não ficou com a vaga. Conte o que aconteceu do jeito que você gostaria de ouvir.' : undefined}
+                  hint={!closingCaio(email.candidate) ? undefined : desk.askedWhy ? 'Ele quer saber o motivo. Você pode tentar de novo.' : 'O Caio não ficou com a vaga. Conte o que aconteceu do jeito que você gostaria de ouvir.'}
                   onSend={(text) => write({ type: 'write', to: email.candidate!, text })}
                 />
-                {email.candidate === 'caio' && desk.outcome === 'ok' && (
-                  <Button variant="ghost" className="min-h-11" onClick={() => write({ type: 'ignore' })}>Encerrar o dia sem responder</Button>
+                {closingCaio(email.candidate) && desk.ad.done && (
+                  <Button variant="ghost" className="min-h-11" onClick={() => write({ type: 'ignore' })}>{desk.askedWhy ? 'Encerrar o dia assim' : 'Encerrar o dia sem responder'}</Button>
                 )}
               </div>
             ) : (
@@ -210,7 +215,7 @@ export const MailApp = ({ state, desk, selection, select, send, open }: AppProps
   );
 };
 
-export const docName = (id: DocId) => (id === 'vaga' ? 'Descrição da vaga' : RESUMES[id].name);
+export const docName = (id: DocId) => (id === 'vaga' ? 'Descrição da vaga' : id === 'ficha' ? 'Ficha: Auxiliar' : RESUMES[id].name);
 
 const Sections = ({ sections }: { sections: { title: string; items: string[] }[] }) => (
   <div className="mt-4 space-y-4 text-sm">
@@ -226,11 +231,12 @@ const Sections = ({ sections }: { sections: { title: string; items: string[] }[]
 export const DocsApp = ({ desk, selection, select, open }: AppProps) => {
   if (!desk.docsAvailable) return <Empty>Nenhum documento ainda. Eles chegam pelo e-mail da Helena.</Empty>;
   const { doc } = selection;
-  const resume = doc && doc !== 'vaga' ? RESUMES[doc] : null;
+  const resume = doc && doc !== 'vaga' && doc !== 'ficha' ? RESUMES[doc] : null;
+  const docs: DocId[] = desk.ad.available ? ['ficha', ...DOC_IDS] : DOC_IDS;
   return (
     <Split
       showDetail={!!doc}
-      list={DOC_IDS.map((id) => (
+      list={docs.map((id) => (
         <button key={id} type="button" className={rowClass(id === doc)} onClick={() => select({ doc: id })}>
           <FileText className="h-4 w-4 shrink-0 text-primary dark:text-violet-300" aria-hidden="true" />
           <span className="min-w-0">{docName(id)}</span>
@@ -251,6 +257,13 @@ export const DocsApp = ({ desk, selection, select, open }: AppProps) => {
                     <Button variant="outline" className="h-auto min-h-11 whitespace-normal" onClick={() => open('mail', { compose: doc as CandidateId })}><Send aria-hidden="true" /> Escrever para {resume.name.split(' ')[0]}</Button>
                   </div>
                 )}
+              </>
+            ) : doc === 'ficha' ? (
+              <>
+                <h3 className="text-lg font-semibold">{JOB_SHEET.title}</h3>
+                <p className="text-sm text-muted-foreground">Documento oficial, aprovado pela Helena e pela Marina.</p>
+                <Sections sections={JOB_SHEET.sections} />
+                <Button variant="outline" className="mt-6 min-h-11" onClick={() => open('review')}>Ir para a revisão do anúncio</Button>
               </>
             ) : (
               <>
@@ -311,6 +324,10 @@ export const ReportApp = ({ state, desk, send, update, open }: AppProps) => {
           ))}
         </ol>
       </div>
+      <Criteria
+        title={desk.outcome === 'texto' ? 'O que a Marina achou do último texto' : 'O que a Marina espera do texto'}
+        items={REPORT_CRITERIA.map((c) => ({ label: c.label, missing: desk.outcome === 'texto' ? desk.gaps.includes(c.id) : undefined }))}
+      />
       <div>
         <label htmlFor="workday-text" className="mb-2 block text-sm font-medium">2. Explique sua escolha em poucas linhas</label>
         <Textarea id="workday-text" rows={5} value={state.draft} readOnly={accepted} maxLength={800} placeholder="Marina, indico… porque…" onChange={(e) => update({ draft: e.target.value })} />
@@ -319,7 +336,7 @@ export const ReportApp = ({ state, desk, send, update, open }: AppProps) => {
         <p className="rounded-md bg-emerald-100 p-3 text-sm text-emerald-950 dark:bg-emerald-950 dark:text-emerald-100">Indicação enviada e aceita pela Marina.</p>
       ) : (
         <div className="space-y-2">
-          <Button className="min-h-11" onClick={submit}><Send aria-hidden="true" /> Enviar para a Marina</Button>
+          <Button className="min-h-11" onClick={submit}><Send aria-hidden="true" /> {desk.deliveries.length ? 'Enviar de novo para a Marina' : 'Enviar para a Marina'}</Button>
           <p role="status" className="min-h-5 text-sm text-destructive dark:text-red-300">{tried && blocker}</p>
         </div>
       )}
