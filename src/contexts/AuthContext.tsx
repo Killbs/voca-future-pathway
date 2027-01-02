@@ -60,6 +60,8 @@ export interface User {
   guardianConsentAt: string | null;
   /** Tags do perfil, escolhidas pela pessoa (ver src/features/portrait/interests.ts). */
   interests: string[];
+  /** Carreiras que a pessoa marcou como "não é para mim". */
+  dismissedCareers?: string[];
   targetProfession?: string;
   country?: string;
   state?: string;
@@ -113,6 +115,7 @@ const CORE_KEYS = ['name', 'avatarUrl', 'status'] as const;
 // Campos sem coluna própria ainda — persistidos em profiles.preferences (JSONB catch-all), ver docs/architecture.md.
 const PREFERENCE_KEYS = [
   'interests',
+  'dismissedCareers',
   'targetProfession',
   'country',
   'state',

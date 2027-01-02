@@ -55,6 +55,19 @@ describe('Minha Persona e Dashboard', () => {
     expect(screen.getByText('0 de 8')).toBeInTheDocument();
   });
 
+  it('"Não é para mim" salva a carreira descartada, e dá para trazer de volta', async () => {
+    auth.value = { user: user({ interests: ['Tecnologia'] }), updateUser };
+    const view = open('perfil');
+    press('Não é para mim: Desenvolvimento de Software');
+    await waitFor(() => expect(updateUser).toHaveBeenCalledWith({ dismissedCareers: ['dev_software'] }));
+    view.unmount();
+    auth.value = { user: user({ interests: ['Tecnologia'], dismissedCareers: ['dev_software'] }), updateUser };
+    open('perfil');
+    expect(screen.queryByRole('link', { name: 'Desenvolvimento de Software' })).not.toBeInTheDocument();
+    press('Trazer de volta Desenvolvimento de Software');
+    await waitFor(() => expect(updateUser).toHaveBeenLastCalledWith({ dismissedCareers: [] }));
+  });
+
   it('as duas telas mostram a mesma persona, os mesmos interesses e a mesma primeira sugestão', () => {
     auth.value = { user: user({ interests: ['Tecnologia'], enneagramResult: enneagramTypes[4] }), updateUser };
     ['perfil', 'dashboard'].forEach((page) => {

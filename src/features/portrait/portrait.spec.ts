@@ -1,19 +1,19 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { User } from '@/contexts/AuthContext';
 import { enneagramTypes } from '@/data/enneagramTypes';
-import { findProfessionFutureVisionByKey } from '@/data/professionFutureVision';
 import { saveCaseExperience, saveExperience } from '@/features/workday/storage';
 import { checkInterest, INTERESTS, MAX_INTERESTS, readInterests } from './interests';
-import { suggestCareers } from './suggest';
+import { CAREERS, findCareer } from './careers';
+import { suggestCareers, WEIGHTS } from './suggest';
 import { buildPortrait } from './portrait';
 
 const day = (wouldDo: 'sim' | 'talvez' | 'nao') => ({ completedAt: '2027-01-02', feelings: {}, wouldDo });
-const none = { interests: [], typeIds: [], experiences: {} };
+const none = { interests: [], typeIds: [], experiences: {}, riasec: null, dismissed: [] };
 
 describe('interesses', () => {
   it('a lista não repete nomes e cada carreira ligada existe na plataforma', () => {
     expect(new Set(INTERESTS.map((item) => item.label)).size).toBe(INTERESTS.length);
-    INTERESTS.forEach((item) => item.careers.forEach((key) => expect(key === 'marketing' || findProfessionFutureVisionByKey(key)).toBeTruthy()));
+    INTERESTS.forEach((item) => item.careers.forEach((key) => expect(findCareer(key)).toBeTruthy()));
   });
   it('quem nunca escolheu não recebe tags prontas', () => expect(readInterests({})).toEqual([]));
   it('aproveita o campo antigo de Configurações, mas a escolha nova vale mais, mesmo vazia', () => {
@@ -36,21 +36,38 @@ describe('interesses', () => {
 });
 
 describe('sugestões', () => {
-  it('sem nada marcado, não inventa sugestão', () => expect(suggestCareers(none)).toEqual([]));
-  it('Tecnologia traz o caso de Dev primeiro, com o motivo', () => {
-    const [first] = suggestCareers({ ...none, interests: ['Tecnologia', 'Jogos'] });
-    expect(first).toMatchObject({ key: 'dev_software', reason: 'Porque você marcou Tecnologia e Jogos.', action: { to: '/dashboard/simulador/dev_software/mesa' } });
+  const keys = (input: object) => suggestCareers({ ...none, ...input }).suggestions.map((item) => item.key);
+  const flat = { R: 50, I: 50, A: 50, S: 50, E: 50, C: 50 };
+
+  it('sem nada marcado, não inventa sugestão nem surpresa', () => expect(suggestCareers(none)).toEqual({ suggestions: [], surprise: null }));
+  it('todo interesse da lista leva a alguma carreira', () => INTERESTS.forEach((item) => expect(keys({ interests: [item.label] }).length).toBeGreaterThan(0)));
+  it('Tecnologia e Jogos trazem o caso de Dev primeiro, com o motivo', () => {
+    expect(suggestCareers({ ...none, interests: ['Tecnologia', 'Jogos'] }).suggestions[0]).toMatchObject({ key: 'dev_software', reason: 'Porque você marcou Tecnologia e Jogos.', action: { to: '/dashboard/simulador/dev_software/mesa' } });
   });
-  it('a persona também conta, e isso é dito', () => {
-    expect(suggestCareers({ ...none, typeIds: [5] })[0].reason).toBe('Porque você tem uma persona que combina com ela.');
+  it('a ordem de peso é vivência, RIASEC, interesses e persona', () => {
+    const { livedYes, riasecMax, interestMax, persona } = WEIGHTS;
+    expect([livedYes, riasecMax, interestMax, persona]).toEqual([...[livedYes, riasecMax, interestMax, persona]].sort((a, b) => b - a));
+    const input = { interests: ['Natureza e animais'], typeIds: [8], riasec: { ...flat, A: 100 }, experiences: { hr_manager: day('sim') } };
+    const order = keys(input);
+    expect(order[0]).toBe('hr_manager');
+    expect(order.indexOf('design')).toBeLessThan(order.indexOf('veterinaria'));
+    expect(order.indexOf('veterinaria')).toBeLessThan(order.indexOf('empreendedorismo'));
   });
-  it('depois de viver o caso: "faria" sobe, "não faria" some', () => {
-    const interests = ['Debates', 'Tecnologia', 'Jogos'];
-    const yes = suggestCareers({ ...none, interests, experiences: { advocacia: day('sim') } });
-    expect(yes[0]).toMatchObject({ key: 'advocacia', action: { to: '/dashboard/futuro?profession=advocacia' } });
-    expect(suggestCareers({ ...none, interests, experiences: { advocacia: day('nao') } }).map((s) => s.key)).not.toContain('advocacia');
+  it('quem respondeu tudo igual no RIASEC não ganha sugestão por ele', () => expect(keys({ riasec: flat })).toEqual([]));
+  it('"não faria" e "não é para mim" tiram a carreira, até da surpresa', () => {
+    const interests = ['Debates'];
+    expect(keys({ interests, experiences: { advocacia: day('nao') } })).not.toContain('advocacia');
+    const dismissed = CAREERS.map((career) => career.key).filter((key) => key !== 'jornalismo');
+    expect(suggestCareers({ ...none, interests, dismissed })).toMatchObject({ suggestions: [{ key: 'jornalismo' }], surprise: null });
   });
-  it('texto próprio não muda a sugestão', () => expect(suggestCareers({ ...none, interests: ['Astronomia'] })).toEqual([]));
+  it('a surpresa não repete as sugestões, é de outro tipo e muda com a semana', () => {
+    const at = (date: string) => suggestCareers({ ...none, interests: ['Tecnologia'], now: new Date(date) });
+    const { suggestions, surprise } = at('2027-01-04');
+    expect(suggestions.map((item) => item.key)).not.toContain(surprise!.key);
+    expect(findCareer(surprise!.key)!.riasec[0]).not.toBe('I');
+    expect(at('2027-01-11').surprise!.key).not.toBe(surprise!.key);
+  });
+  it('texto próprio não muda a sugestão', () => expect(keys({ interests: ['Astronomia'] })).toEqual([]));
 });
 
 describe('retrato', () => {
@@ -59,19 +76,19 @@ describe('retrato', () => {
   beforeEach(() => localStorage.clear());
 
   it('conta nova começa sem persona, sem símbolo e sem conquistas', () => {
-    const portrait = buildPortrait(user, false);
+    const portrait = buildPortrait(user, null);
     expect(portrait).toMatchObject({ mascot: null, achievements: [], lived: 0 });
     expect(portrait.next?.id).toBe('persona');
   });
   it('o símbolo é sempre o da persona', () => {
-    enneagramTypes.forEach((t) => expect(buildPortrait({ ...user, enneagramResult: t }, false).mascot?.enneagramId).toBe(t.id));
+    enneagramTypes.forEach((t) => expect(buildPortrait({ ...user, enneagramResult: t }, null).mascot?.enneagramId).toBe(t.id));
   });
   it('empate mostra as duas personas', () => {
-    const portrait = buildPortrait({ ...user, enneagramResult: type(2), enneagramV2: { isTie: true, tiedTypeIds: [2, 9], wing: null, secondaryTendencyTypeId: null, inconsistentTypeIds: [] } }, false);
+    const portrait = buildPortrait({ ...user, enneagramResult: type(2), enneagramV2: { isTie: true, tiedTypeIds: [2, 9], wing: null, secondaryTendencyTypeId: null, inconsistentTypeIds: [] } }, null);
     expect(portrait.name).toBe('O Conector Empático e O Mediador Harmonioso');
   });
   it('conquistas só com o que foi feito: três casos para Explorador', () => {
-    const titles = () => buildPortrait(user, false).achievements.map((a) => a.title);
+    const titles = () => buildPortrait(user, null).achievements.map((a) => a.title);
     saveExperience('u1', day('sim')); saveCaseExperience('u1', 'marketing', day('sim'));
     expect(titles()).toEqual(['Mão na Massa']);
     saveCaseExperience('u1', 'advocacia', day('sim'));

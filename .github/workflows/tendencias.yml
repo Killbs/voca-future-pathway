@@ -1,0 +1,85 @@
+# Motor de tendências: toda semana coleta notícias, escreve e revisa com IA e
+# publica no site sem aprovação humana (decisão do produto, jan/2027).
+#
+# Pré-requisito (uma vez, no GitHub): Settings → Secrets and variables →
+# Actions → New repository secret → ANTHROPIC_API_KEY. Sem ele, não publica.
+# Para parar: Actions → Motor de tendências → "..." → Disable workflow.
+# Para desfazer uma edição: reverter o commit "chore(tendencias)".
+name: Motor de tendências
+
+on:
+  schedule:
+    - cron: "20 9 * * 1" # segunda, 06:20 em Brasília
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "scripts/trends/**"
+      - ".github/workflows/tendencias.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  # Em PR, só confere se as fontes respondem. Sem IA, sem segredo, sem gravar.
+  fontes:
+    name: Testar as fontes
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node scripts/trends/run.ts --coleta
+
+  publicar:
+    name: Escrever e publicar
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency: tendencias
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Verificar a chave
+        id: chave
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -n "$ANTHROPIC_API_KEY" ]; then echo "ok=sim" >> "$GITHUB_OUTPUT"
+          else echo "::warning::Falta o segredo ANTHROPIC_API_KEY. Nada foi publicado."; fi
+
+      - name: Coletar, escrever e revisar
+        if: steps.chave.outputs.ok == 'sim'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: node scripts/trends/run.ts
+
+      - name: Conferir a edição
+        if: steps.chave.outputs.ok == 'sim'
+        run: npm ci && npx vitest run src/components/trends
+
+      # Push feito com o token do Actions não dispara outros workflows; por
+      # isso a publicação do site é chamada logo depois.
+      - name: Publicar
+        if: steps.chave.outputs.ok == 'sim'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add src/data/trends.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(tendencias): edição de $(date -u +%F)"
+          git pull --rebase
+          git push
+          gh workflow run pages.yml --ref main

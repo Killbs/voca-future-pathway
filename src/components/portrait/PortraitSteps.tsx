@@ -9,7 +9,7 @@ const PortraitSteps = ({ steps }: { steps: PortraitStep[] }) => {
   return (
     <section aria-labelledby="retrato" className="rounded-2xl border bg-card p-5 sm:p-6">
       <h2 id="retrato" className="text-xl font-semibold">{done === steps.length ? 'Seu retrato está completo' : `Seu retrato tem ${done} de ${steps.length} partes`}</h2>
-      <p className="mt-1 text-muted-foreground">{done === steps.length ? 'Ele continua mudando: viva outras profissões e reveja seus interesses.' : 'Cada parte mostra um lado seu.'}</p>
+      <p className="mt-1 text-muted-foreground">{done === steps.length ? 'Ele continua mudando: viva outras profissões e reveja seus interesses.' : 'Cada parte mostra um lado seu e melhora as sugestões.'}</p>
       <ol className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {steps.map((step) => (
           <li key={step.id} className={cn('flex flex-col rounded-xl p-4', step.done ? 'bg-primary/10' : 'border border-dashed border-muted-foreground/50')}>

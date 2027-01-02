@@ -1,13 +1,16 @@
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Undo2 } from 'lucide-react';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import InterestsDialog from '@/components/portrait/InterestsDialog';
 import InterestTags from '@/components/portrait/InterestTags';
 import PersonaBanner from '@/components/portrait/PersonaBanner';
 import PortraitSteps from '@/components/portrait/PortraitSteps';
 import Suggestions from '@/components/portrait/Suggestions';
+import { useDismissCareer } from '@/components/portrait/useDismissCareer';
 import TestResults from '@/components/test/TestResults';
 import { Button } from '@/components/ui/button';
 import WorkdayCard from '@/components/workday/WorkdayCard';
+import { findCareer } from '@/features/portrait/careers';
 import { usePortrait } from '@/features/portrait/usePortrait';
 
 /**
@@ -16,13 +19,14 @@ import { usePortrait } from '@/features/portrait/usePortrait';
  */
 const ProfilePage = () => {
   const portrait = usePortrait();
+  const { dismissed, restore } = useDismissCareer();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const edit = (open: boolean) => setParams(open ? { editar: 'interesses' } : {}, { replace: true });
 
   if (!portrait) return <DashboardLayout><p>Carregando...</p></DashboardLayout>;
 
-  const { user, types, name, mascot, steps, lived, achievements, suggestions, ready } = portrait;
+  const { user, types, name, mascot, steps, lived, achievements, suggestions, surprise, ready } = portrait;
   const meta = user.enneagramV2;
 
   return (
@@ -51,7 +55,15 @@ const ProfilePage = () => {
         {(types.length > 0 || user.interests.length > 0 || lived > 0) && (
           <section aria-labelledby="sugestoes">
             <h2 id="sugestoes" className="mb-4 text-xl font-semibold">Para você experimentar</h2>
-            <Suggestions items={suggestions.slice(0, 6)} />
+            <Suggestions items={suggestions.slice(0, surprise ? 5 : 6)} surprise={surprise} />
+            {dismissed.length > 0 && (
+              <div className="mt-5">
+                <h3 className="font-semibold">Você descartou</h3>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {dismissed.map((key) => <li key={key}><Button variant="outline" size="sm" className="min-h-11" aria-label={`Trazer de volta ${findCareer(key)?.label}`} onClick={() => restore(key)}><Undo2 aria-hidden="true" /> {findCareer(key)?.label}</Button></li>)}
+                </ul>
+              </div>
+            )}
           </section>
         )}
 

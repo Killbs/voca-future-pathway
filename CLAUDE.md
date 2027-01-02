@@ -30,6 +30,7 @@ Detalhes e decisões técnicas: `docs/architecture.md`.
 - `docs/architecture.md` — stack e decisões técnicas
 - `docs/future-features.md` — ideias futuras em estágio bruto, ainda sem validação nem escopo
 - `docs/visao-de-futuro-spec.md` — spec da Visão de Futuro da Profissão
+- `docs/motor-de-tendencias.md` — como as tendências do mercado são coletadas, escritas e publicadas
 - `docs/eneagrama-teste-completo.md` — instrumento do Eneagrama v2
 - `REVIEW.md` — política de revisão (bugs → segurança → compliance LGPD)
 - `backend/README.md` — guardrails, prompts e setup do backend
