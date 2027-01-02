@@ -1,4 +1,5 @@
-import { ReactNode } from 'react';
+import { ReactNode, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { ShieldAlert } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import DashboardLayout from '@/components/layout/DashboardLayout';
@@ -12,14 +13,13 @@ import { getDemoGuardianToken } from '@/demo/demoApi';
  * Wrapper reutilizável (análogo a `ProtectedRoute`) para features
  * sensíveis — decisão de produto já tomada (docs/backlog.md, item P0
  * "Gating de features para menor + consentimento do responsável"):
- * simulador de carreira com IA e mentorias/comunidades (contato com adulto
- * desconhecido) ficam bloqueados para usuário menor de idade sem
+ * simulador de carreira com IA fica bloqueado (e qualquer área futura de
+ * contato com adulto desconhecido)  para usuário menor de idade sem
  * consentimento do responsável confirmado. Cadastro, teste vocacional e
  * relatório básico NÃO usam este wrapper.
  *
  * Bloqueia acesso direto pela URL, não só o menu — envolve a rota inteira
- * (ver src/App.tsx: `/simulador`, `/dashboard/simulador`,
- * `/dashboard/mentorias`), então digitar a URL direto também cai aqui.
+ * (ver src/App.tsx: `/simulador`, `/dashboard/simulador`), então digitar a URL direto também cai aqui.
  *
  * Deslogado NÃO é gating de menor — é o fluxo normal (rota pública, como
  * `/simulador`, ou `ProtectedRoute` já teria redirecionado pra /login
@@ -27,6 +27,17 @@ import { getDemoGuardianToken } from '@/demo/demoApi';
  */
 const RequiresGuardianConsent = ({ children }: { children: ReactNode }) => {
   const { isAuthenticated, isLoading, user } = useAuth();
+  const queryClient = useQueryClient();
+  const [checking, setChecking] = useState(false);
+  const [message, setMessage] = useState('');
+  // A página também confere sozinha a cada 10 s (AuthContext). O botão é para quem não quer esperar.
+  const check = async () => {
+    setChecking(true);
+    setMessage('');
+    await queryClient.refetchQueries({ queryKey: ['me'] });
+    setChecking(false);
+    setMessage('A autorização ainda não chegou. Peça para conferirem o e-mail, inclusive o spam.');
+  };
 
   // Sessão ainda hidratando — evita mostrar o conteúdo sensível por um
   // instante antes de sabermos se o usuário é menor sem consentimento
@@ -57,7 +68,7 @@ const RequiresGuardianConsent = ({ children }: { children: ReactNode }) => {
           </CardHeader>
           <CardContent className="text-sm text-muted-foreground">
             Pedimos a autorização do seu responsável no cadastro, com o e-mail informado. Assim que ele
-            confirmar, esta área é liberada automaticamente — não é preciso fazer nada aqui.
+            confirmar, esta página abre sozinha. Enquanto isso, você pode explorar as carreiras e completar seu retrato.
             {isDemoMode && getDemoGuardianToken(user.id) && (
               // Só no build demo: não há e-mail real, então oferecemos o link
               // que o responsável receberia, para quem testa ver o fluxo inteiro.
@@ -67,7 +78,9 @@ const RequiresGuardianConsent = ({ children }: { children: ReactNode }) => {
                 </Link>
               </Button>
             )}
-            <Button asChild className="mt-3 w-full">
+            <Button className="mt-4 w-full" disabled={checking} onClick={check}>{checking ? 'Verificando…' : 'Meu responsável já autorizou'}</Button>
+            <p aria-live="polite" className="mt-2">{message}</p>
+            <Button asChild variant="ghost" className="mt-3 w-full">
               <Link to="/dashboard">Voltar ao painel</Link>
             </Button>
           </CardContent>

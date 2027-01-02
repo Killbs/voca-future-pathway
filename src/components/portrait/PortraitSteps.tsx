@@ -3,14 +3,14 @@ import { ArrowRight, Check } from 'lucide-react';
 import type { PortraitStep } from '@/features/portrait/portrait';
 import { cn } from '@/lib/utils';
 
-/** As quatro partes do retrato: o que a pessoa já descobriu e o que falta. */
+/** As partes do retrato: o que a pessoa já descobriu e o que falta. */
 const PortraitSteps = ({ steps }: { steps: PortraitStep[] }) => {
   const done = steps.filter((step) => step.done).length;
   return (
     <section aria-labelledby="retrato" className="rounded-2xl border bg-card p-5 sm:p-6">
       <h2 id="retrato" className="text-xl font-semibold">{done === steps.length ? 'Seu retrato está completo' : `Seu retrato tem ${done} de ${steps.length} partes`}</h2>
       <p className="mt-1 text-muted-foreground">{done === steps.length ? 'Ele continua mudando: viva outras profissões e reveja seus interesses.' : 'Cada parte mostra um lado seu e melhora as sugestões.'}</p>
-      <ol className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <ol className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {steps.map((step) => (
           <li key={step.id} className={cn('flex flex-col rounded-xl p-4', step.done ? 'bg-primary/10' : 'border border-dashed border-muted-foreground/50')}>
             <h3 className="flex items-center gap-2 font-semibold">

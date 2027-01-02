@@ -7,7 +7,7 @@
  * Todos os testes de texto (`RegExp` e funções) recebem o texto normalizado:
  * minúsculo e sem acentos (`normalize`).
  */
-export type CaseKey = 'dev_software' | 'advocacia' | 'marketing';
+export type CaseKey = 'dev_software' | 'advocacia' | 'marketing' | 'enfermagem' | 'educacao' | 'meio_ambiente';
 export type Role = 'manager' | 'stakeholder' | 'colleague';
 type Matches = (text: string) => boolean;
 

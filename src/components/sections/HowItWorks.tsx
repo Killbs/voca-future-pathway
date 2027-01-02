@@ -19,8 +19,8 @@ const steps = [
   },
   {
     icon: Handshake,
-    title: "Acelere sua Jornada",
-    description: "Em breve: mentores, comunidades e vagas para apoiar seus próximos passos."
+    title: "Siga um plano",
+    description: "Escolha uma carreira e dê cinco passos pequenos para saber se ela é para você."
   }
 ];
 

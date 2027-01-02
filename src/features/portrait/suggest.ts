@@ -88,11 +88,13 @@ export function suggestCareers({ interests, typeIds, experiences, riasec, dismis
         marked.length > 0 && `marcou ${list(marked)}`,
         persona && 'tem uma persona que combina com ela',
       ].filter((reason): reason is string => !!reason);
+      // Empate: vale a ordem em que a carreira aparece no interesse, da mais para a menos ligada.
+      const order = Math.min(...interests.map(findInterest).map((item) => item?.careers.indexOf(career.key) ?? -1).map((i) => (i < 0 ? 99 : i)), 99);
       const score = lived + fit + Math.min(WEIGHTS.interestMax, marked.length * WEIGHTS.interest) + (persona ? WEIGHTS.persona : 0);
-      return { career, score, suggestion: suggestionFor(career, experience, `Porque você ${list(reasons)}.`) };
+      return { career, score, order, suggestion: suggestionFor(career, experience, `Porque você ${list(reasons)}.`) };
     })
     .filter(({ score }) => score > 0)
-    .sort((a, b) => b.score - a.score);
+    .sort((a, b) => b.score - a.score || a.order - b.order);
 
   // Fora do óbvio: nada aponta para ela, e o tipo de atividade é outro.
   const shown = ranked.slice(0, 3).map(({ career }) => career.riasec[0]);

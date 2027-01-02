@@ -20,7 +20,7 @@ const DemoBanner = () => {
   return (
     <div
       role="note"
-      className="fixed bottom-0 inset-x-0 z-[60] shadow-md bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200 text-xs sm:text-sm px-3 py-2 flex items-center justify-center gap-x-2 sm:gap-x-3 whitespace-nowrap"
+      className="print:hidden fixed bottom-0 inset-x-0 z-[60] shadow-md bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200 text-xs sm:text-sm px-3 py-2 flex items-center justify-center gap-x-2 sm:gap-x-3 whitespace-nowrap"
     >
       <span className="inline-flex items-center gap-1.5 font-semibold">
         <FlaskConical className="h-4 w-4" aria-hidden="true" /> <span className="sm:hidden">Demo</span>

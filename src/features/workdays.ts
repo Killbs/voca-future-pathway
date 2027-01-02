@@ -31,6 +31,9 @@ export const WORKDAYS: WorkdayEntry[] = [
   fromCase('dev_software'),
   fromCase('advocacia'),
   fromCase('marketing'),
+  fromCase('enfermagem'),
+  fromCase('educacao'),
+  fromCase('meio_ambiente'),
 ];
 
 /** O que a pessoa já fez nesta simulação, neste navegador. */

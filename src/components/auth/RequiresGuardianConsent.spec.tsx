@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import RequiresGuardianConsent from './RequiresGuardianConsent';
 
@@ -17,7 +18,7 @@ function renderGuarded() {
     <RequiresGuardianConsent>
       <div>Conteúdo sensível</div>
     </RequiresGuardianConsent>,
-    { wrapper: MemoryRouter },
+    { wrapper: ({ children }) => <QueryClientProvider client={new QueryClient()}><MemoryRouter>{children}</MemoryRouter></QueryClientProvider> },
   );
 }
 
@@ -57,6 +58,13 @@ describe('RequiresGuardianConsent', () => {
     expect(screen.getByTestId('layout-com-menu')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Voltar ao painel' })).toHaveAttribute('href', '/dashboard');
     expect(screen.queryByText('Conteúdo sensível')).not.toBeInTheDocument();
+  });
+
+  it('"Meu responsável já autorizou" confere de novo e diz se ainda não chegou', async () => {
+    mockUseAuth.mockReturnValue({ isAuthenticated: true, isLoading: false, user: { isMinor: true, guardianConsentAt: null } });
+    renderGuarded();
+    fireEvent.click(screen.getByRole('button', { name: 'Meu responsável já autorizou' }));
+    expect(await screen.findByText(/ainda não chegou/)).toBeInTheDocument();
   });
 
   it('libera usuário menor COM consentimento do responsável confirmado', () => {

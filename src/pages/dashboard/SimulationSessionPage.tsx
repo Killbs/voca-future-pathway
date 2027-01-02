@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { api, ApiError, SceneDto } from '@/lib/api';
 import { useTypewriter } from '@/hooks/useTypewriter';
-import { professionsData } from '@/components/sections/simulator/ProfessionCards';
+import { findTextSimulation } from '@/data/textSimulations';
 import { isDemoMode } from '@/demo/demoMode';
 
 /**
@@ -22,9 +22,7 @@ import { isDemoMode } from '@/demo/demoMode';
  * incluir o id devolvido — assim um F5 no meio da simulação recarrega o
  * estado via GET /simulator/sessions/:id em vez de começar tudo de novo.
  *
- * Cabeçalho/ícone: resolvidos a partir de `professionsData`
- * (`ProfessionCards.tsx`), casando por `simulationRoute` — não duplica um
- * segundo catálogo de nomes de profissão no front. `professionKey` que não
+ * Cabeçalho/ícone: vêm de `data/textSimulations.ts`. `professionKey` que não
  * bate com nenhuma entrada conhecida (usuário digitando URL à mão)
  * redireciona pra `/dashboard/simulador` em vez de quebrar a tela.
  */
@@ -35,9 +33,7 @@ const SimulationSessionPage = () => {
   }>();
   const navigate = useNavigate();
 
-  const profession = professionsData.find(
-    (p) => p.simulationRoute === `/dashboard/simulador/${professionKeyParam}`,
-  );
+  const profession = findTextSimulation(professionKeyParam);
 
   const [sessionId, setSessionId] = useState<string | null>(sessionIdParam ?? null);
   const [scene, setScene] = useState<SceneDto | null>(null);
@@ -94,7 +90,7 @@ const SimulationSessionPage = () => {
   }, []);
 
   // `professionKey` que não bate com nenhuma entrada conhecida de
-  // `professionsData` (ex.: usuário digitando a URL à mão) — redireciona
+  // `textSimulations` (ex.: usuário digitando a URL à mão) — redireciona
   // pra `/dashboard/simulador` em vez de tentar iniciar/carregar uma
   // simulação com profissão desconhecida.
   useEffect(() => {
@@ -158,9 +154,9 @@ const SimulationSessionPage = () => {
     <DashboardLayout>
       <div className="flex flex-col gap-8 max-w-3xl mx-auto">
         <div className="flex items-center gap-4 animate-fade-in">
-          <div className="bg-muted p-3 rounded-lg">{profession.icon}</div>
+          <div className="bg-muted p-3 rounded-lg"><profession.icon className="h-10 w-10 text-primary dark:text-violet-300" aria-hidden="true" /></div>
           <div>
-            <h1 className="text-2xl font-bold">{profession.title}</h1>
+            <h1 className="text-2xl font-bold">{profession.profession}</h1>
             <p className="text-muted-foreground">
               {isDemoMode
                 ? 'Roteiro de demonstração (na versão completa, a cena é gerada por IA) — suas escolhas moldam o dia.'

@@ -63,6 +63,10 @@ export function clearCase(userId: string, key: string) {
   [caseKey(userId, key), caseExperienceKey(userId, key)].forEach((k) => window.localStorage.removeItem(k));
 }
 
+/** Casos vividos, que hoje só existem neste navegador, para a cópia dos dados. */
+export const exportWorkdays = (userId: string): Record<string, unknown> =>
+  Object.fromEntries(Object.keys(window.localStorage).filter((k) => k.startsWith(WORKDAY_PREFIX) && k.endsWith(`:${userId}`)).map((k) => [k.slice(WORKDAY_PREFIX.length, -userId.length - 1), read<unknown>(k)]));
+
 /** Exclusão da conta: apaga tudo o que a pessoa escreveu em todas as simulações. */
 export function clearAllWorkdays(userId: string) {
   Object.keys(window.localStorage)

@@ -6,13 +6,12 @@ import {
   User,
   GraduationCap,
   LogOut,
-  Users,
-  Briefcase,
   FileText,
   Settings,
   Gamepad2,
-  Lightbulb,
-  BrainCircuit,
+  Compass,
+  Briefcase,
+  Users,
   type LucideIcon,
 } from "lucide-react"
 import {
@@ -90,7 +89,8 @@ interface MenuItem {
   label: string
   icon: LucideIcon
   color: MenuColor
-  premium?: boolean
+  /** Área planejada: abre uma página que explica o que vem. */
+  soon?: boolean
 }
 
 /**
@@ -99,33 +99,40 @@ interface MenuItem {
  * vez de um `as` cast silencioso que quebraria em runtime (`colors.active`
  * undefined) só na tela, sem aviso do TypeScript.
  */
-const menuGroups: { items: MenuItem[] }[] = [
+const studentMenu: { items: MenuItem[] }[] = [
   {
     items: [
-      { href: "/dashboard", label: "Dashboard", icon: Home, color: "blue" },
+      { href: "/dashboard", label: "Painel", icon: Home, color: "blue" },
       { href: "/dashboard/perfil", label: "Minha Persona", icon: User, color: "purple" },
-      { href: "/dashboard/proposito", label: "O que te motiva?", icon: Lightbulb, color: "amber" },
-      { href: "/dashboard/trilhas", label: "Trilhas de Desenvolvimento", icon: GraduationCap, color: "green" },
-      { href: "/dashboard/simulador", label: "Simulador de Carreiras", icon: Gamepad2, color: "orange" },
-      { href: "/dashboard/futuro", label: "Visão de Futuro", icon: BrainCircuit, color: "teal" },
+      { href: "/dashboard/carreiras", label: "Carreiras", icon: Compass, color: "green" },
+      { href: "/dashboard/simulador", label: "Simulador", icon: Gamepad2, color: "orange" },
+      { href: "/dashboard/relatorios", label: "Meu relatório", icon: FileText, color: "amber" },
     ],
   },
   {
     items: [
-      { href: "/dashboard/mentorias", label: "Mentorias & Comunidade", icon: Users, color: "orange" },
-      { href: "/dashboard/vagas", label: "Vagas & Oportunidades", icon: Briefcase, color: "sky" },
+      { href: "/dashboard/vagas", label: "Vagas", icon: Briefcase, color: "sky", soon: true },
+      { href: "/dashboard/mentorias", label: "Mentorias", icon: Users, color: "teal", soon: true },
     ],
   },
+  { items: [{ href: "/dashboard/configuracoes", label: "Configurações", icon: Settings, color: "gray" }] },
+]
+
+/** Conta de escola: acompanha turmas e pode conhecer o que os alunos usam. */
+const schoolMenu: { items: MenuItem[] }[] = [
   {
     items: [
-      { href: "/dashboard/relatorios", label: "Relatórios", icon: FileText, color: "amber", premium: true },
-      { href: "/dashboard/configuracoes", label: "Configurações", icon: Settings, color: "gray" },
+      { href: "/dashboard/escola", label: "Minha escola", icon: GraduationCap, color: "green" },
+      { href: "/dashboard/carreiras", label: "Carreiras", icon: Compass, color: "blue" },
+      { href: "/dashboard/simulador", label: "Simulador", icon: Gamepad2, color: "orange" },
     ],
   },
+  { items: [{ href: "/dashboard/configuracoes", label: "Configurações", icon: Settings, color: "gray" }] },
 ]
 
 const DashboardSidebar = () => {
-  const { logout } = useAuth()
+  const { logout, user } = useAuth()
+  const menuGroups = user?.accountType === "escola" ? schoolMenu : studentMenu
   const location = useLocation()
   const { setOpenMobile } = useSidebar()
 
@@ -133,7 +140,7 @@ const DashboardSidebar = () => {
   const closeMobileMenu = () => setOpenMobile(false)
 
   return (
-    <Sidebar>
+    <Sidebar className="print:hidden">
       <SidebarHeader>
         <Link to="/dashboard" className="flex items-center px-2 py-1" aria-label="Ir para o painel">
           <Logo className="h-9" />
@@ -145,7 +152,8 @@ const DashboardSidebar = () => {
             {groupIndex > 0 && <SidebarSeparator className="my-2" />}
             <SidebarMenu>
               {group.items.map((item) => {
-                const isActive = location.pathname === item.href
+                // Páginas de dentro mantêm o item aceso; o Painel só acende nele mesmo.
+                const isActive = location.pathname === item.href || (item.href !== "/dashboard" && location.pathname.startsWith(`${item.href}/`))
                 const colors = colorClasses[item.color]
                 return (
                   <SidebarMenuItem key={item.label}>
@@ -162,11 +170,7 @@ const DashboardSidebar = () => {
                       <Link to={item.href} onClick={closeMobileMenu}>
                         <item.icon className={cn(!isActive && iconRestClasses[item.color])} />
                         <span>{item.label}</span>
-                        {item.premium && (
-                          <Badge className="ml-auto bg-primary/10 text-primary border-primary/20 hover:bg-primary/20">
-                            Premium
-                          </Badge>
-                        )}
+                        {item.soon && <Badge variant="secondary" className="ml-auto px-2 font-normal">Em breve</Badge>}
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>

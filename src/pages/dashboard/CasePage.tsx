@@ -4,7 +4,7 @@ import { Clock, Gauge } from 'lucide-react';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import CaseDebrief from '@/components/cases/CaseDebrief';
 import CaseDesk from '@/components/cases/CaseDesk';
-import { professionsData } from '@/components/sections/simulator/ProfessionCards';
+import { findTextSimulation, textRoute } from '@/data/textSimulations';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { findCase } from '@/features/cases';
@@ -21,7 +21,7 @@ const Case = ({ def, userId }: { def: CaseDef; userId: string }) => {
   const [state, setState] = useState<CaseState>(() => loadCase(userId, def.key) ?? initialCase());
   const [started, setStarted] = useState(state.phase !== 'work');
   const [experience, setExperience] = useState<Experience | null>(() => loadCaseExperience(userId, def.key));
-  const textVersion = professionsData.find((p) => p.workdayRoute === `/dashboard/simulador/${def.key}/mesa`)?.simulationRoute;
+  const textVersion = findTextSimulation(def.key) && textRoute(def.key);
 
   useEffect(() => {
     if (started) saveCase(userId, def.key, state);

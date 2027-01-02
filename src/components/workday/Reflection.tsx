@@ -6,7 +6,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { cn } from '@/lib/utils';
 import type { Pulse } from '@/features/workday/engine';
 import { Experience, Feeling } from '@/features/workday/storage';
-import { findProfessionFutureVisionByKey } from '@/data/professionFutureVision';
+import { findCareer } from '@/features/portrait/careers';
+import { careerUrl } from '@/features/portrait/suggest';
 import type { EnneagramType } from '@/data/enneagramTypes';
 
 /** O que foi marcado durante o dia já vem preenchido; "tanto faz" fica em branco. */
@@ -26,7 +27,7 @@ interface ReflectionProps {
   activities: { id: string; label: string }[];
   skills: string[];
   pulses: Record<string, Pulse>;
-  /** Chave da profissão na Visão de Futuro, se existir. */
+  /** Chave da carreira no catálogo. */
   futureKey: string;
   experience: Experience | null;
   persona: EnneagramType | null;
@@ -43,7 +44,6 @@ const Reflection = ({ title, done, activities, skills, pulses, futureKey, experi
     const labels = (feeling: Feeling) => activities.filter((a) => experience.feelings[a.id] === feeling).map((a) => a.label);
     const liked = labels('gostei');
     const disliked = labels('nao-gostei');
-    const futureEntry = findProfessionFutureVisionByKey(futureKey);
     return (
       <div className="space-y-6">
         <div>
@@ -83,10 +83,7 @@ const Reflection = ({ title, done, activities, skills, pulses, futureKey, experi
           </Card>
         )}
         <div className="flex flex-wrap gap-3">
-          {/* Visão de Futuro só abre profissões ligadas à persona. */}
-          {futureEntry && persona?.careers.includes(futureEntry.profession) && (
-            <Button asChild className="min-h-11"><Link to={`/dashboard/futuro?profession=${futureEntry.professionKey}`}>Ver salário e futuro da profissão</Link></Button>
-          )}
+          {findCareer(futureKey) && <Button asChild className="min-h-11"><Link to={careerUrl(futureKey)}>Ver formação, salário e plano</Link></Button>}
           <Button asChild variant="outline" className="min-h-11"><Link to="/dashboard/simulador">Experimentar outra profissão</Link></Button>
           <Button variant="ghost" className="min-h-11" onClick={onRestart}>Refazer o dia</Button>
         </div>

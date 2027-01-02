@@ -7,6 +7,7 @@ import { CreateTestResultDto } from './dto/create-test-result.dto';
 describe('MeService', () => {
   let prisma: {
     $queryRaw: jest.Mock;
+    $transaction: jest.Mock;
     profile: { findUnique: jest.Mock };
     consent: { create: jest.Mock };
     testResult: { findFirst: jest.Mock; create: jest.Mock };
@@ -18,6 +19,7 @@ describe('MeService', () => {
   beforeEach(() => {
     prisma = {
       $queryRaw: jest.fn(),
+      $transaction: jest.fn(),
       profile: { findUnique: jest.fn() },
       consent: { create: jest.fn() },
       testResult: { findFirst: jest.fn(), create: jest.fn() },
@@ -38,6 +40,64 @@ describe('MeService', () => {
       profiles as unknown as ProfilesService,
       supabaseAdmin as unknown as SupabaseAdminService,
     );
+  });
+
+  describe('exportMe — LGPD art. 18, acesso e portabilidade', () => {
+    it('devolve conta, testes e simulações, sem expor o CPF nem o valor cifrado', async () => {
+      prisma.profile.findUnique.mockResolvedValue({
+        id: 'user-1',
+        name: 'Ana',
+        sensitiveData: { birthDate: new Date('2000-01-01'), gender: null, guardianEmail: null, guardianConsentAt: null, cpfEncrypted: Buffer.from('segredo') },
+        consents: [{ id: 'c1' }],
+        testResults: [{ id: 't1' }],
+        simulationSessions: [{ id: 's1', messages: [] }],
+      });
+
+      const result = await service.exportMe('user-1', 'ana@example.com');
+
+      expect(result.account).toEqual({ id: 'user-1', name: 'Ana', email: 'ana@example.com' });
+      expect(result.personal).toMatchObject({ hasCpf: true });
+      expect(JSON.stringify(result)).not.toContain('cpfEncrypted');
+      expect(result).toMatchObject({ consents: [{ id: 'c1' }], testResults: [{ id: 't1' }], simulations: [{ id: 's1' }] });
+      expect(prisma.profile.findUnique).toHaveBeenCalledWith(expect.objectContaining({ where: { id: 'user-1' } }));
+    });
+
+    it('devolve 404 quando o perfil não existe', async () => {
+      prisma.profile.findUnique.mockResolvedValue(null);
+      await expect(service.exportMe('user-x')).rejects.toThrow('Perfil não encontrado.');
+    });
+  });
+
+  describe('resetJourney — "começar do zero"', () => {
+    const tx = () => ({
+      profile: { findUnique: jest.fn(), update: jest.fn() },
+      testResult: { deleteMany: jest.fn() },
+      simulationSession: { deleteMany: jest.fn() },
+    });
+
+    it('apaga testes e simulações e mantém só as preferências que não são da jornada', async () => {
+      const client = tx();
+      client.profile.findUnique.mockResolvedValue({ preferences: { interests: ['Jogos'], plans: {}, accessibilityPreferences: { fontSize: 'large' } } });
+      prisma.$transaction.mockImplementation((run: (c: typeof client) => Promise<void>) => run(client));
+
+      await service.resetJourney('user-1');
+
+      expect(client.testResult.deleteMany).toHaveBeenCalledWith({ where: { userId: 'user-1' } });
+      expect(client.simulationSession.deleteMany).toHaveBeenCalledWith({ where: { userId: 'user-1' } });
+      expect(client.profile.update).toHaveBeenCalledWith({
+        where: { id: 'user-1' },
+        data: { status: null, preferences: { accessibilityPreferences: { fontSize: 'large' } } },
+      });
+    });
+
+    it('não apaga nada quando o perfil não existe', async () => {
+      const client = tx();
+      client.profile.findUnique.mockResolvedValue(null);
+      prisma.$transaction.mockImplementation((run: (c: typeof client) => Promise<void>) => run(client));
+
+      await expect(service.resetJourney('user-x')).rejects.toThrow('Perfil não encontrado.');
+      expect(client.testResult.deleteMany).not.toHaveBeenCalled();
+    });
   });
 
   describe('getMe — is_minor sempre derivado, nunca lido de coluna armazenada', () => {

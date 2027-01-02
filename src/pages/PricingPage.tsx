@@ -3,7 +3,6 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import PricingHero from "@/components/sections/pricing/PricingHero";
 import DetailedPricing from "@/components/sections/pricing/DetailedPricing";
-import PlanComparison from "@/components/sections/pricing/PlanComparison";
 import PricingFAQ from "@/components/sections/pricing/PricingFAQ";
 
 const PricingPage = () => {
@@ -13,7 +12,6 @@ const PricingPage = () => {
       <main className="flex-grow">
         <PricingHero />
         <DetailedPricing />
-        <PlanComparison />
         <PricingFAQ />
       </main>
       <Footer />

@@ -25,6 +25,32 @@ describe('modo demo — auth e perfil', () => {
     expect(me.testResult).toBeNull();
   });
 
+  it('exporta tudo o que a pessoa gerou, e só dela', async () => {
+    await signupAndLogin('ana@teste.com');
+    await demoApi.updateMe({ status: 'Universidade', preferences: { interests: ['Jogos'] } });
+    await demoApi.addTestResult(5, [1, 2, 3]);
+    const session = await demoApi.startSimulation('product_manager');
+    const data = await demoApi.exportMe() as Record<string, never>;
+    expect(data).toMatchObject({ account: { email: 'ana@teste.com', status: 'Universidade', preferences: { interests: ['Jogos'] } }, personal: { birthDate: adultBirth }, testResults: [{ resultTypeId: 5 }], simulations: [{ sessionId: session.sessionId }] });
+    expect(JSON.stringify(data)).not.toMatch(/senha|password/i);
+  });
+
+  it('"começar do zero" apaga a jornada, mantém a conta e a acessibilidade e não toca em outras contas', async () => {
+    await signupAndLogin('bia@teste.com');
+    await demoApi.addTestResult(7, [1]);
+    await signupAndLogin('ana@teste.com');
+    await demoApi.updateMe({ status: 'Universidade', preferences: { interests: ['Jogos'], accessibilityPreferences: { fontSize: 'large' } } });
+    await demoApi.addTestResult(5, [1]);
+    await demoApi.startSimulation('product_manager');
+    await demoApi.resetJourney();
+    expect(await demoApi.getMe()).toMatchObject({ name: 'Ana Teste', status: null, preferences: { accessibilityPreferences: { fontSize: 'large' } }, testResult: null });
+    const data = await demoApi.exportMe() as { account: { preferences: object }; simulations: unknown[] };
+    expect(Object.keys(data.account.preferences)).toEqual(['accessibilityPreferences']);
+    expect(data.simulations).toEqual([]);
+    await demoAuth.signInWithPassword({ email: 'bia@teste.com', password: 'senha123' });
+    expect((await demoApi.getMe()).testResult?.resultTypeId).toBe(7);
+  });
+
   it('recusa e-mail duplicado com 409 e senha errada no login', async () => {
     await signupAndLogin('ana@teste.com');
     await expect(

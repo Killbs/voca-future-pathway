@@ -5,7 +5,9 @@ import DashboardLayout from './DashboardLayout';
 import Footer from './Footer';
 import ScrollManager from './ScrollManager';
 
-vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ logout: vi.fn() }) }));
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ logout: vi.fn(), user: auth.user }) }));
+
+const auth = vi.hoisted(() => ({ user: {} as { accountType?: string } }));
 
 describe('navegação', () => {
   beforeEach(() => {
@@ -24,8 +26,21 @@ describe('navegação', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Abrir menu' }));
     const menu = await screen.findByRole('dialog');
     expect(within(menu).getByRole('button', { name: /Sair/ })).toBeInTheDocument();
-    fireEvent.click(within(menu).getByRole('link', { name: 'Simulador de Carreiras' }));
+    fireEvent.click(within(menu).getByRole('link', { name: 'Simulador' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it.each([
+    ['estudante', {}, ['Painel', 'Minha Persona', 'Carreiras', 'Simulador', 'Meu relatório', 'VagasEm breve', 'MentoriasEm breve', 'Configurações']],
+    ['escola', { accountType: 'escola' }, ['Minha escola', 'Carreiras', 'Simulador', 'Configurações']],
+  ])('menu de %s, com o item aceso também nas páginas de dentro', async (_name, user, labels) => {
+    auth.user = user;
+    render(<MemoryRouter initialEntries={['/dashboard/carreiras/historia']}><DashboardLayout>conteúdo</DashboardLayout></MemoryRouter>);
+    fireEvent.click(await screen.findByRole('button', { name: 'Abrir menu' }));
+    const links = within(await screen.findByRole('dialog')).getAllByRole('link').filter((link) => link.getAttribute('href')?.startsWith('/dashboard'));
+    expect(links.map((link) => link.textContent).filter((text) => labels.includes(text ?? ''))).toEqual(labels);
+    expect(links.every((link) => !link.textContent || labels.includes(link.textContent) || /Seu Futuro/.test(link.textContent))).toBe(true);
+    auth.user = {};
   });
 
   it('volta ao topo ao trocar de página', () => {

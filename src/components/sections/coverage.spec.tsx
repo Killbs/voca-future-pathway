@@ -2,36 +2,48 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { coverage } from '@/data/coverage';
-import { isAvailable, professionsData } from './simulator/ProfessionCards';
+import { TEXT_ONLY, TEXT_SIMULATIONS, textRoute } from '@/data/textSimulations';
 import { WORKDAYS } from '@/features/workdays';
+import { DEMO_STORIES } from '@/demo/demoScenes';
+import PlannedPage from '@/pages/dashboard/PlannedPage';
+import SimulatorPage from '@/pages/dashboard/SimulatorPage';
 import DetailedBenefits from './benefits/DetailedBenefits';
-import MentorshipPage from '@/pages/dashboard/MentorshipPage';
 
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'u1', name: 'Ana', interests: [] } }) }));
+vi.mock('@/hooks/useRiasecResult', () => ({ useRiasecResult: () => ({ data: null, isLoading: false }) }));
 vi.mock('@/components/layout/DashboardLayout', () => ({ default: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 
-const source = import.meta.glob(['/src/pages/dashboard/*.tsx', '/src/components/sections/**/*.tsx', '!/src/**/*.spec.tsx'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const source = import.meta.glob(['/src/pages/dashboard/*.tsx', '/src/components/sections/**/*.tsx', '/src/components/settings/*.tsx', '!/src/**/*.spec.tsx'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
 describe('promessas x plataforma', () => {
   it('número de simulações confere com as que abrem', () => {
-    expect(professionsData.filter(isAvailable)).toHaveLength(coverage.simulations);
-    expect(professionsData.filter((p) => p.workdayRoute).map((p) => p.workdayRoute).sort()).toEqual(WORKDAYS.map((w) => w.route).sort());
-    expect(WORKDAYS).toHaveLength(coverage.updated);
-    expect(coverage.market).toBeGreaterThan(0);
-    expect(coverage.education).toBeGreaterThan(0);
+    TEXT_SIMULATIONS.forEach((item) => expect(DEMO_STORIES, item.key).toHaveProperty(item.key));
+    render(<SimulatorPage />, { wrapper: MemoryRouter });
+    const routes = screen.getAllByRole('link').map((link) => link.getAttribute('href'));
+    expect(routes.sort()).toEqual([...WORKDAYS.map((day) => day.route), ...TEXT_ONLY.map((item) => textRoute(item.key))].sort());
+    expect(routes).toHaveLength(coverage.simulations);
+    expect([coverage.market, coverage.education]).toEqual([20, 24]);
   });
 
   it('Benefícios separa o que existe do que vem depois e usa a cobertura real', () => {
     render(<DetailedBenefits />, { wrapper: MemoryRouter });
     expect(screen.getByText('O que você já pode usar')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Em breve' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Planejado' })).toBeInTheDocument();
     expect(screen.getByText(new RegExp(`entre ${coverage.simulations} simulações`))).toBeInTheDocument();
-    expect(screen.getByText(new RegExp(`para ${coverage.market} profissões, e cursos e graduações para ${coverage.education}`))).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(`para ${coverage.education} carreiras, e salário de contratação, com fonte, para ${coverage.market}`))).toBeInTheDocument();
   });
 
-  it('Mentorias aparece como "Em breve", sem pessoas de exemplo', () => {
-    render(<MentorshipPage />, { wrapper: MemoryRouter });
+  it.each(['vagas', 'mentorias'] as const)('%s aparece como "Em breve", sem exemplo inventado e com um caminho que funciona', (area) => {
+    const { container } = render(<PlannedPage area={area} />, { wrapper: MemoryRouter });
     expect(screen.getByText('Em breve')).toBeInTheDocument();
-    expect(screen.queryAllByRole('img')).toHaveLength(0);
+    expect(container.textContent).not.toMatch(/R\$|exemplo|candidatar|agendar/i);
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+  });
+
+  it('a área logada não oferece o que não existe nem mostra nota de desenvolvimento', () => {
+    const app = Object.entries(source).filter(([file]) => file.includes('/pages/dashboard/') || file.includes('/settings/'));
+    expect(app.length).toBeGreaterThan(10);
+    expect(app.filter(([, text]) => /\(Mock\)|em desenvolvimento|ComingSoon|>[^<]*(?:mentoria|vagas exclusivas)[^<]*</i.test(text)).map(([file]) => file)).toEqual([]);
   });
 
   it.each([

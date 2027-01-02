@@ -12,11 +12,11 @@ const faqItems = [
   },
   {
     question: "Como funcionam as sessões de mentoria?",
-    answer: "As mentorias chegam em breve. A ideia é que você escolha um profissional e agende uma conversa on-line."
+    answer: "As mentorias ainda não existem. Planejamos que você escolha um profissional e agende uma conversa on-line."
   },
   {
-    question: "Como funciona o plano para Empresas & Escolas?",
-    answer: "O valor de referência é por aluno, por mês. A contratação ainda não está aberta."
+    question: "Como funciona o plano para escolas?",
+    answer: "O valor previsto é por aluno, por mês. A contratação ainda não está aberta. Na versão de demonstração, dá para criar uma conta de escola e conhecer o painel de turmas."
   }
 ]
 

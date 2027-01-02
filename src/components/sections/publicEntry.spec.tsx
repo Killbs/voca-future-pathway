@@ -13,10 +13,10 @@ describe('entradas da área pública', () => {
     expect(screen.getAllByRole('link').map((l) => l.getAttribute('href'))).toEqual(['/simulador', '/proposito', '/teste']);
   });
 
-  it('simulador destaca os quatro casos atualizados e leva visitante ao cadastro', () => {
+  it('simulador destaca os casos atualizados e leva visitante ao cadastro', () => {
     auth.user = null;
     render(<WorkdayShowcase onSimulatorPage />, { wrapper: MemoryRouter });
-    expect(screen.getAllByText('Formato atualizado')).toHaveLength(4);
+    expect(screen.getAllByText('Formato atualizado')).toHaveLength(7);
     expect(screen.getByText(/Outras 3 simulações estão disponíveis na versão em texto/)).toBeInTheDocument();
     screen.getAllByRole('link').forEach((l) => expect(l).toHaveAttribute('href', '/cadastro'));
   });

@@ -1,8 +1,6 @@
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -46,12 +44,8 @@ const AccountDeletionSection = () => {
       </CardHeader>
       <CardContent className="space-y-6">
         <p className="text-sm">
-            Ao prosseguir, todos os seus dados, incluindo seu perfil, progresso nas trilhas, histórico de simulações e conquistas, serão permanentemente apagados em conformidade com a Lei Geral de Proteção de Dados (LGPD).
+            Ao prosseguir, todos os seus dados, incluindo seu perfil, testes, planos e casos, serão permanentemente apagados em conformidade com a Lei Geral de Proteção de Dados (LGPD).
         </p>
-        <div className="space-y-2">
-            <Label htmlFor="feedback">Gostaríamos de saber o motivo da sua saída (opcional):</Label>
-            <Textarea id="feedback" placeholder="Sua opinião é importante para nós..." />
-        </div>
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button variant="destructive">Solicitar exclusão permanente da conta</Button>

@@ -187,6 +187,14 @@ Os dois testes previstos na seção anterior, sobre a base de `test_results` gen
 
 **Validação**: 99 testes de frontend (18 arquivos, incluindo `enneagramTestSequence.spec.ts`, `enneagramCalculator.spec.ts` com os 4 cenários pedidos na tarefa original — tipo único claro, tendência secundária, empate real, item reverso inconsistente —, `EnneagramTest.spec.tsx` com um cenário de empate reproduzido via UI) + 156 de backend, `tsc --noEmit`/`eslint` limpos nos arquivos tocados. Smoke test ao vivo contra o backend real: resultado único com asa (`resultTypeId` presente) e resultado de empate real (`resultTypeId: null`, `tiedTypeIds`) — os dois persistindo e voltando corretos via `GET /me`/`GET /me/test-result?testType=enneagram`, usuário de teste removido ao final via Admin API.
 
+## Área logada unificada em torno das carreiras (jan/2027)
+Substitui a Visão de Futuro, as Trilhas e as abas de Relatórios descritas na seção seguinte, mantida como histórico.
+- **Uma só fonte de sugestões:** `usePortrait` alimenta painel, Minha Persona, Carreiras, Simulador e relatório.
+- **`src/data/careerDetails.ts`** tem salário, formação e leitura de mercado das 24 carreiras. Salário: Novo Caged, out/2025 a set/2026, na tabulação do ViniEnsina; soma todos os níveis de experiência e só carteira assinada. Atualização manual.
+- **Sem migration:** momento de vida usa `profiles.status`; valores, planos, curso atual, dúvidas, habilidades e tipo de conta ficam em `profiles.preferences`.
+- **LGPD:** `GET /me/export` e `DELETE /me/journey`, com equivalentes na demonstração. O export não inclui o CPF, só informa se existe.
+- **Endereços antigos** (`/futuro`, `/trilhas`, `/proposito`) redirecionam em `App.tsx`.
+
 ## Visão de Futuro da Profissão — Fase 1 implementada em 2026-08-19
 
 Fecha o item de backlog "Visão de futuro da profissão", a partir de `docs/visao-de-futuro-spec.md` (pesquisa de fonte de dado + decisão de arquitetura, feita na mesma data). Substitui o placeholder de `FutureVisionPage.tsx` (`/dashboard/futuro`) — que prometia "cenários gerados por IA para 2030/2040/2050 com ramos clicáveis" sem nenhum código por trás — por uma tela real.

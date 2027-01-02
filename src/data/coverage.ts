@@ -1,12 +1,16 @@
-import { academicPathsData } from '@/data/academicPathsData';
-import { professionFutureVisionData } from '@/data/professionFutureVision';
+import { careerDetails } from '@/data/careerDetails';
+import { TEXT_ONLY } from '@/data/textSimulations';
+import { WORKDAYS } from '@/features/workdays';
+
+const careers = Object.values(careerDetails);
 
 /** Cobertura real do conteúdo. Os textos públicos usam estes números para não prometerem mais do que existe. */
 export const coverage = {
-  /** Conferido contra ProfessionCards em coverage.spec.tsx. */
-  simulations: 7,
-  /** Destas, as que já estão no formato atualizado ("Mesa de trabalho"). */
-  updated: 4,
-  market: professionFutureVisionData.length,
-  education: academicPathsData.length,
+  simulations: WORKDAYS.length + TEXT_ONLY.length,
+  /** Destas, as completas, no formato atualizado ("Mesa de trabalho"). */
+  updated: WORKDAYS.length,
+  /** Carreiras com salário de contratação publicado. */
+  market: careers.filter((career) => career.salary).length,
+  /** Carreiras com formação e plano. */
+  education: careers.length,
 };
