@@ -45,7 +45,7 @@ const PathsPage = () => {
                         </CardHeader>
                         <CardContent>
                             <Button asChild>
-                                <Link to="/teste">Fazer meu teste gratuito</Link>
+                                <Link to="/dashboard/teste">Fazer meu teste gratuito</Link>
                             </Button>
                         </CardContent>
                     </Card>

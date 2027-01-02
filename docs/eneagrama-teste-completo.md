@@ -195,3 +195,13 @@ Este texto deve acompanhar qualquer tela de resultado do teste, de forma visíve
 - [Tips on "Reverse Wording" Survey Questions — Verstaresearch](https://verstaresearch.com/blog/tips-on-reverse-wording-survey-questions/)
 - [Evidence-Based Survey Design: The Use of Negatively Worded Items in Surveys — Chyung et al., 2018](https://onlinelibrary.wiley.com/doi/10.1002/pfi.21749)
 - [Integration of the Forced-Choice Questionnaire and the Likert Scale: A Simulation Study — Frontiers in Psychology](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2017.00806/full)
+
+## 10. Versões por momento de vida (2027-01-02)
+
+Decisão do dono do produto: o texto original falava de trabalho para todos e soava corporativo para quem está na escola. O teste passou a ter três versões, em `src/data/testVersions.ts`: **escola**, **faculdade** e **mudança de carreira**. A idade sugere a versão (até 17, 18 a 24, 25 ou mais), e a pessoa confirma ou troca.
+
+- **O que não mudou:** as 12 perguntas e os 9 itens reversos, o tipo ligado a cada opção, a ordem e o cálculo (seções 3 a 7). `testVersions.spec.ts` confere isso.
+- **O que mudou:** a cena e a linguagem. A escala dos itens reversos continua de 1 a 5, com rótulos do dia a dia ("Nada a ver comigo" a "Tudo a ver comigo").
+- **Ressalva:** as três redações foram escritas para manter o sentido de cada opção, mas a equivalência entre elas **não foi testada com pessoas**. Antes de comparar resultados entre versões, vale aplicar duas delas no mesmo grupo.
+- **Dados:** nome, idade e momento não entram no resultado salvo. O nome de visitante fica na aba só para preencher o cadastro. A idade mínima é 12 anos.
+

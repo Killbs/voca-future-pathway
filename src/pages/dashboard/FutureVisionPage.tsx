@@ -56,7 +56,7 @@ const FutureVisionPage = () => {
                         <CardContent>
                             <p className="mb-4">Faça o teste para descobrir seu perfil e ver a visão de futuro personalizada para ele.</p>
                             <Button asChild>
-                                <Link to="/teste">Fazer meu teste gratuito</Link>
+                                <Link to="/dashboard/teste">Fazer meu teste gratuito</Link>
                             </Button>
                         </CardContent>
                     </Card>

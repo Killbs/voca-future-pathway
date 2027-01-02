@@ -54,7 +54,7 @@ const ReportsPage = () => {
                     <CardContent>
                         <p className="mb-4">Faça o teste para descobrir seu perfil e ver seu relatório de carreira personalizado.</p>
                         <Button asChild>
-                            <Link to="/teste">Fazer meu teste gratuito</Link>
+                            <Link to="/dashboard/teste">Fazer meu teste gratuito</Link>
                         </Button>
                     </CardContent>
                 </Card>

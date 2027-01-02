@@ -9,6 +9,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
 import { api } from '@/lib/api';
 import { useAuth } from '@/hooks/useAuth';
+import { readPendingName } from '@/lib/pendingTestResult';
 
 /**
  * Cálculo "simples" de maioridade no client — só para decidir se mostra o
@@ -32,7 +33,7 @@ function calculateIsMinor(birthDateStr: string): boolean {
 }
 
 const SignupPage = () => {
-  const [name, setName] = useState('');
+  const [name, setName] = useState(readPendingName);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [birthDate, setBirthDate] = useState('');

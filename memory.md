@@ -52,6 +52,11 @@ Nasceu da segunda análise da Forage, com a simulação percorrida com envios: o
 - **"Você gostou disto?"** depois de cada tipo de tarefa. Já vem marcado na reflexão e aparece ao lado do que o teste disse da persona.
 - Formato salvo na versão 3: dia pela metade recomeça; quem já concluiu continua vendo o resumo.
 
+### Teste por momento de vida e teste dentro do painel (jan/2027)
+- O teste pergunta nome e idade e usa cenas de **escola, faculdade ou mudança de carreira** (`src/data/testVersions.ts`). O cálculo é o mesmo. Ver seção 10 de `docs/eneagrama-teste-completo.md`.
+- Visual de cartões coloridos, uma cena por tela; tocar avança, e dá para voltar. Ícone e cor são da cena, nunca da opção, para não induzir a resposta.
+- **Quem está logado não sai do painel:** o teste roda em `/dashboard/teste`, `/teste` redireciona quem tem sessão, e o logo do menu leva ao painel. `testVersions.spec.ts` impede links da área logada para páginas públicas.
+
 ### Quatro casos no formato atualizado (jan/2027)
 RH, Dev de Software, Advocacia e Marketing. Os três novos são **dados**, não código: cada história é um arquivo em `src/features/cases/` com personagens, documentos, imprevisto, dilema ético, opções, critérios, erros da IA e conversa difícil.
 - `cases/engine.ts` é o motor comum; `cases/types.ts` descreve o formato. Para criar uma profissão, escreva um `CaseDef`, inclua em `cases/index.ts` e em `features/workdays.ts`, e ponha `workdayRoute` no cartão em `ProfessionCards.tsx`.

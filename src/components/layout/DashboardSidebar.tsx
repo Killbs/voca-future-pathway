@@ -135,7 +135,7 @@ const DashboardSidebar = () => {
   return (
     <Sidebar>
       <SidebarHeader>
-        <Link to="/" className="flex items-center px-2 py-1" aria-label="Seu Futuro — início">
+        <Link to="/dashboard" className="flex items-center px-2 py-1" aria-label="Ir para o painel">
           <Logo className="h-9" />
         </Link>
       </SidebarHeader>
