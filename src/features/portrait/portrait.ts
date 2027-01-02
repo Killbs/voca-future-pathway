@@ -4,6 +4,7 @@ import { mascots } from '@/data/mascots';
 import type { User } from '@/contexts/AuthContext';
 import { progressOf, WORKDAYS } from '@/features/workdays';
 import type { Experience } from '@/features/workday/storage';
+import type { RiasecDimensionScores } from '@/utils/riasecCalculator';
 import { suggestCareers } from './suggest';
 
 export interface PortraitStep {
@@ -21,7 +22,8 @@ export interface PortraitStep {
 const INTERESTS_URL = '/dashboard/perfil?editar=interesses';
 
 /** Monta o retrato a partir do que a pessoa de fato fez. Nada aqui é sorteado nem de exemplo. */
-export function buildPortrait(user: User, hasRiasec: boolean) {
+export function buildPortrait(user: User, riasec: RiasecDimensionScores | null, now = new Date()) {
+  const hasRiasec = !!riasec;
   const typeIds = user.enneagramV2?.tiedTypeIds ?? (user.enneagramResult ? [user.enneagramResult.id] : []);
   const types = typeIds.map((id) => enneagramTypes.find((type) => type.id === id)).filter((type): type is EnneagramType => !!type);
   const experiences: Partial<Record<string, Experience>> = {};
@@ -53,6 +55,6 @@ export function buildPortrait(user: User, hasRiasec: boolean) {
     steps,
     next: steps.find((step) => !step.done) ?? null,
     achievements,
-    suggestions: suggestCareers({ interests: user.interests, typeIds, experiences }),
+    ...suggestCareers({ interests: user.interests, typeIds, experiences, riasec, dismissed: user.dismissedCareers ?? [], now }),
   };
 }

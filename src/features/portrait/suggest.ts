@@ -1,70 +1,106 @@
 import type { Experience } from '@/features/workday/storage';
-import { findProfessionFutureVisionByKey } from '@/data/professionFutureVision';
 import { WORKDAYS } from '@/features/workdays';
-import { CareerKey, findInterest } from './interests';
+import type { RiasecDimension } from '@/data/riasecTypes';
+import type { RiasecDimensionScores } from '@/utils/riasecCalculator';
+import { Career, CareerKey, CAREERS } from './careers';
+import { findInterest } from './interests';
 
 /** Carreiras ligadas a cada tipo, tiradas da lista `careers` de enneagramTypes.ts. */
 const BY_TYPE: Record<number, CareerKey[]> = {
-  1: ['advocacia'],
-  2: ['hr_manager', 'psicologia'],
+  1: ['advocacia', 'engenharia'],
+  2: ['psicologia', 'hr_manager', 'enfermagem'],
   3: ['marketing', 'empreendedorismo'],
-  4: [],
+  4: ['design', 'musica', 'artes_cenicas'],
   5: ['dev_software', 'ciencia_de_dados'],
   6: ['advocacia'],
-  7: ['marketing'],
+  7: ['turismo_eventos', 'jornalismo', 'marketing'],
   8: ['empreendedorismo', 'advocacia'],
-  9: ['hr_manager', 'psicologia'],
+  9: ['psicologia', 'hr_manager', 'design'],
 };
 
-const LABELS: Record<CareerKey, string> = {
-  dev_software: 'Desenvolvimento de Software',
-  ciencia_de_dados: 'Ciência de Dados',
-  advocacia: 'Advocacia',
-  marketing: 'Marketing',
-  hr_manager: 'Recursos Humanos',
-  psicologia: 'Psicologia',
-  empreendedorismo: 'Empreendedorismo',
+const ACTIVITY: Record<RiasecDimension, string> = {
+  R: 'atividades práticas',
+  I: 'investigar',
+  A: 'criar',
+  S: 'cuidar e ensinar',
+  E: 'liderar e convencer',
+  C: 'organizar',
 };
+
+/**
+ * Ordem de peso decidida com o produto: vivência > RIASEC > interesses >
+ * persona. Cada teto é maior que o do nível seguinte, e a persona (Eneagrama,
+ * sem evidência de prever carreira) só desempata.
+ */
+export const WEIGHTS = { livedYes: 8, livedMaybe: 1, riasecMax: 4, interest: 1.5, interestMax: 3, persona: 0.5 };
 
 export interface Suggestion {
   key: CareerKey;
   label: string;
   /** Por que apareceu. Sempre escrito, para a pessoa poder discordar. */
   reason: string;
-  /** "Viver um dia" enquanto a pessoa não concluiu o caso; depois, salário e futuro. */
   action: { label: string; to: string };
 }
 
+export interface SuggestInput {
+  interests: string[];
+  typeIds: number[];
+  experiences: Partial<Record<string, Experience>>;
+  riasec: RiasecDimensionScores | null;
+  dismissed: string[];
+  now?: Date;
+}
+
+export const careerUrl = (key: string) => `/dashboard/carreiras/${key}`;
 const list = (items: string[]) => items.join(', ').replace(/, ([^,]*)$/, ' e $1');
 
-/**
- * Sugestões por regra simples e explicável, sem IA: cada interesse e a persona
- * somam 2; "eu faria isso" depois de viver o caso soma 3; "não faria" retira.
- */
-export function suggestCareers(input: { interests: string[]; typeIds: number[]; experiences: Partial<Record<string, Experience>> }): Suggestion[] {
-  return (Object.keys(LABELS) as CareerKey[])
-    .map((key) => {
-      const experience = input.experiences[key];
-      const interests = input.interests.map(findInterest).flatMap((item) => (item?.careers.includes(key) ? [item.label] : []));
-      const persona = input.typeIds.some((id) => BY_TYPE[id]?.includes(key));
-      const would = experience?.wouldDo === 'sim';
+/** Quanto a carreira fica acima da média da própria pessoa no RIASEC, de 0 a `riasecMax`. */
+function riasecPoints(career: Career, scores: RiasecDimensionScores | null) {
+  if (!scores) return 0;
+  const values = Object.values(scores);
+  const average = values.reduce((sum, value) => sum + value, 0) / values.length;
+  const weights = [0.6, 0.3, 0.1].slice(0, career.riasec.length);
+  const fit = weights.reduce((sum, weight, i) => sum + weight * scores[career.riasec[i] as RiasecDimension], 0) / weights.reduce((a, b) => a + b, 0);
+  const points = (fit - average) / 10;
+  return points < 0.5 ? 0 : Math.min(WEIGHTS.riasecMax, points);
+}
+
+function suggestionFor(career: Career, experience: Experience | undefined, reason: string): Suggestion {
+  const workday = WORKDAYS.find((item) => item.key === career.key);
+  const action = workday && !experience ? { label: `Viver ${workday.subtitle}`, to: workday.route } : { label: 'Conhecer a carreira', to: careerUrl(career.key) };
+  return { key: career.key, label: career.label, reason, action };
+}
+
+/** Sugestões por regra explicável, sem IA, mais uma opção fora do óbvio que muda a cada semana. */
+export function suggestCareers({ interests, typeIds, experiences, riasec, dismissed, now = new Date() }: SuggestInput): { suggestions: Suggestion[]; surprise: Suggestion | null } {
+  const open = CAREERS.filter(({ key }) => !dismissed.includes(key) && experiences[key]?.wouldDo !== 'nao');
+  const ranked = open
+    .map((career) => {
+      const experience = experiences[career.key];
+      const marked = interests.map(findInterest).flatMap((item) => (item?.careers.includes(career.key) ? [item.label] : []));
+      const persona = typeIds.some((id) => BY_TYPE[id]?.includes(career.key));
+      const fit = riasecPoints(career, riasec);
+      const lived = experience?.wouldDo === 'sim' ? WEIGHTS.livedYes : experience ? WEIGHTS.livedMaybe : 0;
       const reasons = [
-        would && 'viveu um dia nela e disse que faria',
-        interests.length > 0 && `marcou ${list(interests)}`,
+        experience?.wouldDo === 'sim' && 'viveu um dia nela e disse que faria',
+        experience?.wouldDo === 'talvez' && 'viveu um dia nela e ficou na dúvida',
+        fit > 0 && `mostrou no RIASEC que gosta de ${ACTIVITY[career.riasec[0] as RiasecDimension]}`,
+        marked.length > 0 && `marcou ${list(marked)}`,
         persona && 'tem uma persona que combina com ela',
       ].filter((reason): reason is string => !!reason);
-      const workday = WORKDAYS.find((item) => item.key === key);
-      const future = findProfessionFutureVisionByKey(key);
-      const action =
-        workday && (!experience || !future)
-          ? { label: experience ? 'Ver meu resumo' : `Viver ${workday.subtitle}`, to: workday.route }
-          : { label: 'Ver salário e futuro', to: `/dashboard/futuro?profession=${key}` };
-      return {
-        score: experience?.wouldDo === 'nao' ? 0 : interests.length * 2 + (persona ? 2 : 0) + (would ? 3 : 0),
-        suggestion: { key, label: LABELS[key], reason: `Porque você ${list(reasons)}.`, action },
-      };
+      const score = lived + fit + Math.min(WEIGHTS.interestMax, marked.length * WEIGHTS.interest) + (persona ? WEIGHTS.persona : 0);
+      return { career, score, suggestion: suggestionFor(career, experience, `Porque você ${list(reasons)}.`) };
     })
     .filter(({ score }) => score > 0)
-    .sort((a, b) => b.score - a.score)
-    .map(({ suggestion }) => suggestion);
+    .sort((a, b) => b.score - a.score);
+
+  // Fora do óbvio: nada aponta para ela, e o tipo de atividade é outro.
+  const shown = ranked.slice(0, 3).map(({ career }) => career.riasec[0]);
+  const unexpected = open.filter((career) => !experiences[career.key] && !ranked.some((item) => item.career.key === career.key) && !shown.includes(career.riasec[0]));
+  const week = Math.floor(now.getTime() / (7 * 24 * 60 * 60 * 1000));
+  const pick = ranked.length > 0 ? unexpected[week % unexpected.length] : undefined;
+  return {
+    suggestions: ranked.map(({ suggestion }) => suggestion),
+    surprise: pick ? suggestionFor(pick, undefined, 'Fora do óbvio: nada que você marcou aponta para cá. Às vezes a surpresa está aí.') : null,
+  };
 }

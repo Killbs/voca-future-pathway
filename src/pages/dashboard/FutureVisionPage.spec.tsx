@@ -75,13 +75,19 @@ describe('FutureVisionPage', () => {
     expect(screen.getByRole('combobox')).toHaveTextContent('Desenvolvimento de Software');
   });
 
-  it('?profession=<key> fora da lista da persona não escapa do recorte por perfil — cai no default', () => {
+  it('?profession=<key> fora da lista da persona mostra a carreira pedida, nunca outra no lugar', () => {
     mockUseAuth.mockReturnValue({ user: PERSONA_ID_5_USER });
 
     // "advocacia" existe no catálogo geral, mas não é carreira da persona id 5.
     renderPage('/dashboard/futuro?profession=advocacia');
 
-    expect(screen.getByRole('combobox')).toHaveTextContent('Ciência de Dados');
+    expect(screen.getByRole('combobox')).toHaveTextContent('Advocacia');
+  });
+
+  it('sem persona, mas com carreira no link, mostra a carreira em vez de pedir o teste', () => {
+    mockUseAuth.mockReturnValue({ user: { name: 'Ana', enneagramResult: null } });
+    renderPage('/dashboard/futuro?profession=psicologia');
+    expect(screen.getByRole('combobox')).toHaveTextContent('Psicologia');
   });
 
   it('?profession= com chave desconhecida cai no default, sem quebrar', () => {

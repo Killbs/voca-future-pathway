@@ -6,7 +6,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { BrainCircuit } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { EnneagramType, enneagramTypes } from "@/data/enneagramTypes";
+import { enneagramTypes } from "@/data/enneagramTypes";
+import Trends from "@/components/trends/Trends";
 import CareerSelect from "@/components/reports/CareerSelect";
 import MarketAnalysisSection from "@/components/career/MarketAnalysisSection";
 import ProfessionFutureSection from "@/components/career/ProfessionFutureSection";
@@ -31,18 +32,23 @@ import { professionFutureVisionData, findProfessionFutureVisionByKey } from "@/d
  * mesma mensagem de fallback já usada em Relatórios, não uma tela quebrada.
  *
  * `?profession=<professionKey>` pré-seleciona a profissão quando o usuário
- * chega por um link externo (ex. o link cruzado em Relatórios > Mercado) —
- * só é honrado se resolver para uma carreira que já está na lista da
- * persona; caso contrário cai no default, para não escapar do recorte por
- * perfil via URL manipulada.
+ * chega por um link (Relatórios > Mercado, sugestões, página da carreira).
+ * Se a carreira não está na lista da persona, entra no seletor mesmo assim:
+ * desde jan/2027 as sugestões vêm também de interesses, RIASEC e vivência, e
+ * ignorar o link mostrava os dados de outra profissão sem avisar.
  */
 const FutureVisionPage = () => {
     const { user } = useAuth();
+    const [searchParams] = useSearchParams();
+    const requested = findProfessionFutureVisionByKey(searchParams.get("profession") ?? "")?.profession;
     const persona = user?.enneagramResult
         ? enneagramTypes.find((type) => type.id === user.enneagramResult.id)
         : null;
 
-    if (!persona) {
+    const careers = persona?.careers ?? [];
+    const careerNames = requested && !careers.includes(requested) ? [requested, ...careers] : careers;
+
+    if (careerNames.length === 0) {
         return (
             <DashboardLayout>
                 <div className="flex items-center justify-center h-full">
@@ -65,11 +71,12 @@ const FutureVisionPage = () => {
         );
     }
 
-    return <FutureVisionContent persona={persona} />;
+    return <FutureVisionContent initialNames={careerNames} initial={requested} />;
 };
 
 interface FutureVisionContentProps {
-    persona: EnneagramType;
+    initialNames: string[];
+    initial?: string;
 }
 
 /**
@@ -85,17 +92,13 @@ interface FutureVisionContentProps {
  * sincronizada como conveniência de link compartilhável quando a carreira
  * escolhida tem dado real.
  */
-const FutureVisionContent = ({ persona }: FutureVisionContentProps) => {
-    const [searchParams, setSearchParams] = useSearchParams();
-    const careerNames = persona.careers;
+const FutureVisionContent = ({ initialNames, initial }: FutureVisionContentProps) => {
+    const [, setSearchParams] = useSearchParams();
+    // Guardado: trocar de carreira muda a URL, e a que veio no link não pode sumir do seletor.
+    const [careerNames] = useState(initialNames);
+    const [selectedCareer, setSelectedCareer] = useState(initial ?? careerNames[0]);
 
-    const professionKeyParam = searchParams.get("profession");
-    const entryFromParam = professionKeyParam ? findProfessionFutureVisionByKey(professionKeyParam) : undefined;
-    const paramCareerInPersona = entryFromParam && careerNames.includes(entryFromParam.profession)
-        ? entryFromParam.profession
-        : undefined;
-
-    const [selectedCareer, setSelectedCareer] = useState(paramCareerInPersona ?? careerNames[0]);
+    const selectedKey = professionFutureVisionData.find((item) => item.profession === selectedCareer)?.professionKey;
 
     const handleChange = (careerName: string) => {
         setSelectedCareer(careerName);
@@ -128,6 +131,8 @@ const FutureVisionContent = ({ persona }: FutureVisionContentProps) => {
                         />
                     </CardContent>
                 </Card>
+
+                {selectedKey && <Trends only careers={[selectedKey]} />}
 
                 <div className="space-y-3">
                     <h3 className="text-xl font-semibold">Mercado hoje</h3>

@@ -1,10 +1,11 @@
 import { isCrisis, isRude, normalize } from '@/features/workday/understand';
+import type { CareerKey } from './careers';
 
-export type CareerKey = 'dev_software' | 'ciencia_de_dados' | 'advocacia' | 'marketing' | 'hr_manager' | 'psicologia' | 'empreendedorismo';
+export type { CareerKey };
 
 export interface Interest {
   label: string;
-  /** Carreiras que esta plataforma já tem e que se ligam ao interesse. Vazio quando não há ligação honesta. */
+  /** Carreiras do catálogo ligadas ao interesse. Toda opção da lista leva a pelo menos uma. */
   careers: CareerKey[];
 }
 
@@ -15,51 +16,51 @@ export const INTEREST_GROUPS: { title: string; items: Interest[] }[] = [
   {
     title: 'Criar',
     items: [
-      { label: 'Fotografia', careers: ['marketing'] },
-      { label: 'Desenho e design', careers: ['marketing'] },
-      { label: 'Música', careers: [] },
-      { label: 'Cinema e séries', careers: ['marketing'] },
-      { label: 'Escrever', careers: ['marketing', 'advocacia'] },
-      { label: 'Moda', careers: ['marketing'] },
-      { label: 'Teatro e dança', careers: [] },
-      { label: 'Redes sociais', careers: ['marketing'] },
+      { label: 'Fotografia', careers: ['audiovisual', 'design'] },
+      { label: 'Desenho e design', careers: ['design', 'moda'] },
+      { label: 'Música', careers: ['musica'] },
+      { label: 'Cinema e séries', careers: ['audiovisual', 'artes_cenicas'] },
+      { label: 'Escrever', careers: ['jornalismo', 'marketing'] },
+      { label: 'Moda', careers: ['moda', 'design'] },
+      { label: 'Teatro e dança', careers: ['artes_cenicas'] },
+      { label: 'Redes sociais', careers: ['marketing', 'audiovisual'] },
     ],
   },
   {
     title: 'Descobrir',
     items: [
       { label: 'Tecnologia', careers: ['dev_software', 'ciencia_de_dados'] },
-      { label: 'Jogos', careers: ['dev_software'] },
-      { label: 'Robótica', careers: ['dev_software'] },
-      { label: 'Matemática', careers: ['ciencia_de_dados', 'dev_software'] },
-      { label: 'Ciências', careers: ['ciencia_de_dados'] },
-      { label: 'Leitura', careers: ['advocacia'] },
-      { label: 'História', careers: ['advocacia'] },
-      { label: 'Idiomas', careers: [] },
-      { label: 'Viagens', careers: [] },
+      { label: 'Jogos', careers: ['dev_software', 'design'] },
+      { label: 'Robótica', careers: ['engenharia', 'dev_software'] },
+      { label: 'Matemática', careers: ['ciencia_de_dados', 'engenharia'] },
+      { label: 'Ciências', careers: ['meio_ambiente', 'ciencia_de_dados'] },
+      { label: 'Leitura', careers: ['advocacia', 'historia'] },
+      { label: 'História', careers: ['historia', 'advocacia'] },
+      { label: 'Idiomas', careers: ['traducao', 'turismo_eventos'] },
+      { label: 'Viagens', careers: ['turismo_eventos'] },
     ],
   },
   {
     title: 'Conviver',
     items: [
-      { label: 'Ajudar pessoas', careers: ['psicologia', 'hr_manager'] },
-      { label: 'Ensinar', careers: ['hr_manager'] },
+      { label: 'Ajudar pessoas', careers: ['psicologia', 'enfermagem', 'hr_manager'] },
+      { label: 'Ensinar', careers: ['educacao'] },
       { label: 'Entender pessoas', careers: ['psicologia', 'hr_manager'] },
-      { label: 'Debates', careers: ['advocacia'] },
-      { label: 'Direitos e sociedade', careers: ['advocacia'] },
-      { label: 'Voluntariado', careers: ['hr_manager', 'psicologia'] },
-      { label: 'Saúde e bem-estar', careers: ['psicologia'] },
+      { label: 'Debates', careers: ['advocacia', 'jornalismo'] },
+      { label: 'Direitos e sociedade', careers: ['advocacia', 'jornalismo'] },
+      { label: 'Voluntariado', careers: ['enfermagem', 'educacao', 'hr_manager'] },
+      { label: 'Saúde e bem-estar', careers: ['enfermagem', 'educacao_fisica', 'psicologia'] },
     ],
   },
   {
     title: 'Fazer acontecer',
     items: [
       { label: 'Vendas e negócios', careers: ['empreendedorismo', 'marketing'] },
-      { label: 'Finanças', careers: ['empreendedorismo', 'ciencia_de_dados'] },
-      { label: 'Organizar eventos', careers: ['hr_manager', 'marketing'] },
-      { label: 'Esportes', careers: [] },
-      { label: 'Cozinhar', careers: [] },
-      { label: 'Natureza e animais', careers: [] },
+      { label: 'Finanças', careers: ['financas', 'empreendedorismo'] },
+      { label: 'Organizar eventos', careers: ['turismo_eventos', 'hr_manager'] },
+      { label: 'Esportes', careers: ['educacao_fisica'] },
+      { label: 'Cozinhar', careers: ['gastronomia'] },
+      { label: 'Natureza e animais', careers: ['veterinaria', 'meio_ambiente'] },
     ],
   },
 ];

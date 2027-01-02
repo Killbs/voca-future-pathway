@@ -27,7 +27,7 @@ export default defineConfig(({ mode }) => ({
     // backend/ é um projeto NestJS à parte (Jest, não Vitest) — exclui
     // explicitamente para o watcher/runner do Vite não tentar transformar
     // decorators do Nest com o plugin do React.
-    include: ["src/**/*.{test,spec}.{ts,tsx}"],
+    include: ["src/**/*.{test,spec}.{ts,tsx}", "scripts/**/*.spec.ts"],
     exclude: ["backend/**", "node_modules/**"],
   },
 }));

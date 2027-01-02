@@ -4,6 +4,7 @@ import DashboardLayout from '@/components/layout/DashboardLayout';
 import InterestTags from '@/components/portrait/InterestTags';
 import PersonaBanner from '@/components/portrait/PersonaBanner';
 import Suggestions from '@/components/portrait/Suggestions';
+import Trends from '@/components/trends/Trends';
 import { Button } from '@/components/ui/button';
 import { usePortrait } from '@/features/portrait/usePortrait';
 
@@ -12,7 +13,7 @@ const DashboardPage = () => {
   const portrait = usePortrait();
   if (!portrait) return <DashboardLayout><p>Carregando...</p></DashboardLayout>;
 
-  const { user, types, name, mascot, steps, next, suggestions, ready } = portrait;
+  const { user, types, name, mascot, steps, next, suggestions, surprise, ready } = portrait;
   const done = steps.filter((step) => step.done).length;
 
   return (
@@ -37,9 +38,11 @@ const DashboardPage = () => {
         {(types.length > 0 || user.interests.length > 0) && (
           <section aria-labelledby="sugestoes">
             <h2 id="sugestoes" className="mb-4 text-xl font-semibold">Para você experimentar</h2>
-            <Suggestions items={suggestions.slice(0, 3)} />
+            <Suggestions items={suggestions.slice(0, surprise ? 2 : 3)} surprise={surprise} />
           </section>
         )}
+
+        <Trends careers={suggestions.map((item) => item.key)} />
 
         <nav aria-label="Outras áreas" className="flex flex-wrap gap-3">
           <Button asChild variant="outline" className="min-h-11"><Link to="/dashboard/simulador">Todas as simulações</Link></Button>

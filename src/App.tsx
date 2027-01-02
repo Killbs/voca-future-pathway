@@ -21,6 +21,7 @@ import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
 import TermsPlaceholderPage from "./pages/TermsPlaceholderPage";
 import DashboardPage from "./pages/dashboard/DashboardPage";
+import CareerPage from "./pages/dashboard/CareerPage";
 import ProfilePage from "./pages/dashboard/ProfilePage";
 import PathsPage from "./pages/dashboard/PathsPage";
 import { AuthProvider } from "./contexts/AuthContext";
@@ -78,6 +79,7 @@ const App = () => (
               <Route path="/proposito" element={<PurposePage />} />
               
               <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
+              <Route path="/dashboard/carreiras/:key" element={<ProtectedRoute><CareerPage /></ProtectedRoute>} />
               <Route path="/dashboard/perfil" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
               <Route path="/dashboard/proposito" element={<ProtectedRoute><PurposeDiscoveryPage /></ProtectedRoute>} />
               <Route path="/dashboard/proposito/jornada" element={<ProtectedRoute><PurposeJourneyPage /></ProtectedRoute>} />
