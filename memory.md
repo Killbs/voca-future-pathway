@@ -61,7 +61,7 @@ Nasceu da segunda análise da Forage, com a simulação percorrida com envios: o
 - As tags, o mascote e as conquistas eram **dados de exemplo iguais ou sorteados**. Saíram. Tudo agora vem de `buildPortrait` (`src/features/portrait/portrait.ts`), lido pelas duas telas.
 - Interesses: lista em `interests.ts`, até 8, com texto próprio. Fala de risco mostra o CVV e não é salva; contatos são recusados.
 - Sugestões em `suggest.ts`: interesse e persona somam 2, "eu faria isso" soma 3, "não faria" retira. O motivo aparece sempre.
-- Pendente: "Tendências do Seu Mercado" ainda usa notícias de exemplo (`newsData.ts`).
+- "Tendências do Seu Mercado" saiu: eram notícias de exemplo. Volta com o motor de tendências, só com fonte e link.
 
 ### Quatro casos no formato atualizado (jan/2027)
 RH, Dev de Software, Advocacia e Marketing. Os três novos são **dados**, não código: cada história é um arquivo em `src/features/cases/` com personagens, documentos, imprevisto, dilema ético, opções, critérios, erros da IA e conversa difícil.

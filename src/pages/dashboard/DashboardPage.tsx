@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import NewsFeed from '@/components/dashboard/NewsFeed';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import InterestTags from '@/components/portrait/InterestTags';
 import PersonaBanner from '@/components/portrait/PersonaBanner';
@@ -41,8 +40,6 @@ const DashboardPage = () => {
             <Suggestions items={suggestions.slice(0, 3)} />
           </section>
         )}
-
-        <NewsFeed />
 
         <nav aria-label="Outras áreas" className="flex flex-wrap gap-3">
           <Button asChild variant="outline" className="min-h-11"><Link to="/dashboard/simulador">Todas as simulações</Link></Button>
