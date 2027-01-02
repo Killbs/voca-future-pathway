@@ -63,8 +63,7 @@ describe('Mesa de trabalho', () => {
   it('não mistura o progresso de contas diferentes no mesmo navegador', () => {
     saveExperience('u1', { completedAt: '2026-12-21', feelings: { comparar: 'gostei' }, wouldDo: 'sim' });
     render(<><WorkdayCard userId="u1" /><WorkdayCard userId="u2" /></>, { wrapper: MemoryRouter });
-    expect(screen.getByText('Você viveu um dia em RH')).toBeInTheDocument();
-    expect(screen.getByText('Novo: trabalhe um dia em RH')).toBeInTheDocument();
+    expect(screen.getAllByText('Você viveu um dia em RH')).toHaveLength(1);
   });
 
   it('corrige o anúncio da IA, recebe comentário e registra se gostou', () => {
@@ -88,7 +87,7 @@ describe('Mesa de trabalho', () => {
     fireEvent.change(screen.getByLabelText('Nova versão da frase'), { target: { value: 'Oferecemos vale-transporte e vale-refeição.' } });
     click('Salvar frase');
     click(/^Corrigir: Buscamos/);
-    click('Retirar do anúncio');
+    click('Retirar do texto');
     click('Enviar de novo para a Helena');
     expect(screen.getByText('Anúncio aprovado pela Helena e publicado.')).toBeInTheDocument();
   });

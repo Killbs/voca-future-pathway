@@ -52,6 +52,15 @@ Nasceu da segunda análise da Forage, com a simulação percorrida com envios: o
 - **"Você gostou disto?"** depois de cada tipo de tarefa. Já vem marcado na reflexão e aparece ao lado do que o teste disse da persona.
 - Formato salvo na versão 3: dia pela metade recomeça; quem já concluiu continua vendo o resumo.
 
+### Quatro casos no formato atualizado (jan/2027)
+RH, Dev de Software, Advocacia e Marketing. Os três novos são **dados**, não código: cada história é um arquivo em `src/features/cases/` com personagens, documentos, imprevisto, dilema ético, opções, critérios, erros da IA e conversa difícil.
+- `cases/engine.ts` é o motor comum; `cases/types.ts` descreve o formato. Para criar uma profissão, escreva um `CaseDef`, inclua em `cases/index.ts` e em `features/workdays.ts`, e ponha `workdayRoute` no cartão em `ProfessionCards.tsx`.
+- `cases.spec.ts` confere cada história sozinho: uma única opção certa, exemplo da gestora cumpre os critérios, a IA erra só onde a devolutiva diz.
+- RH continua no motor próprio (`features/workday/`), porque a entrega é ordenar pessoas. As telas são as mesmas: `DeskShell`, `ChatView`, `ReviewView`, `Reflection`.
+- Destaque com o selo "Formato atualizado" na página inicial, no Simulador e na área logada (`WorkdayGrid.tsx`).
+- Advocacia usa o Código de Defesa do Consumidor (arts. 18 e 49), e a abertura avisa que não é orientação jurídica. Vale a leitura de um(a) advogado(a) antes de divulgar.
+- Advocacia e Marketing não têm versão em texto.
+
 ### Cores e logo da área pública
 O fundo da abertura usava o mesmo roxo e laranja do título e dos botões, e eles sumiam.
 - Todas as páginas de apresentação abrem com o **mesmo fundo roxo-escuro**, com título claro e botão roxo (`dark hero-surface` em `src/index.css`). O corpo das páginas é lilás bem claro, a mesma família da área logada.
@@ -98,7 +107,7 @@ O fundo da abertura usava o mesmo roxo e laranja do título e dos botões, e ele
 - [ ] Trilhas de Desenvolvimento lista mentorias e vagas como se já existissem.
 - [ ] Planos: o Gratuito cita "artigos e guias", que não existem.
 - [ ] Trocar o logo antigo nos materiais fora do repositório, como os documentos do TCC.
-- [ ] Testar o piloto com cinco pessoas antes de levar o formato às outras quatro profissões. Medir o tempo (os 20 minutos são estimativa), quantas refazem a entrega depois da devolutiva e quantas desistem.
+- [ ] Testar os quatro casos com cinco pessoas. Medir o tempo (os 20 minutos são estimativa), quantas refazem a entrega depois da devolutiva e quantas desistem.
 - [ ] O vídeo do simulador não mostra a revisão do anúncio nem a devolutiva.
 - [ ] Anotar as frases que os personagens não entendem e decidir se vale publicar o backend e usar IA (traz custo por uso).
 - [ ] Página pública de Profissões (sugestão 4), adiada para depois do piloto. Os salários atuais são estimativas: buscar fonte oficial ou manter a ressalva.

@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 const benefits = [
   { icon: Rocket, title: "Teste Vocacional", description: "Entenda o que te motiva e que áreas combinam com você, com um teste baseado no Eneagrama." },
   { icon: BrainCircuit, title: "Persona Profissional", description: "Veja competências, estilo de trabalho e carreiras ligadas às suas respostas." },
-  { icon: Gamepad2, title: "Um dia na profissão", description: `Experimente uma das ${coverage.simulations} simulações de trabalho antes de decidir.` },
+  { icon: Gamepad2, title: "Um dia na profissão", description: `Experimente uma das ${coverage.simulations} simulações de trabalho antes de decidir. Quatro já estão no formato atualizado.` },
   { icon: Briefcase, title: "Vagas que dão match", description: "Em breve: vagas de estágio e emprego que combinam com seu perfil." },
   { icon: Users, title: "Comunidades", description: "Em breve: um espaço para trocar experiências com pessoas da sua área." },
   { icon: Sparkles, title: "Mentorias", description: "Em breve: conversas com quem já vive a profissão." },

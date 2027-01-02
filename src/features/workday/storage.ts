@@ -1,3 +1,4 @@
+import { CaseState, initialCase } from '@/features/cases/engine';
 import { initialState, WorkdayState } from './engine';
 
 /**
@@ -45,4 +46,26 @@ export const saveExperience = (userId: string, experience: Experience) => write(
 
 export function clearWorkday(userId: string) {
   [sessionKey(userId), experienceKey(userId)].forEach((key) => window.localStorage.removeItem(key));
+}
+
+/** Casos escritos como dados (`features/cases`): uma chave por caso e por usuário. */
+const caseKey = (userId: string, key: string) => `${WORKDAY_PREFIX}case-${key}:${userId}`;
+const caseExperienceKey = (userId: string, key: string) => `${WORKDAY_PREFIX}case-${key}-experience:${userId}`;
+
+export function loadCase(userId: string, key: string): CaseState | null {
+  const saved = read<CaseState>(caseKey(userId, key));
+  return saved?.version === 1 && Array.isArray(saved.log) ? { ...initialCase(), ...saved } : null;
+}
+export const saveCase = (userId: string, key: string, state: CaseState) => write(caseKey(userId, key), state);
+export const loadCaseExperience = (userId: string, key: string) => read<Experience>(caseExperienceKey(userId, key));
+export const saveCaseExperience = (userId: string, key: string, experience: Experience) => write(caseExperienceKey(userId, key), experience);
+export function clearCase(userId: string, key: string) {
+  [caseKey(userId, key), caseExperienceKey(userId, key)].forEach((k) => window.localStorage.removeItem(k));
+}
+
+/** Exclusão da conta: apaga tudo o que a pessoa escreveu em todas as simulações. */
+export function clearAllWorkdays(userId: string) {
+  Object.keys(window.localStorage)
+    .filter((k) => k.startsWith(WORKDAY_PREFIX) && k.endsWith(`:${userId}`))
+    .forEach((k) => window.localStorage.removeItem(k));
 }

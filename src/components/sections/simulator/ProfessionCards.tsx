@@ -1,12 +1,12 @@
 import ComingSoonButton from "@/components/common/ComingSoonButton";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { 
   Palette, 
   Stethoscope, 
   Code, 
   ArrowRight, 
-  Lock, 
   Briefcase, 
   TrendingUp, 
   Users, 
@@ -29,15 +29,13 @@ export interface Profession {
   actionText: string;
   tags: string[];
   /**
-   * Presente só nas 5 entradas com simulação real (com IA) neste corte —
+   * Versão em texto (com IA no backend). Presente em 5 entradas —
    * `dev_software`, `ux_ui_designer`, `product_manager`, `hr_manager`,
    * `project_manager` (docs/backlog.md, `backend/src/simulator/story-beats/`).
-   * Quando definido, o botão de ação navega pra cá em vez de ficar sem
-   * `onClick` (as outras 15 profissões continuam mock, decisão consciente
-   * do dono do produto — ver contexto da tarefa).
+   * Sem ela e sem `workdayRoute`, o cartão aparece como "Em breve".
    */
   simulationRoute?: string;
-  /** Formato "Mesa de trabalho" (piloto). Quando existe, o cartão leva a ele. */
+  /** Formato atualizado ("Mesa de trabalho"). Quando existe, o cartão leva a ele. */
   workdayRoute?: string;
 }
 
@@ -46,10 +44,11 @@ export const professionsData: Profession[] = [
   {
     icon: <Code className="h-10 w-10 text-chart-1" />,
     title: "Teste a vida de Dev de Software",
-    description: "Desenvolva um novo app, corrija bugs críticos e participe de uma sprint com sua equipe de devs.",
+    description: "Investigue por que um aplicativo cobrou clientes duas vezes, escolha a correção e confira um código feito por IA.",
     actionText: "Simular dia de Dev",
     tags: ["engenharia de software", "desenvolvimento de software", "programador", "dev", "análise de sistemas", "pesquisa"],
     simulationRoute: "/dashboard/simulador/dev_software",
+    workdayRoute: "/dashboard/simulador/dev_software/mesa",
   },
   {
     icon: <Cpu className="h-10 w-10 text-chart-1" />,
@@ -128,18 +127,20 @@ export const professionsData: Profession[] = [
   },
   {
     icon: <Megaphone className="h-10 w-10 text-chart-4" />,
-    title: "Conquiste como Gerente de Marketing",
-    description: "Crie campanhas impactantes, gerencie a presença da marca e analise métricas para impulsionar o crescimento.",
+    title: "Lance um produto em Marketing",
+    description: "Leia resultados, escolha onde investir uma verba curta e confira um post feito por IA.",
     actionText: "Simular dia de Marketing",
     tags: ["marketing", "marketing digital", "vendas", "publicidade"],
+    workdayRoute: "/dashboard/simulador/marketing/mesa",
   },
   // Law & Security
   {
     icon: <Briefcase className="h-10 w-10 text-chart-2" />,
-    title: "Defenda como Advogado(a) Corporativo",
-    description: "Redija contratos complexos, gerencie fusões e aquisições e garanta a conformidade legal da empresa.",
+    title: "Defenda como Advogado(a)",
+    description: "Ajude uma cliente com um notebook defeituoso: leia provas, escolha a estratégia e confira uma carta feita por IA.",
     actionText: "Simular dia de Advogado(a)",
     tags: ["advocacia", "direito", "corporativo", "compliance", "auditoria", "advocacia de litígio"],
+    workdayRoute: "/dashboard/simulador/advocacia/mesa",
   },
   {
     icon: <Shield className="h-10 w-10 text-chart-2" />,
@@ -158,9 +159,9 @@ export const professionsData: Profession[] = [
   // Management
   {
     icon: <Users className="h-10 w-10 text-chart-7" />,
-    title: "Transforme equipes como Gestor(a) de RH",
-    description: "Conduza entrevistas, desenvolva talentos e crie um ambiente de trabalho positivo e produtivo.",
-    actionText: "Simular dia de Gestor(a) de RH",
+    title: "Escolha pessoas em RH",
+    description: "Analise quatro currículos, lide com uma mudança na vaga, defenda sua indicação e corrija um anúncio feito por IA.",
+    actionText: "Simular dia de RH",
     tags: ["recursos humanos", "rh", "coaching", "mediação de conflitos"],
     simulationRoute: "/dashboard/simulador/hr_manager",
     workdayRoute: "/dashboard/simulador/hr_manager/mesa",
@@ -205,54 +206,30 @@ export const professionsData: Profession[] = [
 ];
 
 interface ProfessionCardsProps {
-  isPreview?: boolean;
   professions?: Profession[];
   title?: string;
   description?: React.ReactNode;
   id?: string;
-  /** Na prévia, quem já está logado vai direto à simulação. */
-  isAuthenticated?: boolean;
 }
 
-const availableCount = professionsData.filter((p) => p.simulationRoute).length;
+/** Dá para abrir hoje, no formato atualizado ou em texto. */
+export const isAvailable = (p: Profession) => !!(p.workdayRoute || p.simulationRoute);
 
-/** Prévia pública: só simulações que funcionam, de áreas diferentes. */
-const PREVIEW_ROUTES = ["dev_software", "ux_ui_designer", "hr_manager"].map((key) => `/dashboard/simulador/${key}`);
-export const previewProfessions = professionsData.filter(
-  (p) => p.simulationRoute && PREVIEW_ROUTES.includes(p.simulationRoute),
-);
-
-const ProfessionCards = ({ id, isPreview = false, isAuthenticated = false, professions: professionsProp, title, description }: ProfessionCardsProps) => {
-  const professions = professionsProp ?? (isPreview ? previewProfessions : professionsData);
-  // Disponíveis primeiro (sort é estável: mantém a ordem dentro de cada grupo).
-  const professionsToRender = [...professions].sort(
-    (a, b) => Number(!!b.simulationRoute) - Number(!!a.simulationRoute),
-  );
+const ProfessionCards = ({ id, professions = professionsData, title, description }: ProfessionCardsProps) => {
+  // Formato atualizado primeiro, depois as em texto (sort é estável: mantém a ordem dentro de cada grupo).
+  const rank = (p: Profession) => (p.workdayRoute ? 2 : p.simulationRoute ? 1 : 0);
+  const professionsToRender = [...professions].sort((a, b) => rank(b) - rank(a));
 
   const defaultTitle = "Escolha sua primeira simulação";
-  const defaultDescription = isPreview
-    ? `Já são ${availableCount} simulações disponíveis, e outras estão em preparação. Crie sua conta grátis para começar. Menores de 18 anos precisam da autorização do responsável.`
-    : "Cada simulação é uma porta de entrada para uma nova realidade profissional. Qual você vai abrir primeiro?";
+  const defaultDescription = "Cada simulação é uma porta de entrada para uma nova realidade profissional. Qual você vai abrir primeiro?";
 
   const ActionButton = ({ profession }: { profession: Profession }) => {
-    if (isPreview && !isAuthenticated) {
+    // As demais continuam sem simulação e aparecem como "Em breve", depois das disponíveis.
+    const route = profession.workdayRoute ?? profession.simulationRoute;
+    if (route) {
       return (
         <Button variant="outline" className="h-auto min-h-10 w-full mt-4 group whitespace-normal" asChild>
-          <Link to="/cadastro">
-            <Lock className="mr-2 h-4 w-4" />
-            {profession.actionText}
-          </Link>
-        </Button>
-      );
-    }
-    // 5 profissões com simulação real neste corte (ver docs/backlog.md e
-    // backend/src/simulator/story-beats/). As demais continuam sem
-    // simulação, decisão consciente do dono do produto (fora de escopo
-    // mexer nelas agora) e aparecem como "Em breve", depois das disponíveis.
-    if (profession.simulationRoute) {
-      return (
-        <Button variant="outline" className="h-auto min-h-10 w-full mt-4 group whitespace-normal" asChild>
-          <Link to={profession.workdayRoute ?? profession.simulationRoute}>
+          <Link to={route}>
             {profession.actionText}
             <ArrowRight className="ml-2 h-4 w-4 transform group-hover:translate-x-1 transition-transform" />
           </Link>
@@ -277,8 +254,9 @@ const ProfessionCards = ({ id, isPreview = false, isAuthenticated = false, profe
         {professionsToRender.length > 0 ? (
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
             {professionsToRender.map((profession, index) => (
-              <Card key={profession.title} className="flex flex-col animate-fade-in" style={{ animationDelay: `${index * 150}ms` }}>
+              <Card key={profession.title} className={`flex flex-col animate-fade-in ${profession.workdayRoute ? 'border-2 border-primary/50' : ''}`} style={{ animationDelay: `${index * 150}ms` }}>
                 <CardHeader className="items-center text-center">
+                  {profession.workdayRoute && <Badge className="mb-2">Formato atualizado</Badge>}
                   <div className="bg-muted p-4 rounded-full mb-4">
                     {profession.icon}
                   </div>
