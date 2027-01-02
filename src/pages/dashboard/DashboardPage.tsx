@@ -90,12 +90,12 @@ const DashboardPage = () => {
                         <CardHeader>
                             <div className="flex items-center gap-2">
                                 <Gamepad2 className="h-6 w-6 text-primary" />
-                                <CardTitle>Um dia em RH</CardTitle>
+                                <CardTitle>Viva um dia de trabalho</CardTitle>
                             </div>
-                            <CardDescription>Leia currículos, converse com colegas e defenda sua indicação.</CardDescription>
+                            <CardDescription>RH, Dev de Software, Advocacia e Marketing já estão no formato atualizado. Escolha um e decida por conta própria.</CardDescription>
                         </CardHeader>
                         <CardContent className="mt-auto">
-                            <Button asChild variant="outline"><Link to="/dashboard/simulador/hr_manager/mesa">Experimentar</Link></Button>
+                            <Button asChild variant="outline"><Link to="/dashboard/simulador">Escolher um caso</Link></Button>
                         </CardContent>
                     </Card>
                 </div>

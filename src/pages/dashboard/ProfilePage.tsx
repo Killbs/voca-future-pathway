@@ -84,7 +84,7 @@ const ProfilePage = () => {
 
                 {/* Coluna da Direita */}
                 <div className="lg:col-span-2 xl:col-span-3 space-y-8">
-                     <WorkdayCard userId={user.id} onlyIfDone />
+                     <WorkdayCard userId={user.id} />
                      <RiasecCallout />
 
                      <Card className="bg-gradient-to-br from-primary/10 to-background">

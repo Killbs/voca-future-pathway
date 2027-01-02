@@ -66,6 +66,7 @@ const Workday = ({ userId }: { userId: string }) => {
     <DashboardLayout>
       <div className="mx-auto max-w-3xl space-y-8">
         <div>
+          <Badge className="mb-3">Formato atualizado</Badge>
           <h1 className="text-3xl font-bold">Trabalhe um dia em RH</h1>
           <p className="mt-3 text-lg text-muted-foreground">Você é analista júnior na {COMPANY} e precisa indicar alguém para uma vaga de estágio até o meio-dia.</p>
           <div className="mt-4 flex flex-wrap gap-4 text-sm">

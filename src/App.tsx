@@ -35,6 +35,7 @@ import CareerSimulatorPage from "./pages/CareerSimulatorPage";
 import SimulatorPage from "./pages/dashboard/SimulatorPage";
 import SimulationSessionPage from "./pages/dashboard/SimulationSessionPage";
 import WorkdayPage from "./pages/dashboard/WorkdayPage";
+import CasePage from "./pages/dashboard/CasePage";
 import PurposePage from "./pages/PurposePage";
 import PurposeDiscoveryPage from "./pages/dashboard/PurposeDiscoveryPage";
 import PurposeJourneyPage from "./pages/dashboard/PurposeJourneyPage";
@@ -129,6 +130,17 @@ const App = () => (
                   <ProtectedRoute>
                     <RequiresGuardianConsent>
                       <WorkdayPage />
+                    </RequiresGuardianConsent>
+                  </ProtectedRoute>
+                }
+              />
+              {/* Casos no mesmo formato, escritos como dados em `features/cases`. */}
+              <Route
+                path="/dashboard/simulador/:caseKey/mesa"
+                element={
+                  <ProtectedRoute>
+                    <RequiresGuardianConsent>
+                      <CasePage />
                     </RequiresGuardianConsent>
                   </ProtectedRoute>
                 }

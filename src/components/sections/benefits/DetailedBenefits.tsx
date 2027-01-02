@@ -23,7 +23,7 @@ const available = [
     icon: Gamepad2,
     title: "Um dia na profissão",
     access: ACCOUNT,
-    description: `Escolha entre ${coverage.simulations} simulações de trabalho. Na de RH, você passa uma manhã na empresa: lê currículos, conversa com colegas e defende sua indicação.`,
+    description: `Escolha entre ${coverage.simulations} simulações de trabalho. RH, Dev de Software, Advocacia e Marketing já estão no formato atualizado: você passa uma manhã na empresa, conversa com colegas, decide e recebe devolutiva.`,
   },
   {
     icon: Compass,

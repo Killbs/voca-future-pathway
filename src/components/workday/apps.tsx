@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowLeft, ArrowUp, FileText, Paperclip, Reply, Send } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowDown, ArrowUp, FileText, Paperclip, Reply, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { cn } from '@/lib/utils';
 import { addEvent, deliveryBlocker, derive, Desk, WorkdayEvent, WorkdayState } from '@/features/workday/engine';
 import {
   CANDIDATE_IDS, CandidateId, ContactId, CONTACTS, DOC_IDS, DocId, CLOSING_CRITERIA, GLOSSARY, JOB_DESCRIPTION, REPORT_CRITERIA, RESUMES,
@@ -10,7 +9,10 @@ import {
 import { JOB_SHEET } from '@/features/workday/adReview';
 import { isCrisis } from '@/features/workday/understand';
 import Composer, { SupportPanel } from './Composer';
+import ChatView from './ChatView';
 import Criteria from './Criteria';
+import { rowClass } from './rowClass';
+import { BackButton, Empty, MailList, Sections, Split, UnreadDot } from './ui';
 
 export type AppId = 'chat' | 'mail' | 'docs' | 'report' | 'review' | 'glossary' | 'notes';
 
@@ -32,39 +34,6 @@ export interface AppProps {
   open: (app: AppId, next?: Partial<Selection>) => void;
 }
 
-export const Avatar = ({ contact, className }: { contact: ContactId; className?: string }) => (
-  <span aria-hidden="true" className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white', CONTACTS[contact].color, className)}>
-    {CONTACTS[contact].initials}
-  </span>
-);
-
-const UnreadDot = () => (
-  <span className="ml-auto h-2.5 w-2.5 shrink-0 rounded-full bg-orange-500"><span className="sr-only">não lida</span></span>
-);
-
-/** Lista + detalhe: lado a lado em tela larga, um por vez no celular. */
-const Split = ({ list, detail, showDetail }: { list: React.ReactNode; detail: React.ReactNode; showDetail: boolean }) => (
-  <div className="flex min-h-0 flex-1">
-    <div className={cn('w-full shrink-0 overflow-y-auto border-r bg-muted/40 md:block md:w-52', showDetail && 'hidden')}>{list}</div>
-    <div className={cn('min-w-0 flex-1 flex-col md:flex', showDetail ? 'flex' : 'hidden')}>{detail}</div>
-  </div>
-);
-
-const BackButton = ({ onClick, label }: { onClick: () => void; label: string }) => (
-  <Button variant="ghost" size="icon" className="-ml-2 h-11 w-11 md:hidden" onClick={onClick} aria-label={label}>
-    <ArrowLeft />
-  </Button>
-);
-
-const Empty = ({ children }: { children: React.ReactNode }) => (
-  <p className="m-auto max-w-xs p-6 text-center text-sm text-muted-foreground">{children}</p>
-);
-
-const rowClass = (active: boolean) =>
-  cn('flex min-h-11 w-full items-center gap-3 border-b px-3 py-2.5 text-left text-sm hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring', active && 'bg-accent font-medium');
-
-const TYPING_MS = 900;
-
 const chatHint = (contact: ContactId, desk: Desk): string => {
   if (contact === 'davi' && desk.changed && !desk.bias) return 'O Davi quer saber o que você acha. Responda com as suas palavras.';
   if (contact === 'marina' && desk.outcome === 'ok' && !desk.secondOption) return 'Diga o nome da segunda opção e o motivo.';
@@ -74,71 +43,12 @@ const chatHint = (contact: ContactId, desk: Desk): string => {
   return 'Resposta automática. Não escreva dados pessoais.';
 };
 
-export const ChatApp = ({ state, desk, selection, select, send }: AppProps) => {
-  const { contact } = selection;
-  const [typing, setTyping] = useState<ContactId | null>(null);
-  const isTyping = !!contact && typing === contact;
-  const all = desk.messages.filter((m) => m.contact === contact);
-  // A resposta já existe no histórico; enquanto "digita", só não aparece.
-  const thread = isTyping ? all.slice(0, all.map((m) => m.mine).lastIndexOf(true) + 1) : all;
-  const end = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    end.current?.scrollIntoView?.({ block: 'nearest' });
-  }, [thread.length, contact, isTyping]);
-
-  useEffect(() => {
-    if (!typing) return;
-    const timer = setTimeout(() => setTyping(null), TYPING_MS);
-    return () => clearTimeout(timer);
-  }, [typing]);
-
-  return (
-    <Split
-      showDetail={!!contact}
-      list={(Object.keys(CONTACTS) as ContactId[]).map((id) => (
-        <button key={id} type="button" className={rowClass(id === contact)} onClick={() => select({ contact: id })}>
-          <Avatar contact={id} />
-          <span className="min-w-0">{CONTACTS[id].name}</span>
-          {desk.messages.some((m) => m.contact === id && !m.mine && !state.seen.includes(m.id)) && <UnreadDot />}
-        </button>
-      ))}
-      detail={
-        contact ? (
-          <>
-            <div className="flex items-center gap-2 border-b px-4 py-2">
-              <BackButton onClick={() => select({ contact: null })} label="Voltar às conversas" />
-              <div>
-                <p className="text-sm font-semibold">{CONTACTS[contact].name}</p>
-                <p className="text-xs text-muted-foreground">{CONTACTS[contact].role}</p>
-              </div>
-            </div>
-            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4" role="log" aria-label={`Conversa com ${CONTACTS[contact].name}`}>
-              {thread.length === 0 && <p className="text-sm text-muted-foreground">Nenhuma mensagem ainda.</p>}
-              {thread.map((m) => (
-                <div key={m.id} className={cn('flex gap-2', m.mine && 'flex-row-reverse')}>
-                  {!m.mine && <Avatar contact={m.contact} className="h-7 w-7 text-[10px]" />}
-                  <div className={cn('max-w-[85%] space-y-2 rounded-lg px-3 py-2 text-sm', m.mine ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
-                    {m.text.map((t) => <p key={t}>{t}</p>)}
-                    <p className="text-[11px] opacity-80">{m.mine ? 'Você, ' : ''}{m.time}</p>
-                  </div>
-                </div>
-              ))}
-              {isTyping && <p className="text-xs text-muted-foreground">{CONTACTS[contact].name.split(' ')[0]} está digitando…</p>}
-              <div ref={end} />
-            </div>
-            {!desk.finished && (
-              <Composer
-                key={contact} id={`chat-${contact}`} label={`Mensagem para ${CONTACTS[contact].name}`} placeholder={`Escreva para ${CONTACTS[contact].name.split(' ')[0]}…`}
-                hint={chatHint(contact, desk)} disabled={isTyping} onSend={(text) => { setTyping(contact); send({ type: 'say', to: contact, text }); }}
-              />
-            )}
-          </>
-        ) : <Empty>Escolha uma conversa para ler.</Empty>
-      }
-    />
-  );
-};
+export const ChatApp = ({ state, desk, selection, select, send }: AppProps) => (
+  <ChatView
+    contacts={CONTACTS} contact={selection.contact} onSelect={(contact) => select({ contact })} messages={desk.messages} seen={state.seen}
+    hint={selection.contact ? chatHint(selection.contact, desk) : ''} finished={desk.finished} onSend={(to, text) => send({ type: 'say', to, text })}
+  />
+);
 
 export const MailApp = ({ state, desk, selection, select, send, open }: AppProps) => {
   const { compose } = selection;
@@ -154,18 +64,7 @@ export const MailApp = ({ state, desk, selection, select, send, open }: AppProps
   return (
     <Split
       showDetail={!!email || !!compose}
-      list={[...desk.emails].reverse().map((e) => {
-        const unread = !e.sent && !state.seen.includes(e.id);
-        return (
-          <button key={e.id} type="button" className={rowClass(e.id === email?.id)} onClick={() => select({ email: e.id, compose: null })}>
-            <span className="min-w-0 flex-1">
-              <span className="flex justify-between gap-2 text-xs text-muted-foreground"><span className="truncate">{e.sent ? `Para: ${e.person}` : e.person}</span>{e.time}</span>
-              <span className={cn('line-clamp-2', unread && 'font-semibold')}>{e.subject}</span>
-            </span>
-            {unread && <UnreadDot />}
-          </button>
-        );
-      })}
+      list={<MailList emails={desk.emails} current={email?.id} seen={state.seen} onOpen={(id) => select({ email: id, compose: null })} />}
       detail={
         compose ? (
           <div className="min-h-0 flex-1 overflow-y-auto p-4">
@@ -216,17 +115,6 @@ export const MailApp = ({ state, desk, selection, select, send, open }: AppProps
 };
 
 export const docName = (id: DocId) => (id === 'vaga' ? 'Descrição da vaga' : id === 'ficha' ? 'Ficha: Auxiliar' : RESUMES[id].name);
-
-const Sections = ({ sections }: { sections: { title: string; items: string[] }[] }) => (
-  <div className="mt-4 space-y-4 text-sm">
-    {sections.map((s) => (
-      <section key={s.title}>
-        <h4 className="mb-1 text-xs font-semibold text-primary dark:text-violet-300">{s.title}</h4>
-        <ul className="space-y-1">{s.items.map((i) => <li key={i}>{i}</li>)}</ul>
-      </section>
-    ))}
-  </div>
-);
 
 export const DocsApp = ({ desk, selection, select, open }: AppProps) => {
   if (!desk.docsAvailable) return <Empty>Nenhum documento ainda. Eles chegam pelo e-mail da Helena.</Empty>;

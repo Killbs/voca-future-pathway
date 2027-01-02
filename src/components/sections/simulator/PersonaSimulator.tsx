@@ -3,7 +3,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import ProfessionCards, { professionsData } from "./ProfessionCards";
+import ProfessionCards, { isAvailable, professionsData } from "./ProfessionCards";
 import ExpectationForm from "./ExpectationForm";
 import { scrollToSection } from "@/lib/scrollToSection";
 import { useMemo } from "react";
@@ -43,7 +43,7 @@ const PersonaSimulator = () => {
     );
   }
 
-  const hasAvailableRecommendation = recommendedProfessions.some((p) => p.simulationRoute);
+  const hasAvailableRecommendation = recommendedProfessions.some(isAvailable);
 
   return (
     <div className="space-y-16">
