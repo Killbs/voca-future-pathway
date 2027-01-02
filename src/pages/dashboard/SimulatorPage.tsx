@@ -2,11 +2,11 @@
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Gamepad2 } from "lucide-react";
 import WorkdayGrid from "@/components/workday/WorkdayGrid";
-import { useAuth } from "@/hooks/useAuth";
+import { usePortrait } from "@/features/portrait/usePortrait";
 import PersonaSimulator from "@/components/sections/simulator/PersonaSimulator";
 
 const SimulatorPage = () => {
-  const { user } = useAuth();
+  const portrait = usePortrait();
   return (
     <DashboardLayout>
       <div className="flex flex-col gap-8">
@@ -22,11 +22,11 @@ const SimulatorPage = () => {
           </div>
         </div>
         
-        {user && (
+        {portrait && (
           <section aria-labelledby="formato-atualizado">
             <h2 id="formato-atualizado" className="text-xl font-semibold">Viva um dia de trabalho</h2>
             <p className="mb-4 mt-1 text-muted-foreground">Quatro casos no formato atualizado: converse, analise documentos, decida e receba devolutiva.</p>
-            <WorkdayGrid userId={user.id} />
+            <WorkdayGrid userId={portrait.user.id} suggestions={portrait.suggestions} />
           </section>
         )}
 

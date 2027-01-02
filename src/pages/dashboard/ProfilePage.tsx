@@ -1,137 +1,102 @@
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import DashboardLayout from '@/components/layout/DashboardLayout';
+import InterestsDialog from '@/components/portrait/InterestsDialog';
+import InterestTags from '@/components/portrait/InterestTags';
+import PersonaBanner from '@/components/portrait/PersonaBanner';
+import PortraitSteps from '@/components/portrait/PortraitSteps';
+import Suggestions from '@/components/portrait/Suggestions';
+import TestResults from '@/components/test/TestResults';
+import { Button } from '@/components/ui/button';
+import WorkdayCard from '@/components/workday/WorkdayCard';
+import { usePortrait } from '@/features/portrait/usePortrait';
 
-import DashboardLayout from "@/components/layout/DashboardLayout"
-import TestNextSteps from "@/components/test/TestNextSteps"
-import TestResults from "@/components/test/TestResults"
-import { useAuth } from "@/hooks/useAuth"
-import { useNavigate } from "react-router-dom"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Link } from "react-router-dom"
-import ProfileHeader from "@/components/profile/ProfileHeader"
-import ProfileCard from "@/components/profile/ProfileCard"
-import MascotDisplay from "@/components/profile/MascotDisplay"
-import AchievementBadge from "@/components/profile/AchievementBadge"
-import WorkdayCard from "@/components/workday/WorkdayCard"
-import RiasecCallout from "@/components/profile/RiasecCallout"
-import { allAchievements } from "@/data/achievements"
-import { Award, Lightbulb, Tag, Heart } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
-
+/**
+ * Retrato que evolui: persona, interesses e o que a pessoa achou de cada dia
+ * de trabalho. Tudo vem do que ela fez; nada é de exemplo.
+ */
 const ProfilePage = () => {
-    const { user } = useAuth();
-    const navigate = useNavigate();
+  const portrait = usePortrait();
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const edit = (open: boolean) => setParams(open ? { editar: 'interesses' } : {}, { replace: true });
 
-    const handleRetake = () => {
-        navigate('/dashboard/teste');
-    }
+  if (!portrait) return <DashboardLayout><p>Carregando...</p></DashboardLayout>;
 
-    if (!user) {
-        // Should be handled by ProtectedRoute, but as a fallback.
-        return <DashboardLayout><p>Carregando...</p></DashboardLayout>;
-    }
+  const { user, types, name, mascot, steps, lived, achievements, suggestions, ready } = portrait;
+  const meta = user.enneagramV2;
 
-    if (!user.enneagramResult) {
-        return (
-            <DashboardLayout>
-                <div className="flex items-center justify-center h-full">
-                    <Card className="w-full max-w-lg text-center">
-                        <CardHeader>
-                            <CardTitle>Nenhum resultado encontrado</CardTitle>
-                            <CardDescription>Parece que você ainda não completou nosso teste vocacional.</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <p className="mb-4">Faça o teste para descobrir seu perfil e ver recomendações de carreira personalizadas.</p>
-                            <Button asChild>
-                                <Link to="/dashboard/teste">Fazer meu teste gratuito</Link>
-                            </Button>
-                        </CardContent>
-                    </Card>
-                </div>
-            </DashboardLayout>
-        )
-    }
-
-    const userAchievements = allAchievements.filter(ach => user.achievements.includes(ach.id));
-
-    return (
-        <DashboardLayout>
-            <div className="grid grid-cols-1 lg:grid-cols-3 xl:grid-cols-4 gap-8 items-start">
-                {/* Coluna da Esquerda */}
-                <div className="lg:col-span-1 xl:col-span-1 space-y-8">
-                    <ProfileHeader user={user} />
-                    <MascotDisplay mascotId={user.mascotId} />
-                    
-                    {user.hobbies && user.hobbies.length > 0 && (
-                        <ProfileCard icon={Tag} title="Meus Hobbies">
-                            <div className="flex flex-wrap gap-2">
-                                {user.hobbies.map(hobby => (
-                                    <Badge key={hobby} variant="secondary" className="text-sm">{hobby}</Badge>
-                                ))}
-                            </div>
-                        </ProfileCard>
-                    )}
-
-                    {userAchievements.length > 0 && (
-                        <ProfileCard icon={Award} title="Minhas Conquistas">
-                            <div className="space-y-3">
-                                {userAchievements.map(ach => (
-                                    <AchievementBadge key={ach.id} achievement={ach} />
-                                ))}
-                            </div>
-                        </ProfileCard>
-                    )}
-                </div>
-
-                {/* Coluna da Direita */}
-                <div className="lg:col-span-2 xl:col-span-3 space-y-8">
-                     <WorkdayCard userId={user.id} />
-                     <RiasecCallout />
-
-                     <Card className="bg-gradient-to-br from-primary/10 to-background">
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-3">
-                                <Lightbulb className="text-amber-400" />
-                                O que te motiva
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-xl font-semibold text-foreground">
-                                "{user.enneagramResult.motivation}"
-                            </p>
-                            <p className="text-muted-foreground mt-2">
-                                Essa é a sua principal força motriz. Ela te impulsiona a buscar ambientes e desafios que ressoem com seus valores mais profundos, moldando sua jornada profissional.
-                            </p>
-                        </CardContent>
-                    </Card>
-                    
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="leading-snug break-words">
-                                Sua Persona Profissional: {user.enneagramResult.name} — {user.enneagramResult.professionalTitle}
-                            </CardTitle>
-                            <CardDescription>
-                                Uma análise detalhada do seu perfil, baseada no Eneagrama.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent className="p-0 sm:p-0">
-                           <TestResults
-                             result={{
-                               primaryTypeId: user.enneagramResult.id,
-                               isTie: user.enneagramV2?.isTie ?? false,
-                               tiedTypeIds: user.enneagramV2?.tiedTypeIds ?? null,
-                               secondaryTendencyTypeId: user.enneagramV2?.secondaryTendencyTypeId ?? null,
-                               wing: user.enneagramV2?.wing ?? null,
-                               inconsistentTypeIds: user.enneagramV2?.inconsistentTypeIds ?? [],
-                             }}
-                             onRetake={handleRetake}
-                             nextSteps={<TestNextSteps isAuthenticated />}
-                           />
-                        </CardContent>
-                    </Card>
-                </div>
+  return (
+    <DashboardLayout>
+      <div className="mx-auto max-w-6xl space-y-10">
+        <PersonaBanner mascot={mascot} eyebrow={types.length > 0 ? `${user.name}, sua persona é` : undefined} title={types.length > 0 ? name : `${user.name}, quem é você no trabalho?`}>
+          {types.length > 0 ? (
+            <div className="max-w-2xl space-y-2">
+              {types.map((type) => <p key={type.id}>{type.description}</p>)}
+              <p><span className="font-semibold">O que te move:</span> {types.map((type) => type.motivation).join(' ')}</p>
             </div>
-        </DashboardLayout>
-    )
-}
+          ) : (
+            <div className="space-y-3">
+              <p>O teste vocacional revela a sua persona em 21 cenas rápidas.</p>
+              <Button asChild className="min-h-11"><Link to="/dashboard/teste">Fazer o teste</Link></Button>
+            </div>
+          )}
+          <div>
+            <h2 className="mb-2 font-semibold">Do que eu gosto</h2>
+            <InterestTags interests={user.interests} onEdit={() => edit(true)} />
+          </div>
+        </PersonaBanner>
+
+        {ready && <PortraitSteps steps={steps} />}
+
+        {(types.length > 0 || user.interests.length > 0 || lived > 0) && (
+          <section aria-labelledby="sugestoes">
+            <h2 id="sugestoes" className="mb-4 text-xl font-semibold">Para você experimentar</h2>
+            <Suggestions items={suggestions.slice(0, 6)} />
+          </section>
+        )}
+
+        {lived > 0 && (
+          <section aria-labelledby="vivido">
+            <h2 id="vivido" className="mb-4 text-xl font-semibold">O que você descobriu na prática</h2>
+            <div className="grid gap-4 lg:grid-cols-2"><WorkdayCard userId={user.id} /></div>
+          </section>
+        )}
+
+        {types.length > 0 && user.enneagramResult && (
+          <section aria-labelledby="teste">
+            <h2 id="teste" className="mb-4 text-xl font-semibold">O que o teste mostrou</h2>
+            <TestResults
+              bare
+              result={{
+                primaryTypeId: user.enneagramResult.id,
+                isTie: meta?.isTie ?? false,
+                tiedTypeIds: meta?.tiedTypeIds ?? null,
+                secondaryTendencyTypeId: meta?.secondaryTendencyTypeId ?? null,
+                wing: meta?.wing ?? null,
+                inconsistentTypeIds: meta?.inconsistentTypeIds ?? [],
+              }}
+              onRetake={() => navigate('/dashboard/teste')}
+            />
+          </section>
+        )}
+
+        {ready && achievements.length > 0 && (
+          <section aria-labelledby="conquistas">
+            <h2 id="conquistas" className="mb-4 text-xl font-semibold">Minhas conquistas</h2>
+            <ul className="flex flex-wrap gap-x-8 gap-y-4">
+              {achievements.map(({ title, description, icon: Icon }) => (
+                <li key={title} className="flex items-center gap-3">
+                  <span className="rounded-xl bg-reward/15 p-3"><Icon className="h-6 w-6 text-reward" aria-hidden="true" /></span>
+                  <span><span className="block font-semibold">{title}</span><span className="text-sm text-muted-foreground">{description}</span></span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+      <InterestsDialog open={params.get('editar') === 'interesses'} interests={user.interests} onClose={() => edit(false)} />
+    </DashboardLayout>
+  );
+};
 
 export default ProfilePage;

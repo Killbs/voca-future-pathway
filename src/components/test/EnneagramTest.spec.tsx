@@ -76,7 +76,7 @@ describe('teste vocacional', () => {
     first();
     expect(screen.getByText('Ana, sua persona é')).toBeInTheDocument();
     expect(screen.getByText('O Perfeccionista Ético')).toBeInTheDocument();
-    expect(screen.getByText('Asa: 1w2')).toBeInTheDocument();
+    expect(screen.getByText('Com traços de O Ajudador (1w2)')).toBeInTheDocument();
     expect(screen.getByText(MOMENTS.escola.result)).toBeInTheDocument();
     expect(screen.getByText(/Não existe evidência científica robusta de que o Eneagrama/i)).toBeInTheDocument();
     expect(mockSaveTestResult).not.toHaveBeenCalled();
@@ -106,7 +106,7 @@ describe('teste vocacional', () => {
     const plan = [3, 6, 7, 4, 5, 9, 1, 6, 3, 6, 2, 3];
     answerAll((step, n) => (step.kind === 'forced-choice' ? step.options.findIndex((o) => o.value === plan[n]) : 1));
     expect(screen.getByText(/Combinação entre O Realizador e O Leal/i)).toBeInTheDocument();
-    expect(screen.queryByText(/^Asa:/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Com traços de/)).not.toBeInTheDocument();
   });
 
   it('dá para voltar, a resposta continua marcada, e toque duplo não pula pergunta', () => {

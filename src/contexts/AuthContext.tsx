@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabaseClient';
 import { api, CreateTestResultPayload } from '@/lib/api';
-import { getOrCreateMockExtras, updateMockExtras, clearMockExtras, MockUserExtras } from '@/lib/mockUserExtras';
+import { readInterests } from '@/features/portrait/interests';
 import { EnneagramType } from '@/data/enneagramTypes';
 import { WingResult } from '@/utils/enneagramCalculator';
 import { resolveEnneagramFromTestResult } from '@/utils/enneagramResolution';
@@ -33,7 +33,7 @@ export interface EnneagramV2Meta {
   tiedTypeIds: number[] | null;
 }
 
-export interface User extends MockUserExtras {
+export interface User {
   /**
    * Vem do resultado real do teste vocacional persistido no backend
    * (`GET /me` → `testResult`), não do mock — ver `saveTestResult`. Em caso
@@ -58,7 +58,8 @@ export interface User extends MockUserExtras {
    * P0 "Gating de features para menor + consentimento do responsável".
    */
   guardianConsentAt: string | null;
-  areasOfInterest?: string[];
+  /** Tags do perfil, escolhidas pela pessoa (ver src/features/portrait/interests.ts). */
+  interests: string[];
   targetProfession?: string;
   country?: string;
   state?: string;
@@ -111,7 +112,7 @@ export const AuthContext = createContext<AuthContextType | undefined>(undefined)
 const CORE_KEYS = ['name', 'avatarUrl', 'status'] as const;
 // Campos sem coluna própria ainda — persistidos em profiles.preferences (JSONB catch-all), ver docs/architecture.md.
 const PREFERENCE_KEYS = [
-  'areasOfInterest',
+  'interests',
   'targetProfession',
   'country',
   'state',
@@ -121,14 +122,16 @@ const PREFERENCE_KEYS = [
   'notificationChannel',
   'accessibilityPreferences',
 ] as const;
-// Fora de escopo deste corte — continuam mock, só localStorage (ver src/lib/mockUserExtras.ts).
-// enneagramResult NÃO está aqui: vem do resultado real persistido no backend.
-const MOCK_EXTRA_KEYS = ['hobbies', 'achievements', 'mascotId'] as const;
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [session, setSession] = useState<Session | null>(null);
   const [sessionLoading, setSessionLoading] = useState(true);
   const queryClient = useQueryClient();
+
+  // Apaga os dados de exemplo (tags, mascote e conquistas) que versões antigas gravavam neste navegador.
+  useEffect(() => {
+    if (session) localStorage.removeItem(`mock_user_extras:${session.user.id}`);
+  }, [session]);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -160,7 +163,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const user: User | null = useMemo(() => {
     if (!session || !meQuery.data) return null;
 
-    const extras = getOrCreateMockExtras(session.user.id);
     const preferences = (meQuery.data.preferences ?? {}) as Partial<User>;
     const { enneagramResult, enneagramV2 } = resolveEnneagramFromTestResult(meQuery.data.testResult);
 
@@ -174,7 +176,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       isMinor: meQuery.data.isMinor,
       guardianConsentAt: meQuery.data.guardianConsentAt ?? null,
       ...preferences,
-      ...extras,
+      interests: readInterests(meQuery.data.preferences ?? {}),
       enneagramResult,
       enneagramV2,
     };
@@ -186,7 +188,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const logout = async () => {
-    if (session) clearMockExtras(session.user.id);
     await supabase.auth.signOut();
     queryClient.removeQueries({ queryKey: ['me'] });
     // Redireciona para a home page após o logout para uma melhor UX.
@@ -198,21 +199,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     const corePatch: Record<string, unknown> = {};
     const preferencesPatch: Record<string, unknown> = {};
-    const mockPatch: Partial<MockUserExtras> = {};
 
     for (const [key, value] of Object.entries(updatedData)) {
       if ((CORE_KEYS as readonly string[]).includes(key)) {
         corePatch[key] = value;
       } else if ((PREFERENCE_KEYS as readonly string[]).includes(key)) {
         preferencesPatch[key] = value;
-      } else if ((MOCK_EXTRA_KEYS as readonly string[]).includes(key)) {
-        (mockPatch as Record<string, unknown>)[key] = value;
       }
       // demais chaves (id, email, plan, isMinor, guardianConsentAt) são geridas pelo backend/Supabase e ignoradas aqui.
-    }
-
-    if (Object.keys(mockPatch).length > 0) {
-      updateMockExtras(session.user.id, mockPatch);
     }
 
     if (Object.keys(corePatch).length > 0 || Object.keys(preferencesPatch).length > 0) {
@@ -238,7 +232,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const deleteAccount = async () => {
     if (!session) return;
     await api.deleteMe();
-    clearMockExtras(session.user.id);
     clearAllWorkdays(session.user.id);
     await supabase.auth.signOut();
     queryClient.removeQueries({ queryKey: ['me'] });

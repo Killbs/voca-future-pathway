@@ -9,27 +9,15 @@ import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Link } from "react-router-dom";
 
 const professionalDataSchema = z.object({
   status: z.enum(['Ensino Médio', 'Universidade', 'Transição de Carreira', 'Já no mercado']),
-  areasOfInterest: z.array(z.string()).refine(value => value.some(item => item), {
-    message: "Você precisa selecionar pelo menos uma área de interesse.",
-  }),
   targetProfession: z.string().optional(),
   country: z.string().optional(),
   state: z.string().optional(),
   city: z.string().optional(),
 });
-
-const areas = [
-    { id: 'tecnologia', label: 'Tecnologia' },
-    { id: 'design', label: 'Design' },
-    { id: 'educacao', label: 'Educação' },
-    { id: 'saude', label: 'Saúde' },
-    { id: 'negocios', label: 'Negócios' },
-    { id: 'comunicacao', label: 'Comunicação' },
-];
 
 const ProfessionalDataSection = () => {
     const { user } = useAuth();
@@ -39,7 +27,6 @@ const ProfessionalDataSection = () => {
         resolver: zodResolver(professionalDataSchema),
         defaultValues: {
             status: user?.status || 'Ensino Médio',
-            areasOfInterest: user?.areasOfInterest || [],
             targetProfession: user?.targetProfession || "",
             country: user?.country || "",
             state: user?.state || "",
@@ -58,7 +45,7 @@ const ProfessionalDataSection = () => {
         <Card>
             <CardHeader>
                 <CardTitle>Dados Profissionais e Educacionais</CardTitle>
-                <CardDescription>Informe sobre sua jornada atual e seus interesses.</CardDescription>
+                <CardDescription>Informe sobre sua jornada atual.</CardDescription>
             </CardHeader>
             <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)}>
@@ -97,53 +84,9 @@ const ProfessionalDataSection = () => {
                                 </FormItem>
                             )}
                         />
-                        <FormField
-                            control={form.control}
-                            name="areasOfInterest"
-                            render={() => (
-                                <FormItem>
-                                    <div className="mb-4">
-                                        <FormLabel>Área de interesse</FormLabel>
-                                        <FormMessage />
-                                    </div>
-                                    <div className="grid grid-cols-2 gap-4">
-                                    {areas.map((item) => (
-                                        <FormField
-                                            key={item.id}
-                                            control={form.control}
-                                            name="areasOfInterest"
-                                            render={({ field }) => {
-                                                return (
-                                                    <FormItem
-                                                        key={item.id}
-                                                        className="flex flex-row items-start space-x-3 space-y-0"
-                                                    >
-                                                        <FormControl>
-                                                            <Checkbox
-                                                                checked={field.value?.includes(item.label)}
-                                                                onCheckedChange={(checked) => {
-                                                                    return checked
-                                                                        ? field.onChange([...(field.value || []), item.label])
-                                                                        : field.onChange(
-                                                                            field.value?.filter(
-                                                                                (value) => value !== item.label
-                                                                            )
-                                                                        )
-                                                                }}
-                                                            />
-                                                        </FormControl>
-                                                        <FormLabel className="font-normal">
-                                                            {item.label}
-                                                        </FormLabel>
-                                                    </FormItem>
-                                                )
-                                            }}
-                                        />
-                                    ))}
-                                    </div>
-                                </FormItem>
-                            )}
-                        />
+                        <p className="text-sm text-muted-foreground">
+                            Seus interesses agora ficam na <Link className="font-medium text-foreground underline" to="/dashboard/perfil?editar=interesses">Minha Persona</Link>.
+                        </p>
                          <FormField
                             control={form.control}
                             name="targetProfession"

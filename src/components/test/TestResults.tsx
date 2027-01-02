@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { enneagramTypes, EnneagramType } from "@/data/enneagramTypes";
 import { WingResult, ENNEAGRAM_TRANSPARENCY_NOTE, ENNEAGRAM_INCONSISTENCY_NOTE } from "@/utils/enneagramCalculator";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Award, BrainCircuit, Briefcase, Laptop, Check, Info, AlertTriangle } from "lucide-react";
 
@@ -32,6 +33,8 @@ interface TestResultsProps {
   intro?: string;
   /** Ações de continuidade, logo abaixo do título (ver TestNextSteps). */
   nextSteps?: ReactNode;
+  /** Dentro da Minha Persona, que já mostra o nome da persona no topo. */
+  bare?: boolean;
 }
 
 const InfoCard = ({ title, icon, items }: { title: string, icon: React.ReactNode, items: string[] }) => (
@@ -59,12 +62,13 @@ const InfoCard = ({ title, icon, items }: { title: string, icon: React.ReactNode
     </Card>
 );
 
-const wingLabel = (wing: WingResult): string => {
-  if (wing.kind === "single") {
-    return `Asa: ${wing.dominantTypeId}w${wing.wingTypeId}`;
-  }
-  return `Influência combinada dos tipos ${wing.candidateTypeIds[0]} e ${wing.candidateTypeIds[1]}`;
-};
+const typeName = (id: number) => enneagramTypes.find((type) => type.id === id)?.name ?? `tipo ${id}`;
+
+/** A "asa" do Eneagrama em palavras comuns; quem conhece o teste ainda vê a sigla. */
+const wingLabel = (wing: WingResult): string =>
+  wing.kind === "single"
+    ? `Com traços de ${typeName(wing.wingTypeId)} (${wing.dominantTypeId}w${wing.wingTypeId})`
+    : `Com traços de ${typeName(wing.candidateTypeIds[0])} e ${typeName(wing.candidateTypeIds[1])}`;
 
 const TransparencyNote = () => (
   <div className="flex items-start gap-3 bg-muted/50 border rounded-lg p-4 text-sm text-muted-foreground">
@@ -73,12 +77,12 @@ const TransparencyNote = () => (
   </div>
 );
 
-const PersonaCard = ({ resultType }: { resultType: EnneagramType }) => (
+const PersonaCard = ({ resultType, bare }: { resultType: EnneagramType; bare: boolean }) => (
   <>
-    <div>
+    {!bare && <div>
       <h3 className="text-xl font-bold mb-2">Perfil Profissional</h3>
       <p className="text-muted-foreground">{resultType.description}</p>
-    </div>
+    </div>}
     <div className="grid md:grid-cols-3 gap-3">
       <InfoCard title="Competências" icon={<BrainCircuit className="h-6 w-6 text-primary"/>} items={resultType.keyCompetencies} />
       <InfoCard title="Áreas de Afinidade" icon={<Briefcase className="h-6 w-6 text-primary"/>} items={resultType.careers} />
@@ -87,7 +91,7 @@ const PersonaCard = ({ resultType }: { resultType: EnneagramType }) => (
   </>
 );
 
-const TestResults = ({ result, onRetake, nextSteps, greeting = 'Sua persona é', intro }: TestResultsProps) => {
+const TestResults = ({ result, onRetake, nextSteps, greeting = 'Sua persona é', intro, bare = false }: TestResultsProps) => {
   const { primaryTypeId, isTie, tiedTypeIds, secondaryTendencyTypeId, wing, inconsistentTypeIds } = result;
   const hasInconsistencyNote = inconsistentTypeIds.length > 0;
 
@@ -97,8 +101,9 @@ const TestResults = ({ result, onRetake, nextSteps, greeting = 'Sua persona é',
       .filter((type): type is EnneagramType => !!type);
 
     return (
-      <div className="container mx-auto px-4 md:px-0 py-12 animate-[fade-in-up_0.5s]">
+      <div className={bare ? undefined : "container mx-auto px-4 md:px-0 py-12 animate-[fade-in-up_0.5s]"}>
         <Card className="mx-auto overflow-hidden">
+          {!bare && (
           <CardHeader className="bg-gradient-to-br from-primary/90 to-primary/70 text-primary-foreground p-8">
             <div className="flex items-center gap-4">
               <Award className="h-16 w-16 shrink-0" />
@@ -110,6 +115,7 @@ const TestResults = ({ result, onRetake, nextSteps, greeting = 'Sua persona é',
               </div>
             </div>
           </CardHeader>
+          )}
           <CardContent className="p-5 sm:p-8 space-y-8">
             {intro && <p className="text-lg">{intro}</p>}
             {nextSteps}
@@ -121,7 +127,7 @@ const TestResults = ({ result, onRetake, nextSteps, greeting = 'Sua persona é',
               {tiedTypes.map((resultType) => (
                 <div key={resultType.id} className="space-y-6 border rounded-lg p-4">
                   <h3 className="text-2xl font-bold text-primary">{resultType.professionalTitle}</h3>
-                  <PersonaCard resultType={resultType} />
+                  <PersonaCard resultType={resultType} bare={bare} />
                 </div>
               ))}
             </div>
@@ -150,8 +156,9 @@ const TestResults = ({ result, onRetake, nextSteps, greeting = 'Sua persona é',
     secondaryTendencyTypeId != null ? enneagramTypes.find((t) => t.id === secondaryTendencyTypeId) : undefined;
 
   return (
-    <div className="container mx-auto px-4 md:px-0 py-12 animate-[fade-in-up_0.5s]">
-      <Card className="max-w-4xl mx-auto overflow-hidden">
+    <div className={bare ? undefined : "container mx-auto px-4 md:px-0 py-12 animate-[fade-in-up_0.5s]"}>
+      <Card className={cn("mx-auto overflow-hidden", !bare && "max-w-4xl")}>
+        {!bare && (
         <CardHeader className="bg-gradient-to-br from-primary/90 to-primary/70 text-primary-foreground p-5 sm:p-8">
             <div className="flex items-center gap-4">
                 <Award className="h-10 w-10 sm:h-16 sm:w-16 shrink-0" />
@@ -163,6 +170,7 @@ const TestResults = ({ result, onRetake, nextSteps, greeting = 'Sua persona é',
                 </div>
             </div>
         </CardHeader>
+        )}
         <CardContent className="p-5 sm:p-8 space-y-8">
           {intro && <p className="text-lg">{intro}</p>}
           {nextSteps}
@@ -179,7 +187,7 @@ const TestResults = ({ result, onRetake, nextSteps, greeting = 'Sua persona é',
             </div>
           )}
 
-          <PersonaCard resultType={resultType} />
+          <PersonaCard resultType={resultType} bare={bare} />
 
           {hasInconsistencyNote && (
             <div className="flex items-start gap-3 bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-sm">
