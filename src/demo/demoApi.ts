@@ -13,7 +13,7 @@ import type {
 } from '@/lib/api';
 import { ApiError } from '@/lib/apiError';
 import { createAccount, deleteAccountById, findAccountById, getAccounts, getDemoSession, saveAccount } from './demoAuth';
-import { demoDelay, demoLog, newId, readDemo, removeDemo, writeDemo } from './demoMode';
+import { demoDelay, demoKeys, demoLog, newId, readDemo, removeDemo, writeDemo } from './demoMode';
 import { DEMO_STORIES } from './demoScenes';
 
 /**
@@ -112,6 +112,9 @@ function loadSim(sessionId: string, userId: string): DemoSimSession {
   return session;
 }
 
+const demoSimulations = (userId: string) =>
+  demoKeys('sim:').map((key) => readDemo<DemoSimSession | null>(key, null)).filter((session): session is DemoSimSession => session?.userId === userId);
+
 /** Usado pelo atalho do modo demo em RequiresGuardianConsent. */
 export function getDemoGuardianToken(userId: string): string | null {
   const tokens = readDemo<Record<string, string>>(guardianTokensKey, {});
@@ -182,8 +185,34 @@ export const demoApi: typeof RealApi = {
     const userId = requireUserId();
     removeDemo(profileKey(userId));
     removeDemo(testsKey(userId));
+    demoSimulations(userId).forEach((session) => removeDemo(simKey(session.sessionId)));
     deleteAccountById(userId);
     demoLog('info', 'conta demo excluída', { userId });
+  },
+
+  exportMe: async () => {
+    await demoDelay();
+    const userId = requireUserId();
+    const account = findAccountById(userId);
+    const profile = getProfile(userId);
+    return {
+      exportedAt: new Date().toISOString(),
+      account: { id: userId, email: account?.email ?? null, name: profile.name ?? account?.name, status: profile.status, preferences: profile.preferences, createdAt: account?.createdAt },
+      personal: { birthDate: account?.birthDate ?? null, guardianEmail: account?.guardianEmail ?? null, guardianConsentAt: account?.guardianConsentAt ?? null },
+      testResults: readDemo<TestResultResponse[]>(testsKey(userId), []),
+      simulations: demoSimulations(userId),
+    };
+  },
+
+  resetJourney: async () => {
+    await demoDelay();
+    const userId = requireUserId();
+    const profile = getProfile(userId);
+    const { accessibilityPreferences, accountType } = profile.preferences;
+    writeDemo(profileKey(userId), { ...profile, status: null, preferences: { ...(accessibilityPreferences ? { accessibilityPreferences } : {}), ...(accountType ? { accountType } : {}) } });
+    removeDemo(testsKey(userId));
+    demoSimulations(userId).forEach((session) => removeDemo(simKey(session.sessionId)));
+    demoLog('info', 'jornada demo reiniciada', { userId });
   },
 
   addConsent: async () => {

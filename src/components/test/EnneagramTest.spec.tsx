@@ -9,6 +9,7 @@ import EnneagramTest from './EnneagramTest';
 
 const mockSaveTestResult = vi.fn();
 const mockUseAuth = vi.fn();
+const mockUpdateUser = vi.fn().mockResolvedValue(undefined);
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => mockUseAuth() }));
 
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
@@ -40,7 +41,7 @@ describe('teste vocacional', () => {
     clearPendingTestResult();
     window.scrollTo = vi.fn();
     mockSaveTestResult.mockReset().mockResolvedValue(undefined);
-    mockUseAuth.mockReturnValue({ isAuthenticated: false, isLoading: false, user: null, saveTestResult: mockSaveTestResult });
+    mockUseAuth.mockReturnValue({ isAuthenticated: false, isLoading: false, user: null, saveTestResult: mockSaveTestResult, updateUser: mockUpdateUser });
   });
   afterEach(() => vi.useRealTimers());
   const open = () => render(<EnneagramTest />, { wrapper: MemoryRouter });
@@ -87,7 +88,7 @@ describe('teste vocacional', () => {
   });
 
   it('conta: não pergunta o nome e salva no formato esperado pelo backend', () => {
-    mockUseAuth.mockReturnValue({ isAuthenticated: true, isLoading: false, user: { name: 'Bruno Lima', enneagramResult: null }, saveTestResult: mockSaveTestResult });
+    mockUseAuth.mockReturnValue({ isAuthenticated: true, isLoading: false, user: { name: 'Bruno Lima', enneagramResult: null }, saveTestResult: mockSaveTestResult, updateUser: mockUpdateUser });
     open();
     start({ age: '20' });
     first();
@@ -132,7 +133,7 @@ describe('teste vocacional', () => {
   });
 
   it('quem já entrou é levado ao teste dentro do painel', () => {
-    mockUseAuth.mockReturnValue({ isAuthenticated: true, isLoading: false, user: { name: 'Bruno' }, saveTestResult: mockSaveTestResult });
+    mockUseAuth.mockReturnValue({ isAuthenticated: true, isLoading: false, user: { name: 'Bruno' }, saveTestResult: mockSaveTestResult, updateUser: mockUpdateUser });
     render(<MemoryRouter initialEntries={['/teste']}><Routes><Route path="/teste" element={<TestePage />} /><Route path="/dashboard/teste" element={<p>Teste no painel</p>} /></Routes></MemoryRouter>);
     expect(screen.getByText('Teste no painel')).toBeInTheDocument();
   });

@@ -75,7 +75,7 @@ const SignupPage = () => {
         // link de confirmação vem na resposta da API, não por e-mail de
         // verdade. Não afirmar que um e-mail foi enviado (não foi).
         toast.success(
-          'Cadastro realizado! Como você é menor de idade, algumas funcionalidades (simulador, mentorias e comunidades) ficam bloqueadas até a autorização do seu responsável ser confirmada.',
+          'Cadastro realizado! Como você é menor de idade, o simulador fica bloqueado até a autorização do seu responsável ser confirmada.',
         );
       } else {
         toast.success('Cadastro realizado! Boas-vindas ao Seu Futuro.');
@@ -172,8 +172,7 @@ const SignupPage = () => {
                   onChange={(e) => setGuardianEmail(e.target.value)}
                 />
                 <p className="text-xs text-muted-foreground">
-                  Como você é menor de idade, algumas funcionalidades (simulador de carreira, mentorias e
-                  comunidades) só são liberadas depois que seu responsável confirmar a autorização.
+                  Como você é menor de idade, o simulador só é liberado depois que seu responsável confirmar a autorização.
                 </p>
               </div>
             )}

@@ -29,7 +29,7 @@ const faqSections = [
     faqs: [
        {
         question: "Quais são as diferenças entre os planos?",
-        answer: "O Gratuito inclui o teste vocacional. O Premium reunirá relatórios detalhados, trilhas e mentorias, e o plano Empresas & Escolas atenderá grupos. A contratação dos dois últimos ainda não está aberta."
+        answer: "O gratuito inclui tudo o que existe hoje: testes, simulações, planos por carreira e relatório. O Premium deve trazer mentorias, comunidades e vagas, e o plano para escolas, o acompanhamento de turmas. Os dois ainda não estão à venda."
       },
       {
         question: "Posso cancelar meu plano a qualquer momento?",
@@ -46,11 +46,11 @@ const faqSections = [
     faqs: [
       {
         question: "A plataforma é apenas um teste vocacional?",
-        answer: "Não. Além do teste, a conta gratuita dá acesso a simulações de um dia de trabalho e a dados sobre profissões. Mentorias, comunidades e vagas chegam em breve."
+        answer: "Não. Além do teste, a conta gratuita dá acesso a simulações de um dia de trabalho, a dados sobre profissões, a planos por carreira e a um relatório. Mentorias, comunidades e vagas ainda não existem."
       },
       {
-        question: "Como funcionam as trilhas de aprendizado?",
-        answer: "Hoje você vê carreiras ligadas ao seu perfil e, para algumas delas, sugestões de formação. Os planos de estudo personalizados chegam em breve."
+        question: "Como funcionam os planos por carreira?",
+        answer: "Cada carreira tem cinco passos: viver um dia de trabalho, conversar com alguém da área, pesquisar a formação, experimentar na prática e decidir se continua. Você marca o que já fez."
       }
     ]
   }

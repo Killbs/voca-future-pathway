@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, BriefcaseBusiness, Code, Megaphone, Scale } from 'lucide-react';
+import { ArrowRight, BriefcaseBusiness, Code, GraduationCap, HeartPulse, Leaf, Megaphone, Scale } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { Suggestion } from '@/features/portrait/suggest';
 import { progressOf, UPDATED_LABEL, WorkdayEntry, WORKDAYS } from '@/features/workdays';
 
-const ICONS: Record<WorkdayEntry['key'], typeof Code> = { hr_manager: BriefcaseBusiness, dev_software: Code, advocacia: Scale, marketing: Megaphone };
+const ICONS: Record<WorkdayEntry['key'], typeof Code> = { hr_manager: BriefcaseBusiness, dev_software: Code, advocacia: Scale, marketing: Megaphone, enfermagem: HeartPulse, educacao: GraduationCap, meio_ambiente: Leaf };
 
 /** As sugeridas vêm primeiro; as outras continuam na ordem de sempre. */
 const inOrder = (suggestions: Suggestion[]) => {
@@ -15,11 +15,11 @@ const inOrder = (suggestions: Suggestion[]) => {
 };
 
 /**
- * As quatro simulações no formato atualizado. Com `userId`, mostra o
+ * As simulações no formato atualizado. Com `userId`, mostra o
  * andamento e leva à simulação; sem ele (área pública), leva ao cadastro.
  */
 const WorkdayGrid = ({ userId, suggestions = [] }: { userId?: string; suggestions?: Suggestion[] }) => (
-  <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+  <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
     {inOrder(suggestions).map(({ key, profession, subtitle, description, minutes, route }) => {
       const Icon = ICONS[key];
       const progress = userId ? progressOf(key, userId) : null;

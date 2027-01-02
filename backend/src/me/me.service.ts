@@ -16,6 +16,9 @@ interface SensitiveDataWithMinorFlag {
   is_minor: boolean;
 }
 
+/** Preferências que não fazem parte da jornada e sobrevivem ao "começar do zero". */
+const KEPT_ON_RESET = ['accessibilityPreferences', 'accountType'] as const;
+
 @Injectable()
 export class MeService {
   private readonly logger = new Logger(MeService.name);
@@ -235,6 +238,55 @@ export class MeService {
       version: dto.version,
       ipAddress,
     });
+  }
+
+  /**
+   * Cópia dos dados do titular (GET /me/export) — LGPD, art. 18. Inclui tudo o
+   * que guardamos sobre a pessoa, menos o que não é dela para levar: o hash do
+   * token do responsável e o CPF cifrado (só indicamos se existe).
+   */
+  async exportMe(userId: string, email?: string) {
+    const profile = await this.prisma.profile.findUnique({
+      where: { id: userId },
+      include: {
+        sensitiveData: true,
+        consents: { orderBy: { grantedAt: 'asc' } },
+        testResults: { orderBy: { completedAt: 'asc' } },
+        simulationSessions: { orderBy: { startedAt: 'asc' }, include: { messages: { orderBy: { turnNumber: 'asc' } } } },
+      },
+    });
+    if (!profile) throw new NotFoundException('Perfil não encontrado.');
+
+    const { sensitiveData, consents, testResults, simulationSessions, ...account } = profile;
+    this.logger.log(JSON.stringify({ event: 'data_exported', userId }));
+    return {
+      exportedAt: new Date().toISOString(),
+      account: { ...account, email: email ?? null },
+      personal: sensitiveData && {
+        birthDate: sensitiveData.birthDate,
+        gender: sensitiveData.gender,
+        guardianEmail: sensitiveData.guardianEmail,
+        guardianConsentAt: sensitiveData.guardianConsentAt,
+        hasCpf: sensitiveData.cpfEncrypted != null,
+      },
+      consents,
+      testResults,
+      simulations: simulationSessions,
+    };
+  }
+
+  /** Apaga a jornada (DELETE /me/journey) numa transação só: ou some tudo, ou nada. */
+  async resetJourney(userId: string) {
+    await this.prisma.$transaction(async (tx) => {
+      const profile = await tx.profile.findUnique({ where: { id: userId } });
+      if (!profile) throw new NotFoundException('Perfil não encontrado.');
+      const current = (profile.preferences ?? {}) as Record<string, unknown>;
+      const preferences = Object.fromEntries(KEPT_ON_RESET.filter((key) => key in current).map((key) => [key, current[key]]));
+      await tx.testResult.deleteMany({ where: { userId } });
+      await tx.simulationSession.deleteMany({ where: { userId } });
+      await tx.profile.update({ where: { id: userId }, data: { status: null, preferences: preferences as Prisma.InputJsonValue } });
+    });
+    this.logger.log(JSON.stringify({ event: 'journey_reset', userId }));
   }
 
   /**

@@ -10,6 +10,7 @@ import { useDismissCareer } from '@/components/portrait/useDismissCareer';
 import TestResults from '@/components/test/TestResults';
 import { Button } from '@/components/ui/button';
 import WorkdayCard from '@/components/workday/WorkdayCard';
+import { chosenValues } from '@/features/portrait/values';
 import { findCareer } from '@/features/portrait/careers';
 import { usePortrait } from '@/features/portrait/usePortrait';
 
@@ -28,6 +29,7 @@ const ProfilePage = () => {
 
   const { user, types, name, mascot, steps, lived, achievements, suggestions, surprise, ready } = portrait;
   const meta = user.enneagramV2;
+  const values = chosenValues(user.values);
 
   return (
     <DashboardLayout>
@@ -64,6 +66,13 @@ const ProfilePage = () => {
                 </ul>
               </div>
             )}
+          </section>
+        )}
+
+        {values.length > 0 && (
+          <section aria-labelledby="valores">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><h2 id="valores" className="text-xl font-semibold">O que importa para você no trabalho</h2><Link className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline dark:text-violet-300" to="/dashboard/valores">Rever minhas escolhas</Link></div>
+            <ul className="grid gap-x-8 gap-y-2 sm:grid-cols-2">{values.map((item) => <li key={item.id} className="border-b py-2">{item.label}</li>)}</ul>
           </section>
         )}
 

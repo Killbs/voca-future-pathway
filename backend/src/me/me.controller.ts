@@ -46,6 +46,19 @@ export class MeController {
     return this.me.addTestResult(user.sub, dto);
   }
 
+  /** Cópia dos dados do titular em formato legível por máquina — LGPD, art. 18. */
+  @Get('export')
+  exportMe(@CurrentUser() user: SupabaseJwtPayload) {
+    return this.me.exportMe(user.sub, user.email);
+  }
+
+  /** "Começar do zero": apaga testes, simulações e escolhas, e mantém a conta. */
+  @Delete('journey')
+  async resetJourney(@CurrentUser() user: SupabaseJwtPayload) {
+    await this.me.resetJourney(user.sub);
+    return { reset: true };
+  }
+
   @Delete()
   async deleteMe(@CurrentUser() user: SupabaseJwtPayload) {
     await this.me.deleteMe(user.sub);

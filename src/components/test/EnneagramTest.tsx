@@ -8,6 +8,7 @@ import { AGREEMENT, MAX_AGE, MIN_AGE, Moment, MOMENTS, stepsFor, suggestMoment }
 import { useAuth } from '@/hooks/useAuth';
 import type { CreateTestResultPayload } from '@/lib/api';
 import { savePendingName, savePendingTestResult } from '@/lib/pendingTestResult';
+import { savePendingMoment, STATUS_OF } from '@/features/moment/moment';
 import { cn } from '@/lib/utils';
 import { calculateEnneagramV2Result, EnneagramV2Result } from '@/utils/enneagramCalculator';
 import TestNextSteps from './TestNextSteps';
@@ -42,7 +43,7 @@ interface EnneagramTestProps {
 }
 
 const EnneagramTest = ({ embedded = false }: EnneagramTestProps) => {
-  const { isAuthenticated, user, saveTestResult } = useAuth();
+  const { isAuthenticated, user, saveTestResult, updateUser } = useAuth();
   const [stage, setStage] = useState<Stage>('start');
   const [name, setName] = useState('');
   const [age, setAge] = useState('');
@@ -77,7 +78,7 @@ const EnneagramTest = ({ embedded = false }: EnneagramTestProps) => {
     setResult(final);
     go('result');
 
-    // Nome, idade e momento não vão no resultado: servem só para conduzir o teste.
+    // Nome e idade não são guardados. O momento de vida vai para o perfil, não para o resultado.
     const payload: CreateTestResultPayload = {
       algorithmVersion: 'v2',
       resultTypeId: final.dominantTypeId ?? undefined,
@@ -96,8 +97,12 @@ const EnneagramTest = ({ embedded = false }: EnneagramTestProps) => {
     if (!isAuthenticated) {
       savePendingTestResult(payload);
       savePendingName(name.trim());
+      savePendingMoment(moment);
       return;
     }
+    updateUser({ status: STATUS_OF[moment] }).catch((error) => {
+      console.error(JSON.stringify({ level: 'error', scope: 'vocational-test', message: 'falha ao salvar o momento de vida', error: String(error) }));
+    });
     saveTestResult(payload).catch((error) => {
       console.error(JSON.stringify({ level: 'error', scope: 'vocational-test', message: 'falha ao salvar resultado', error: String(error) }));
       toast.error('Não foi possível salvar seu resultado. Tente refazer o teste.');

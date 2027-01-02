@@ -12,12 +12,12 @@ const results = [
   {
     icon: Target,
     title: "Áreas de Afinidade",
-    description: `Quatro carreiras ligadas ao seu perfil. Com a conta, estimativas de salário e tendências para ${coverage.market} profissões, por enquanto.`
+    description: `Quatro carreiras ligadas ao seu perfil. Com a conta, o salário de contratação de ${coverage.market} carreiras, com fonte.`
   },
   {
     icon: LineChart,
     title: "Caminhos de Formação",
-    description: `Com a conta, graduações, cursos e certificações para ${coverage.education} profissões. As demais chegam aos poucos.`
+    description: `Com a conta, cursos e outros caminhos para ${coverage.education} carreiras.`
   },
   {
     icon: CheckCircle2,

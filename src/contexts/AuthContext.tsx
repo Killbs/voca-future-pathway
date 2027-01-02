@@ -8,7 +8,7 @@ import { EnneagramType } from '@/data/enneagramTypes';
 import { WingResult } from '@/utils/enneagramCalculator';
 import { resolveEnneagramFromTestResult } from '@/utils/enneagramResolution';
 import { getMeAttachingPendingResult } from '@/lib/pendingTestResult';
-import { clearAllWorkdays } from '@/features/workday/storage';
+import { clearAllWorkdays, exportWorkdays } from '@/features/workday/storage';
 import { isDemoMode } from '@/demo/demoMode';
 import { toast } from 'sonner';
 
@@ -62,24 +62,19 @@ export interface User {
   interests: string[];
   /** Carreiras que a pessoa marcou como "não é para mim". */
   dismissedCareers?: string[];
-  targetProfession?: string;
-  country?: string;
-  state?: string;
-  city?: string;
-  journeyObjective?: 'Explorar' | 'Escolher profissão' | 'Me desenvolver' | 'Buscar vaga';
-  notificationPreferences?: {
-    newPaths?: boolean;
-    newJobs?: boolean;
-    communityUpdates?: boolean;
-    mentorshipInvites?: boolean;
-    challenges?: boolean;
-  };
-  notificationChannel?: 'email' | 'push' | 'platform';
+  /** Respostas de "O que importa no trabalho" (ver src/features/portrait/values.ts). */
+  values?: Record<string, 'a' | 'b'>;
+  /** Passos marcados em cada carreira que a pessoa está seguindo (ver src/features/plan/plan.ts). */
+  plans?: Record<string, string[]>;
+  /** Ferramentas por momento de vida (ver src/features/moment/moment.ts). */
+  currentCourse?: string;
+  doubts?: string[];
+  mySkills?: string[];
+  accountType?: 'escola';
   accessibilityPreferences?: {
     theme?: 'light' | 'dark' | 'system';
     animations?: boolean;
     fontSize?: 'small' | 'medium' | 'large';
-    voiceOver?: boolean;
   };
 }
 
@@ -93,6 +88,10 @@ interface AuthContextType {
   updateUser: (updatedData: Partial<User>) => Promise<void>;
   /** DELETE /me real — LGPD Art. 18. Não existia no contexto original. */
   deleteAccount: () => Promise<void>;
+  /** Apaga testes, casos e escolhas, aqui e no servidor. A conta continua. */
+  resetJourney: () => Promise<void>;
+  /** Cópia de tudo o que guardamos, incluindo o que só existe neste navegador. */
+  exportData: () => Promise<Record<string, unknown>>;
   /**
    * Persiste o resultado de uma tentativa do teste vocacional via
    * POST /me/test-result e atualiza `user.enneagramResult`. No-op se não
@@ -116,13 +115,12 @@ const CORE_KEYS = ['name', 'avatarUrl', 'status'] as const;
 const PREFERENCE_KEYS = [
   'interests',
   'dismissedCareers',
-  'targetProfession',
-  'country',
-  'state',
-  'city',
-  'journeyObjective',
-  'notificationPreferences',
-  'notificationChannel',
+  'values',
+  'plans',
+  'currentCourse',
+  'doubts',
+  'mySkills',
+  'accountType',
   'accessibilityPreferences',
 ] as const;
 
@@ -161,6 +159,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     enabled: !!session,
     // Perfil próprio muda pouco durante uma sessão; evita refetch agressivo.
     staleTime: isDemoMode ? 0 : 60_000,
+    // O responsável autoriza em outro aparelho: a tela do menor se libera sozinha.
+    refetchInterval: (query) => (query.state.data?.isMinor && !query.state.data.guardianConsentAt ? 10_000 : false),
   });
 
   const user: User | null = useMemo(() => {
@@ -241,12 +241,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     window.location.href = HOME_URL;
   };
 
+  const resetJourney = async () => {
+    if (!session) return;
+    await api.resetJourney();
+    clearAllWorkdays(session.user.id);
+    await queryClient.invalidateQueries({ queryKey: ['me'] });
+    await queryClient.invalidateQueries({ queryKey: ['test-result'] });
+  };
+
+  const exportData = async () => ({ ...(await api.exportMe()), workdays: session ? exportWorkdays(session.user.id) : {} });
+
   const isAuthenticated = !!session;
   const isLoading = sessionLoading || (!!session && meQuery.isLoading);
 
   return (
     <AuthContext.Provider
-      value={{ isAuthenticated, isLoading, user, login, logout, updateUser, deleteAccount, saveTestResult }}
+      value={{ isAuthenticated, isLoading, user, login, logout, updateUser, deleteAccount, resetJourney, exportData, saveTestResult }}
     >
       {children}
     </AuthContext.Provider>

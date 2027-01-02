@@ -17,7 +17,7 @@ const faqs = [
   },
   {
     question: "É apenas um teste vocacional?",
-    answer: "Não. Além do teste, a conta gratuita dá acesso a simulações de um dia de trabalho e a dados sobre profissões. Mentorias, comunidades e vagas chegam em breve."
+    answer: "Não. Além do teste, a conta gratuita dá acesso a simulações de um dia de trabalho, a dados sobre profissões, a planos por carreira e a um relatório. Mentorias, comunidades e vagas ainda não existem."
   },
   {
     question: "Existe uma versão gratuita?",

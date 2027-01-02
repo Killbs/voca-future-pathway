@@ -54,13 +54,13 @@ describe('casos no formato atualizado', () => {
     expect(screen.getByText('Catálogo')).toBeInTheDocument();
   });
 
-  it('destaque: visitante vê os quatro casos e vai ao cadastro; quem entrou vai à simulação', () => {
+  it('destaque: visitante vê os casos e vai ao cadastro; quem entrou vai à simulação', () => {
     const { unmount } = render(<WorkdayGrid />, { wrapper: MemoryRouter });
-    expect(screen.getAllByText('Formato atualizado')).toHaveLength(4);
+    expect(screen.getAllByText('Formato atualizado')).toHaveLength(7);
     screen.getAllByRole('link').forEach((l) => expect(l).toHaveAttribute('href', '/cadastro'));
     unmount();
     render(<WorkdayGrid userId="u1" />, { wrapper: MemoryRouter });
-    expect(screen.getAllByRole('link').map((l) => l.getAttribute('href'))).toEqual(['hr_manager', 'dev_software', 'advocacia', 'marketing'].map((k) => `/dashboard/simulador/${k}/mesa`));
+    expect(screen.getAllByRole('link').map((l) => l.getAttribute('href'))).toEqual(['hr_manager', 'dev_software', 'advocacia', 'marketing', 'enfermagem', 'educacao', 'meio_ambiente'].map((k) => `/dashboard/simulador/${k}/mesa`));
   });
 
   it('perfil mostra o que a pessoa achou, por conta, e a exclusão apaga tudo', () => {

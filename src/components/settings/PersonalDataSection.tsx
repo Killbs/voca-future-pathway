@@ -1,5 +1,4 @@
 
-import ComingSoonButton from "@/components/common/ComingSoonButton";
 import { useAuth } from "@/hooks/useAuth";
 import { useUpdateUserSetting } from "@/hooks/useUpdateUserSetting";
 import { useForm } from "react-hook-form";
@@ -13,7 +12,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Label } from "@/components/ui/label";
 
 const personalDataSchema = z.object({
-  name: z.string().min(3, "O nome deve ter pelo menos 3 caracteres."),
+  name: z.string().min(2, "Escreva pelo menos 2 letras."),
 });
 
 const PersonalDataSection = () => {
@@ -48,10 +47,6 @@ const PersonalDataSection = () => {
                                 <AvatarImage src={user.avatarUrl} alt={user.name} />
                                 <AvatarFallback>{user.name?.split(' ').map(n => n[0]).join('').toUpperCase()}</AvatarFallback>
                             </Avatar>
-                            <div>
-                                <ComingSoonButton>Alterar Foto</ComingSoonButton>
-                                <p className="text-xs text-muted-foreground mt-2">JPG, GIF ou PNG. Máximo de 800K.</p>
-                            </div>
                         </div>
 
                         <FormField
@@ -76,10 +71,6 @@ const PersonalDataSection = () => {
                               e fluxo de reverificação ficaram fora deste corte — ver backend/README.md. */}
                         </div>
 
-                        <div className="space-y-2">
-                          <Label>Senha</Label>
-                          <ComingSoonButton>Alterar senha</ComingSoonButton>
-                        </div>
                     </CardContent>
                     <CardFooter className="border-t px-6 py-4">
                         <Button type="submit">Salvar Alterações</Button>

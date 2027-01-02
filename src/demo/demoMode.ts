@@ -46,6 +46,11 @@ export function removeDemo(key: string): void {
   }
 }
 
+/** Chaves (sem o prefixo do demo) que começam com `start`. */
+export function demoKeys(start: string): string[] {
+  return Object.keys(window.localStorage).filter((key) => key.startsWith(STORAGE_PREFIX + start)).map((key) => key.slice(STORAGE_PREFIX.length));
+}
+
 /** Atraso curto para a UI mostrar estados de loading como no ambiente real. */
 export const demoDelay = (ms = 250) => new Promise((resolve) => setTimeout(resolve, ms));
 

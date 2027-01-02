@@ -17,12 +17,12 @@ const steps = [
   {
     icon: Gamepad2,
     title: "3. Salve e Experimente",
-    description: `Com a conta gratuita, você guarda o resultado, vive um dia de trabalho em uma das ${coverage.simulations} simulações e consulta salário e tendências de ${coverage.market} profissões.`
+    description: `Com a conta gratuita, você guarda o resultado, vive um dia de trabalho em uma das ${coverage.simulations} simulações e consulta a formação e a rotina de ${coverage.education} carreiras.`
   },
   {
     icon: Handshake,
     title: "4. Compare e Decida o Próximo Passo",
-    description: "Junte o que o teste mostrou com o que você sentiu na simulação e veja o que vale pesquisar mais. Em breve, também com mentores, comunidades e vagas."
+    description: "Junte o que o teste mostrou com o que você sentiu na simulação e veja o que vale pesquisar mais. Cada carreira tem um plano de cinco passos."
   }
 ];
 

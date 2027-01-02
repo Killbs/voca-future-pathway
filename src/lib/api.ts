@@ -211,6 +211,15 @@ const realApi = {
   deleteMe: async (): Promise<void> => {
     await authedFetch('/me', { method: 'DELETE' });
   },
+  /** Tudo o que guardamos sobre a pessoa (LGPD, art. 18). */
+  exportMe: async (): Promise<Record<string, unknown>> => {
+    const res = await authedFetch('/me/export');
+    return res.json();
+  },
+  /** Apaga testes, simulações e escolhas; a conta continua. */
+  resetJourney: async (): Promise<void> => {
+    await authedFetch('/me/journey', { method: 'DELETE' });
+  },
   addConsent: async (consentType: string, version: string): Promise<void> => {
     await authedFetch('/me/consents', { method: 'POST', body: JSON.stringify({ consentType, version }) });
   },

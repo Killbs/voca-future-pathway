@@ -50,7 +50,7 @@ const fakeProfile = {
   avatarUrl: null,
   plan: 'Gratuito',
   status: 'Ensino Médio',
-  preferences: { journeyObjective: 'Explorar' },
+  preferences: { currentCourse: 'Direito' },
   isMinor: false,
   guardianConsentAt: null,
   testResult: null,
@@ -63,7 +63,7 @@ function Probe() {
       <span data-testid="loading">{String(auth.isLoading)}</span>
       <span data-testid="authenticated">{String(auth.isAuthenticated)}</span>
       <span data-testid="name">{auth.user?.name ?? ''}</span>
-      <span data-testid="journeyObjective">{auth.user?.journeyObjective ?? ''}</span>
+      <span data-testid="currentCourse">{auth.user?.currentCourse ?? ''}</span>
       <span data-testid="enneagram">{auth.user?.enneagramResult?.id ?? ''}</span>
       <span data-testid="enneagram-wing">{auth.user?.enneagramV2?.wing ? JSON.stringify(auth.user.enneagramV2.wing) : ''}</span>
       <span data-testid="enneagram-secondary">{auth.user?.enneagramV2?.secondaryTendencyTypeId ?? ''}</span>
@@ -95,7 +95,7 @@ function Probe() {
         onClick={() =>
           auth.updateUser({
             status: 'Universidade',
-            journeyObjective: 'Me desenvolver',
+            currentCourse: 'Biologia',
             interests: ['Jogos'],
           })
         }
@@ -147,7 +147,7 @@ describe('AuthContext', () => {
 
     await waitFor(() => expect(screen.getByTestId('authenticated').textContent).toBe('true'));
     expect(screen.getByTestId('name').textContent).toBe('Ana');
-    expect(screen.getByTestId('journeyObjective').textContent).toBe('Explorar');
+    expect(screen.getByTestId('currentCourse').textContent).toBe('Direito');
     // Sem teste feito (testResult=null), não há persona — nada é sorteado.
     expect(screen.getByTestId('enneagram').textContent).toBe('');
   });
@@ -317,7 +317,7 @@ describe('AuthContext', () => {
     await waitFor(() =>
       expect(mockUpdateMe).toHaveBeenCalledWith({
         status: 'Universidade',
-        preferences: { journeyObjective: 'Me desenvolver', interests: ['Jogos'] },
+        preferences: { currentCourse: 'Biologia', interests: ['Jogos'] },
       }),
     );
   });

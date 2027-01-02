@@ -18,7 +18,7 @@ const AccessibilitySettingsSection = () => {
         saveSetting({ accessibilityPreferences: { ...user?.accessibilityPreferences, theme: value }}, "Tema atualizado.");
     }
 
-    const handleSwitchChange = (key: 'animations' | 'voiceOver', value: boolean) => {
+    const handleSwitchChange = (key: 'animations', value: boolean) => {
         if(!user) return;
         saveSetting(
             {
@@ -33,8 +33,6 @@ const AccessibilitySettingsSection = () => {
 
     const handleFontSizeChange = (value: 'small' | 'medium' | 'large') => {
         if(!user) return;
-        // This would require more complex logic to actually change font sizes across the app,
-        // likely by adding a class to the body element. For now, we just save the preference.
         saveSetting({ accessibilityPreferences: { ...user?.accessibilityPreferences, fontSize: value }}, "Tamanho da fonte atualizado.");
     }
 
@@ -70,13 +68,13 @@ const AccessibilitySettingsSection = () => {
                 </div>
 
                 <div className="flex items-center justify-between rounded-lg border p-4">
-                    <Label htmlFor="animations">Ativar/Desativar animações</Label>
-                    <Switch id="animations" checked={user?.accessibilityPreferences?.animations} onCheckedChange={(checked) => handleSwitchChange('animations', checked)} />
+                    <Label htmlFor="animations">Mostrar animações</Label>
+                    <Switch id="animations" checked={user?.accessibilityPreferences?.animations ?? true} onCheckedChange={(checked) => handleSwitchChange('animations', checked)} />
                 </div>
                 
                 <div className="space-y-4">
                     <h4 className="font-medium">Tamanho da fonte</h4>
-                    <RadioGroup defaultValue={user?.accessibilityPreferences?.fontSize} onValueChange={(v) => handleFontSizeChange(v as 'small' | 'medium' | 'large')} className="flex space-x-2">
+                    <RadioGroup value={user?.accessibilityPreferences?.fontSize ?? 'medium'} onValueChange={(v) => handleFontSizeChange(v as 'small' | 'medium' | 'large')} className="flex space-x-2">
                       <div className="flex items-center space-x-2">
                         <RadioGroupItem value="small" id="f1" />
                         <Label htmlFor="f1">Pequena</Label>
@@ -92,10 +90,6 @@ const AccessibilitySettingsSection = () => {
                     </RadioGroup>
                 </div>
                 
-                <div className="flex items-center justify-between rounded-lg border p-4">
-                    <Label htmlFor="voiceover">Ativar leitura em voz (para acessibilidade)</Label>
-                    <Switch id="voiceover" checked={user?.accessibilityPreferences?.voiceOver} onCheckedChange={(checked) => handleSwitchChange('voiceOver', checked)} />
-                </div>
             </CardContent>
         </Card>
     );

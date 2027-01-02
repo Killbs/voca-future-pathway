@@ -17,8 +17,8 @@ const WorkdayShowcase = ({ id, onSimulatorPage = false }: WorkdayShowcaseProps) 
     <section id={id} aria-labelledby="formato-atualizado" className="scroll-mt-20 bg-primary/5 py-16 md:py-24">
       <div className="container mx-auto px-4 md:px-6">
         <div className="mx-auto mb-10 max-w-3xl text-center">
-          <h2 id="formato-atualizado" className="text-3xl font-bold md:text-4xl">{onSimulatorPage ? 'Escolha sua primeira simulação' : 'Quatro profissões para viver por dentro'}</h2>
-          <p className="mt-4 text-lg text-muted-foreground">RH, Dev de Software, Advocacia e Marketing já estão no formato atualizado: você conversa com colegas, analisa documentos, decide, recebe devolutiva e corrige textos feitos por IA.</p>
+          <h2 id="formato-atualizado" className="text-3xl font-bold md:text-4xl">{onSimulatorPage ? 'Escolha sua primeira simulação' : 'Sete profissões para viver por dentro'}</h2>
+          <p className="mt-4 text-lg text-muted-foreground">No formato atualizado, você conversa com colegas, analisa documentos, decide, recebe devolutiva e corrige textos feitos por IA.</p>
           {onSimulatorPage && (
             <p className="mt-4 text-muted-foreground">Outras {coverage.simulations - coverage.updated} simulações estão disponíveis na versão em texto. Crie sua conta grátis para começar. Menores de 18 anos precisam da autorização do responsável.</p>
           )}

@@ -101,7 +101,7 @@ describe('SimulationSessionPage', () => {
     renderPage('/dashboard/simulador/ux_ui_designer');
 
     await waitFor(() => expect(mockStartSimulation).toHaveBeenCalledWith('ux_ui_designer'));
-    expect(await screen.findByText('Viva como um Designer UX/UI')).toBeInTheDocument();
+    expect(await screen.findByText('Designer UX/UI')).toBeInTheDocument();
   });
 
   it('professionKey desconhecido: nunca chama a API e redireciona pra /dashboard/simulador', async () => {

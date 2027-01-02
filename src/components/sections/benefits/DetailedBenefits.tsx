@@ -1,4 +1,4 @@
-import { Briefcase, BrainCircuit, BookOpen, Compass, FileText, Gamepad2, Rocket, Sparkles, TrendingUp, Users } from "lucide-react";
+import { Briefcase, BrainCircuit, Compass, FileText, Gamepad2, Rocket, Sparkles, TrendingUp, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { coverage } from "@/data/coverage";
@@ -23,7 +23,7 @@ const available = [
     icon: Gamepad2,
     title: "Um dia na profissão",
     access: ACCOUNT,
-    description: `Escolha entre ${coverage.simulations} simulações de trabalho. RH, Dev de Software, Advocacia e Marketing já estão no formato atualizado: você passa uma manhã na empresa, conversa com colegas, decide e recebe devolutiva.`,
+    description: `Escolha entre ${coverage.simulations} simulações de trabalho. Em ${coverage.updated} delas, no formato atualizado, você passa uma manhã na empresa, conversa com colegas, decide e recebe devolutiva.`,
   },
   {
     icon: Compass,
@@ -33,15 +33,15 @@ const available = [
   },
   {
     icon: TrendingUp,
-    title: "Salário, futuro e formação",
+    title: "Carreiras e plano",
     access: ACCOUNT,
-    description: `Estimativas de salário e tendências para ${coverage.market} profissões, e cursos e graduações para ${coverage.education}, por enquanto.`,
+    description: `Formação e um plano de cinco passos para ${coverage.education} carreiras, e salário de contratação, com fonte, para ${coverage.market} delas.`,
   },
   {
     icon: FileText,
     title: "Relatório do seu perfil",
     access: ACCOUNT,
-    description: "Reúne sua persona, pontos fortes, o que desenvolver e carreiras em um só lugar, para consultar ou mostrar a quem te orienta.",
+    description: "Reúne sua persona, interesses, carreiras, experiências e planos em uma página, para imprimir ou mostrar a quem te orienta.",
   },
 ];
 
@@ -49,7 +49,6 @@ const comingSoon = [
   { icon: Sparkles, title: "Mentorias", description: "Conversas com quem já vive a profissão." },
   { icon: Users, title: "Comunidades", description: "Troca de experiências por área de interesse." },
   { icon: Briefcase, title: "Vagas", description: "Estágios e empregos ligados ao seu perfil." },
-  { icon: BookOpen, title: "Trilhas de estudo", description: "Roteiros completos para cada carreira." },
 ];
 
 const DetailedBenefits = () => {
@@ -80,9 +79,9 @@ const DetailedBenefits = () => {
           <p className="mt-8 text-center text-sm text-muted-foreground">Menores de 18 anos precisam da autorização do responsável para usar as simulações.</p>
         </div>
       </section>
-      <section aria-labelledby="em-breve" className="py-16 md:py-20">
+      <section aria-labelledby="planejado" className="py-16 md:py-20">
         <div className="container mx-auto px-4 md:px-6">
-          <h2 id="em-breve" className="mb-8 text-center text-2xl font-bold">Em breve</h2>
+          <h2 id="planejado" className="mb-8 text-center text-2xl font-bold">Planejado</h2>
           <ul className="mx-auto grid max-w-4xl gap-x-12 gap-y-6 sm:grid-cols-2">
             {comingSoon.map((item) => (
               <li key={item.title} className="flex items-start gap-4">

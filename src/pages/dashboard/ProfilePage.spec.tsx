@@ -26,7 +26,7 @@ describe('Minha Persona e Dashboard', () => {
     open('perfil');
     expect(screen.queryByText('Fotografia')).not.toBeInTheDocument();
     expect(screen.queryByText(/conquistas/i)).not.toBeInTheDocument();
-    expect(screen.getByText('Seu retrato tem 0 de 4 partes')).toBeInTheDocument();
+    expect(screen.getByText('Seu retrato tem 0 de 5 partes')).toBeInTheDocument();
   });
 
   it('escolhe da lista, escreve um próprio e salva os dois', async () => {

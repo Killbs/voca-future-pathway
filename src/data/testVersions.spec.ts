@@ -38,11 +38,10 @@ describe('versões do teste', () => {
 });
 
 describe('área logada', () => {
-  const source = import.meta.glob(['/src/pages/dashboard/*.tsx', '/src/components/{layout/Dashboard*,profile/*,reports/*,dashboard/*,settings/*}.tsx', '/src/components/sections/simulator/PersonaSimulator.tsx', '!/src/**/*.spec.tsx'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
-  // `/planos` é exceção: a comparação de planos ainda só existe na área pública.
+  const source = import.meta.glob(['/src/pages/dashboard/*.tsx', '/src/components/{layout/Dashboard*,profile/*,reports/*,dashboard/*,settings/*,career/*,moment/*}.tsx', '!/src/**/*.spec.tsx'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
   it('não leva para páginas públicas', () => {
     expect(Object.keys(source).length).toBeGreaterThan(10);
-    const leaving = Object.entries(source).filter(([, text]) => /(?:to|href)="\/(?!dashboard|termos|planos)[^"]*"|navigate\('\/(?!dashboard)[^']*'/.test(text)).map(([file]) => file);
+    const leaving = Object.entries(source).filter(([, text]) => /(?:to|href)="\/(?!dashboard|termos)[^"]*"|navigate\('\/(?!dashboard)[^']*'/.test(text)).map(([file]) => file);
     expect(leaving).toEqual([]);
   });
 });
